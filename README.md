@@ -491,6 +491,12 @@ Requirements: **SQLite 3** and **Python 3**. Only the site build needs the `mark
 git clone https://github.com/Ahmedbakr78/gam3eya-information-modeling.git
 cd gam3eya-information-modeling
 
+# one script: build the book, the database, the app bundle and the site, then serve
+./run.sh                     # http://localhost:8000
+./run.sh --no-serve          # build only
+./run.sh --serve-only        # serve an existing build
+./run.sh --host 0.0.0.0      # open it from your phone on the same Wi-Fi
+
 # 1. rebuild the database, run the integrity checks, all 12 queries, save outputs
 ./tools/run_all.sh
 
@@ -534,6 +540,7 @@ python3 tools/build_site.py       # rebuild the website from the docs
 ├── CODE_OF_CONDUCT.md
 ├── CITATION.cff
 ├── Makefile
+├── run.sh                        # build + serve the whole project
 ├── .github/
 │   ├── workflows/pages.yml       # deploys site/ to GitHub Pages
 │   ├── ISSUE_TEMPLATE/
