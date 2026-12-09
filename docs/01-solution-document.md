@@ -3,7 +3,7 @@
 > Information Modeling project · Gam'eya business problem
 > Team members: Ahmed Abobakr and the team
 > Database: SQLite 3 · 14 relations in 3NF · 490 people · 102 circles · 920 shares · 920 turns · 8,646 contributions · 8,599 payments
-> Demo site: [`site/`](../site/index.html) · SQL: [`sql/`](../sql/01_schema.sql)
+> Web app: [`site/`](../site/index.html) · SQL: [`sql/`](../sql/01_schema.sql)
 
 ---
 
@@ -209,4 +209,4 @@ A person may perform zero, one or more audited actions, and every audit event is
 | One-command proof | `tools/run_all.sh` |
 | Architecture & data flow | `docs/08-architecture.md` |
 | Defense guide (Q&A + change drill) | `docs/09-defense-guide.md` |
-| Demo web app (light/dark, mobile) | `site/index.html`, `site/app.html` |
+| Web app (light/dark, mobile, real SQLite) | `site/index.html`, `site/app.html` |

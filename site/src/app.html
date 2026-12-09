@@ -22,9 +22,23 @@
 
   <div class="app-shell">
     <aside class="app-sidebar" aria-label="App controls">
-      <div class="app-circle">
-        <label for="circle-select">Circle</label>
-        <select class="select" id="circle-select"></select>
+      <div class="app-circle" id="circle-picker">
+        <label id="circle-picker-label">Circle</label>
+        <button type="button" class="circle-trigger" id="circle-trigger" aria-haspopup="listbox" aria-expanded="false">
+          <span class="circle-mark" aria-hidden="true"></span>
+          <span class="circle-trigger-text">
+            <b id="circle-trigger-name">No circle yet</b>
+            <span id="circle-trigger-meta">Start a circle first</span>
+          </span>
+          <svg class="i circle-chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+        </button>
+        <div class="circle-pop" id="circle-pop" hidden>
+          <div class="circle-search">
+            <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
+            <input id="circle-search" type="search" placeholder="Search circles..." aria-label="Search circles" autocomplete="off">
+          </div>
+          <div class="circle-list" id="circle-list" role="listbox" aria-label="Circles"></div>
+        </div>
       </div>
       <nav class="app-tabs" id="app-tabs" role="tablist" aria-label="App sections"></nav>
       <div class="app-side-foot">
@@ -35,6 +49,7 @@
     </aside>
 
     <section class="app-main">
+      <div id="app-notice"></div>
       <div class="app-toolbar">
         <h2 id="view-title">Dashboard</h2>
         <div class="toolbar-actions" id="toolbar-actions"></div>

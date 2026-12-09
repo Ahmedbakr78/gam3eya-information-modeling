@@ -15,6 +15,7 @@
   var IDB_NAME = 'gam3eya';
   var IDB_STORE = 'kv';
   var DB_KEY = 'sqlite';
+  var SAMPLE_FLAG = 'gam3eya.sampleLoaded';
   var TABLES = ['person', 'circle', 'membership', 'share', 'share_transfer', 'turn',
     'turn_swap', 'round', 'contribution', 'guarantee', 'payment', 'penalty',
     'payout', 'audit_event'];
@@ -1343,6 +1344,88 @@
     return true;
   }
 
+  /* ---------- modern circle picker ---------- */
+  function circleOutstanding(circleId) {
+    var total = 0;
+    state.membership.forEach(function (m) {
+      if (m.circle_id !== circleId) return;
+      var b = D.memberBalance.get(m.membership_id);
+      if (b) total += b.outstanding;
+    });
+    return total;
+  }
+
+  function renderCirclePicker() {
+    var trigger = document.getElementById('circle-trigger');
+    if (!trigger) return;
+    var nameEl = document.getElementById('circle-trigger-name');
+    var metaEl = document.getElementById('circle-trigger-meta');
+    var list = document.getElementById('circle-list');
+    if (!state.circle.length) {
+      trigger.disabled = true;
+      if (nameEl) nameEl.textContent = 'No circle yet';
+      if (metaEl) metaEl.textContent = 'Start a circle first';
+      if (list) list.innerHTML = '';
+      closeCirclePicker();
+      return;
+    }
+    trigger.disabled = false;
+    var c = circle();
+    var shares = state.share.filter(function (x) { return x.circle_id === c.circle_id; }).length;
+    if (nameEl) nameEl.textContent = c.name;
+    if (metaEl) metaEl.textContent = c.status + ' · ' + shares + ' shares · ' + money(circleOutstanding(c.circle_id)) + ' owed';
+
+    var sorted = state.circle.slice().sort(function (a, b) {
+      if (a.circle_id === prefs.circleId) return -1;
+      if (b.circle_id === prefs.circleId) return 1;
+      if (a.status !== b.status) return a.status === 'active' ? -1 : 1;
+      return a.circle_id - b.circle_id;
+    });
+    if (list) {
+      list.innerHTML = sorted.map(function (ci) {
+        var n = state.share.filter(function (x) { return x.circle_id === ci.circle_id; }).length;
+        return '<button type="button" class="circle-opt" role="option" aria-selected="' + (ci.circle_id === prefs.circleId) + '" data-circle="' + ci.circle_id + '">' +
+          '<span class="status-dot ' + (ci.status === 'active' ? '' : 'completed') + '" aria-hidden="true"></span>' +
+          '<span class="circle-opt-main"><b>' + esc(ci.name) + '</b><span>' + ci.status + ' · ' + n + ' shares</span></span>' +
+          '<span class="circle-opt-side">' + money(circleOutstanding(ci.circle_id)) + '</span></button>';
+      }).join('');
+    }
+  }
+
+  function openCirclePicker() {
+    var trigger = document.getElementById('circle-trigger');
+    var pop = document.getElementById('circle-pop');
+    if (!trigger || trigger.disabled || !pop) return;
+    pop.hidden = false;
+    trigger.setAttribute('aria-expanded', 'true');
+    var search = document.getElementById('circle-search');
+    if (search) { search.value = ''; filterCircleOptions(''); search.focus(); }
+  }
+  function closeCirclePicker() {
+    var trigger = document.getElementById('circle-trigger');
+    var pop = document.getElementById('circle-pop');
+    if (pop) pop.hidden = true;
+    if (trigger) trigger.setAttribute('aria-expanded', 'false');
+  }
+  function filterCircleOptions(q) {
+    q = String(q || '').toLowerCase();
+    Array.from(document.querySelectorAll('.circle-opt')).forEach(function (opt) {
+      opt.style.display = opt.innerText.toLowerCase().indexOf(q) >= 0 ? '' : 'none';
+    });
+  }
+
+  function renderNotice() {
+    var el = document.getElementById('app-notice');
+    if (!el) return;
+    var sample = false;
+    try { sample = localStorage.getItem(SAMPLE_FLAG) === '1'; } catch (e) { sample = false; }
+    el.innerHTML = sample
+      ? '<div class="app-notice">' + icon('book', 'i i-sm') +
+        '<div><b>Course sample loaded</b><span>This is the fictional example required by the brief -- not your data.</span></div>' +
+        '<button class="btn btn-secondary btn-sm" data-action="clear-db">Clear and start real</button></div>'
+      : '';
+  }
+
   /* ---------- render shell ---------- */
   function renderTabs() {
     var nav = document.getElementById('app-tabs');
@@ -1377,8 +1460,8 @@
   function renderApp() {
     if (!db) return;
     if (!state.circle.length) {
-      var cs0 = document.getElementById('circle-select');
-      if (cs0) cs0.innerHTML = '<option>No circle yet</option>';
+      renderCirclePicker();
+      var notice0 = document.getElementById('app-notice'); if (notice0) notice0.innerHTML = '';
       var nav0 = document.getElementById('app-tabs'); if (nav0) nav0.innerHTML = '';
       var title0 = document.getElementById('view-title'); if (title0) title0.textContent = 'Set up';
       var act0 = document.getElementById('toolbar-actions'); if (act0) act0.innerHTML = '';
@@ -1389,10 +1472,8 @@
     prefs.view = view;
     if (!D.idx.circle.get(prefs.circleId)) prefs.circleId = state.circle[0].circle_id;
 
-    var cs = document.getElementById('circle-select');
-    if (cs) {
-      cs.innerHTML = state.circle.map(function (c) { return '<option value="' + c.circle_id + '"' + (c.circle_id === prefs.circleId ? ' selected' : '') + '>' + esc(c.name) + '</option>'; }).join('');
-    }
+    renderCirclePicker();
+    renderNotice();
     renderTabs();
     var title = document.getElementById('view-title');
     if (title) title.textContent = VIEWS[view].title;
@@ -1404,6 +1485,24 @@
   }
 
   /* ---------- events ---------- */
+  document.addEventListener('click', function (e) {
+    if (e.target.closest('#circle-trigger')) {
+      var pop = document.getElementById('circle-pop');
+      if (pop && pop.hidden) openCirclePicker(); else closeCirclePicker();
+      return;
+    }
+    var opt = e.target.closest('[data-circle]');
+    if (opt) {
+      prefs.circleId = +opt.dataset.circle;
+      prefs.view = 'dashboard';
+      persistPrefs();
+      closeCirclePicker();
+      renderApp();
+      return;
+    }
+    if (!e.target.closest('#circle-picker')) closeCirclePicker();
+  });
+
   document.addEventListener('click', function (e) {
     var el = e.target.closest('[data-action]');
     if (el) {
@@ -1442,7 +1541,6 @@
 
   document.addEventListener('change', function (e) {
     var t = e.target;
-    if (t.id === 'circle-select') { prefs.circleId = +t.value; renderApp(); }
     if (t.id === 'member-status') { memberFilter.status = t.value; renderApp(); }
     if (t.id === 'pay-method') { payFilter.method = t.value; renderApp(); }
     if (t.id === 'statement-member') { prefs.statementMembership = +t.value; renderApp(); }
@@ -1458,6 +1556,7 @@
     var t = e.target;
     if (t.id === 'member-search') { memberFilter.q = t.value; var pos = t.selectionStart; renderApp(); var n = document.getElementById('member-search'); if (n) { n.focus(); n.setSelectionRange(pos, pos); } }
     if (t.id === 'pay-search') { payFilter.q = t.value; var pos2 = t.selectionStart; renderApp(); var n2 = document.getElementById('pay-search'); if (n2) { n2.focus(); n2.setSelectionRange(pos2, pos2); } }
+    if (t.id === 'circle-search') filterCircleOptions(t.value);
   });
 
   document.addEventListener('submit', function (e) {
@@ -1478,7 +1577,7 @@
     var tag = (e.target.tagName || '').toLowerCase();
     if (tag === 'input' || tag === 'textarea' || tag === 'select') return;
     if (e.metaKey || e.ctrlKey || e.altKey) return;
-    if (e.key === 'Escape') closeModal();
+    if (e.key === 'Escape') { closeModal(); closeCirclePicker(); }
     if (e.key === 'p' || e.key === 'P') paymentModal();
     if (e.key === 's' || e.key === 'S') swapModal();
   });
@@ -1556,6 +1655,7 @@
       prefs.asOf = start;
       prefs.view = 'dashboard';
       saveJson(PREFS_KEY, prefs);
+      try { localStorage.removeItem(SAMPLE_FLAG); } catch (e) { /* ignore */ }
       afterWrite();
       toast('Circle created', totalShares + ' shares · ' + money(totalShares * monthly) + ' pot.');
     } catch (err) {
@@ -1589,6 +1689,7 @@
         stmt.free();
         if (!n) throw new Error("This SQLite file does not contain the gam'eya schema.");
         db = next;
+        try { localStorage.removeItem(SAMPLE_FLAG); } catch (e) { /* ignore */ }
         persist(); loadState(); recompute(); renderApp();
         toast('Database imported', 'The file replaced the data in this browser.');
       } catch (err) {
@@ -1602,6 +1703,7 @@
     db = new SQL.Database();
     run(APP_SQL.schema);
     run('PRAGMA foreign_keys = ON;');
+    try { localStorage.removeItem(SAMPLE_FLAG); } catch (e) { /* ignore */ }
     persist(); loadState(); recompute(); renderApp();
     toast('Database cleared', 'Every table is empty.');
   }
@@ -1616,6 +1718,7 @@
     prefs.statementMembership = 9;
     prefs.view = 'dashboard';
     saveJson(PREFS_KEY, prefs);
+    try { localStorage.setItem(SAMPLE_FLAG, '1'); } catch (e) { /* ignore */ }
     persist(); loadState(); recompute(); renderApp();
     toast('Course sample loaded', 'The fictional data required by the brief -- clear it any time.');
   }

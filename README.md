@@ -418,7 +418,7 @@ The full walk-through with the rejected alternatives is in [`docs/05-normalizati
 
 ## The interactive ledger
 
-[`site/app.html`](site/app.html) is a working demo of the book, not a screenshot:
+[`site/app.html`](site/app.html) is a working implementation of the book, not a screenshot:
 
 - **9 views** -- dashboard, members, rounds & turns, payments, penalties, guarantees, statements, proofs (Q1-Q4 recomputed in the browser), account & settings.
 - **Real rules in the browser** -- recording a late payment posts a penalty with the same formula as the SQL trigger; a swap rewrites the live turn order and logs history; a waiver requires a reason.
@@ -649,7 +649,7 @@ We answer with the impacted classes, relationships and tables **before** touchin
 1. **Money is `REAL`.** Exact for whole EGP, not for 0.10. Production should use integer piasters (documented as D11).
 2. **Guarantee exposure is an upper bound.** The view sums the member's whole balance, even rounds outside the guarantee period, because the business rule for that case is not in the story.
 3. **Payout receiver vs turn holder is checked, not constrained.** The turn order at payout time is history; enforcing it needs a `turn_order_history` table. Query 11 checks today's consistency.
-4. **Single-user, no authentication.** The app is a local demo; the database has no users or permissions.
+4. **Single-user, no authentication.** The app is a local single-user tool; the database has no users or permissions.
 5. **The as-of date is a parameter.** Saved query output is stamped with 2026-12-09; rerun with another date to change what counts as overdue.
 
 ## Tech stack
@@ -689,7 +689,7 @@ Ideas, not promises -- each one maps to a documented limitation:
 - [ ] Add authentication and multi-user support to the app.
 - [ ] Add an Arabic UI locale and RTL layout for the app.
 - [ ] Export member statements as PDF.
-- [ ] Port the schema to PostgreSQL and keep SQLite as the demo.
+- [ ] Port the schema to PostgreSQL and keep SQLite as the local default.
 - [ ] Add a property-based test that the views and the seed always agree.
 
 ## FAQ
