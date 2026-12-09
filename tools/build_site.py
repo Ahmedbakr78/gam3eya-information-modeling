@@ -171,7 +171,7 @@ def main():
     page("problems", "Problems faced",
          "Ten real problems from the build: cause, fix and lesson -- including three unsolved.",
          doc_shell("Deliverable 03 · Problems faced", "Problems faced", "What went wrong, why, how we fixed it and what we learned -- with the unsolved ones explained instead of hidden.",
-                   problems, '<a class="btn btn-secondary" href="model.html">The model</a><a class="btn btn-ghost" href="features.html">Feature list</a>'))
+                   problems, '<a class="btn btn-secondary" href="model.html">The model</a><a class="btn btn-ghost" href="app.html">Open the app</a>'))
     built.append("problems.html")
 
     # -- demo app --
@@ -183,18 +183,12 @@ def main():
          '  <script src="assets/js/app.js"></script>')
     built.append("app.html")
 
-    # -- features --
-    page("features", "Features",
-         "The complete feature list of the Gam'eya modeling project and its web app.",
-         custom("features.html"))
-    built.append("features.html")
-
     # -- architecture (rendered Mermaid diagrams) --
     arch = render_docs(["08-architecture.md"])
     page("architecture", "Architecture",
          "How the story becomes a database and the database becomes the site: four diagrams and the file map.",
          doc_shell("Deep dive · Architecture", "Architecture &amp; data flow", "One story, three layers: the model, the database and the web. Every arrow below is generated, not copied.",
-                   arch, '<a class="btn btn-secondary" href="database.html">Database design</a><a class="btn btn-ghost" href="library.html">Library</a>'),
+                   arch, '<a class="btn btn-secondary" href="database.html">Database design</a><a class="btn btn-ghost" href="about.html">About</a>'),
          MERMAID_SCRIPTS)
     built.append("architecture.html")
 
@@ -205,12 +199,6 @@ def main():
          doc_shell("Deep dive · Defense", "Defense guide", "Questions we expect in the individual discussion, with answers that point to the file or query that proves them.",
                    defense, '<a class="btn btn-secondary" href="model.html">Solution document</a><a class="btn btn-ghost" href="database.html">Database design</a>'))
     built.append("defense.html")
-
-    # -- library --
-    page("library", "Library",
-         "Every document of the Gam'eya project in one place.",
-         custom("library.html"))
-    built.append("library.html")
 
     # -- about --
     page("about", "About",

@@ -21,9 +21,7 @@ python3 -m http.server 8000 --directory site
 | `architecture.html` | `../docs/08-architecture.md` | Architecture and data flow diagrams |
 | `defense.html` | `../docs/09-defense-guide.md` | Defense guide |
 | `app.html` | `src/app.html` | The interactive ledger |
-| `features.html` | `src/features.html` | Feature inventory |
 | `about.html` | `src/about.html` | About, tools, license |
-| `library.html` | `src/library.html` | Library: every document in one place |
 
 ## How it is built
 

@@ -18,6 +18,33 @@ Brand identity: the app and the repository get a logo.
 - Every page (and `site/_layout.html`, the single source) now declares the icon set -- `.ico`, `.svg`, `apple-touch-icon` -- and the manifest.
 - The README title carries the logo mark.
 
+## [1.5.0] - 2026-12-09
+
+The app becomes a complete ledger, and its feature list moves inside it.
+
+### Added
+
+- **Pot payouts** -- record who received the pot and mark the round paid out.
+- **Open the next round** -- close the current round and assess every share in the next one.
+- **Share transfers** -- move a share to a new holder; arrears stay with the old holder and future rounds follow the share.
+- **Guarantees** -- add a guarantor to a membership from the app.
+- **Circle settings** -- edit the name, monthly contribution and penalty per late day; scheduled rounds are re-priced.
+- **CSV export** -- download the table in the current view.
+- **Shortcut help** -- press `?` for the full list; `G` adds a guarantee and `R` refreshes from SQLite.
+- **The feature inventory inside the app** -- Account & settings lists everything the app can do, grouped and checked.
+
+### Changed
+
+- The Features and Library pages were removed from the site and the navigation.
+- The collapsible "What can I do here?" block on the app page was removed; the list is now part of the app.
+- The homepage embeds the live app.
+
+### Verified
+
+- Every new operation was exercised against the real browser database: settings update, guarantee insert, round opening (12 new contributions), payout, share transfer (holder changed) and CSV export (98 rows).
+- Lighthouse on the app: Accessibility 100, Best Practices 100, SEO 100.
+- No horizontal overflow at 320 px.
+
 ## [1.4.0] - 2026-12-09
 
 More data, more diagrams, more of the book.

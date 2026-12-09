@@ -2,7 +2,7 @@
 --  Gam'eya (Rotating Savings Circle) -- Database schema
 --  File     : sql/01_schema.sql
 --  Engine   : SQLite 3 (portable, zero-install; see docs/01-solution-document.md)
---  Model    : 14 tables in 3NF, 4 integrity triggers, 5 reporting views
+--  Model    : 14 tables in 3NF, 7 integrity triggers, 5 reporting views
 --  Run      : sqlite3 gam3eya.db < sql/01_schema.sql
 -- ============================================================================
 PRAGMA foreign_keys = ON;

@@ -1,12 +1,9 @@
 # Logical Relational Model (3NF)
 
-> Notation: `relation(attribute PK, attribute FK → target(attribute), ...)`.
-> `PK` = primary key, `FK` = foreign key, `UK` = unique (candidate key).
+> Notation: `PK` = primary key · `UK` = unique (candidate) key · `FK →` = foreign key and its target relation.
 > All 14 relations are in third normal form; the proof is in [`05-normalization.md`](05-normalization.md).
 
 ## 1. Relations
-
-> `PK` = primary key · `UK` = unique (candidate) key · `FK →` = foreign key and its target relation.
 
 | # | Relation | Key | Attributes and references |
 |---|----------|-----|---------------------------|
@@ -17,12 +14,12 @@
 | 5 | **share_transfer** | `transfer_id` PK | `share_id` FK → share, `from_membership_id` FK → membership, `to_membership_id` FK → membership, `transferred_on`, `reason`, `approved_by_id` FK → person |
 | 6 | **turn** | `turn_id` PK | `circle_id` FK → circle, `turn_no`, `original_share_id` FK → share, `current_share_id` FK → share, UK (`circle_id`, `turn_no`) |
 | 7 | **turn_swap** | `swap_id` PK | `circle_id` FK → circle, `turn_a_id` FK → turn, `turn_b_id` FK → turn, `swapped_on`, `reason`, `agreed_by_id` FK → person |
-| 8 | **round** | `round_id` PK | `circle_id` FK → circle, `turn_id` FK,UK → turn, `round_no`, `due_date`, `pot_amount`, `status`, UK (`circle_id`, `round_no`) |
+| 8 | **round** | `round_id` PK | `circle_id` FK → circle, `turn_id` FK → turn, UK, `round_no`, `due_date`, `pot_amount`, `status`, UK (`circle_id`, `round_no`) |
 | 9 | **contribution** | `contribution_id` PK | `round_id` FK → round, `share_id` FK → share, `responsible_membership_id` FK → membership, `amount_due`, UK (`round_id`, `share_id`) |
 | 10 | **guarantee** | `guarantee_id` PK | `guarantor_person_id` FK → person, `membership_id` FK → membership, `started_on`, `ended_on`, `status`, `note` |
 | 11 | **payment** | `payment_id` PK | `contribution_id` FK → contribution, `amount`, `paid_on`, `method`, `paid_by_person_id` FK → person, `guarantee_id` FK → guarantee, `receipt_no` UK, `note` |
 | 12 | **penalty** | `penalty_id` PK | `contribution_id` FK → contribution, `amount`, `reason`, `imposed_on`, `waived`, `waived_reason` |
-| 13 | **payout** | `payout_id` PK | `round_id` FK,UK → round, `amount`, `paid_on`, `method`, `received_by_person_id` FK → person, `note` |
+| 13 | **payout** | `payout_id` PK | `round_id` FK → round, UK, `amount`, `paid_on`, `method`, `received_by_person_id` FK → person, `note` |
 | 14 | **audit_event** | `event_id` PK | `happened_at`, `actor_person_id` FK → person, `action`, `entity`, `entity_id`, `details` |
 
 ## 2. Keys at a glance

@@ -75,7 +75,7 @@
     <div>
       <span class="eyebrow">Interactive ledger</span>
       <h1>The book, alive.</h1>
-      <p>A real SQLite database running in your browser (WebAssembly). Record a payment, swap two turns, waive a penalty -- every action is a SQL transaction using the same schema, views and triggers as <span class="mono">sql/01_schema.sql</span>. The database file is stored in IndexedDB on this device and nothing is uploaded.</p>
+      <p>A real SQLite database running in your browser (WebAssembly). Record a payment, swap turns, waive a penalty, pay out a pot, open a round, transfer a share -- every action is a SQL transaction using the same schema, views and triggers as <span class="mono">sql/01_schema.sql</span>. The database file is stored in IndexedDB on this device and nothing is uploaded.</p>
     </div>
     <div class="flex gap-1 wrap">
       <a class="btn btn-secondary" href="queries.html">SQL proofs</a>
@@ -132,20 +132,6 @@
 
   <noscript><p class="chip chip-danger mt-2">The app needs JavaScript (SQLite runs as WebAssembly). The documentation pages work without it.</p></noscript>
 
-  <details class="panel mt-3">
-    <summary class="panel-head" style="cursor:pointer"><h3>What can I do here?</h3></summary>
-    <div class="panel-body">
-      <div class="feature-list">
-        <div class="feature-item"><span>1</span><div><b>Record a payment</b><span>Pick a member and an obligation; late payments post a penalty exactly like the trigger.</span></div></div>
-        <div class="feature-item"><span>2</span><div><b>Swap turns</b><span>Exchange two turns; the swap log keeps the history and the live order updates instantly.</span></div></div>
-        <div class="feature-item"><span>3</span><div><b>Waive a penalty</b><span>A waiver always needs a written reason.</span></div></div>
-        <div class="feature-item"><span>4</span><div><b>Open a statement</b><span>Every round, payment, penalty and running balance for one member.</span></div></div>
-        <div class="feature-item"><span>5</span><div><b>Change the as-of date</b><span>Account &amp; settings → reporting date changes what counts as overdue.</span></div></div>
-        <div class="feature-item"><span>7</span><div><b>Start from zero</b><span>An empty database shows the setup form: create a circle with real members and shares, or load the sample.</span></div></div>
-        <div class="feature-item"><span>6</span><div><b>Back up, import or clear</b><span>Export the real .sqlite file, import it again, load the course sample or clear the database.</span></div></div>
-      </div>
-    </div>
-  </details>
 </section>
 <div id="modal-root"></div>
 <script>
@@ -167,12 +153,10 @@
         <a href="database.html">Database design</a>
         <a href="queries.html">Query results</a>
         <a href="problems.html">Problems faced</a>
-        <a href="library.html">Library</a>
       </div>
       <div class="footer-col">
         <h3>Explore</h3>
         <a href="app.html">Ledger app</a>
-        <a href="features.html">Feature list</a>
         <a href="architecture.html">Architecture</a>
         <a href="defense.html">Defense guide</a>
         <a href="about.html">About &amp; credits</a>

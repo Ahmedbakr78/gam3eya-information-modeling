@@ -415,14 +415,10 @@ Read a line as: <strong>left entity (left marker) -- right entity (right marker)
 <hr />
 <h2 id="logical-relational-model-3nf">Logical Relational Model (3NF)</h2>
 <blockquote>
-<p>Notation: <code>relation(attribute PK, attribute FK → target(attribute), ...)</code>.
-<code>PK</code> = primary key, <code>FK</code> = foreign key, <code>UK</code> = unique (candidate key).
+<p>Notation: <code>PK</code> = primary key · <code>UK</code> = unique (candidate) key · <code>FK →</code> = foreign key and its target relation.
 All 14 relations are in third normal form; the proof is in <a href="database.html"><code>05-normalization.md</code></a>.</p>
 </blockquote>
 <h3 id="1-relations">1. Relations</h3>
-<blockquote>
-<p><code>PK</code> = primary key · <code>UK</code> = unique (candidate) key · <code>FK →</code> = foreign key and its target relation.</p>
-</blockquote>
 <table>
 <thead>
 <tr>
@@ -479,7 +475,7 @@ All 14 relations are in third normal form; the proof is in <a href="database.htm
 <td>8</td>
 <td><strong>round</strong></td>
 <td><code>round_id</code> PK</td>
-<td><code>circle_id</code> FK → circle, <code>turn_id</code> FK,UK → turn, <code>round_no</code>, <code>due_date</code>, <code>pot_amount</code>, <code>status</code>, UK (<code>circle_id</code>, <code>round_no</code>)</td>
+<td><code>circle_id</code> FK → circle, <code>turn_id</code> FK → turn, UK, <code>round_no</code>, <code>due_date</code>, <code>pot_amount</code>, <code>status</code>, UK (<code>circle_id</code>, <code>round_no</code>)</td>
 </tr>
 <tr>
 <td>9</td>
@@ -509,7 +505,7 @@ All 14 relations are in third normal form; the proof is in <a href="database.htm
 <td>13</td>
 <td><strong>payout</strong></td>
 <td><code>payout_id</code> PK</td>
-<td><code>round_id</code> FK,UK → round, <code>amount</code>, <code>paid_on</code>, <code>method</code>, <code>received_by_person_id</code> FK → person, <code>note</code></td>
+<td><code>round_id</code> FK → round, UK, <code>amount</code>, <code>paid_on</code>, <code>method</code>, <code>received_by_person_id</code> FK → person, <code>note</code></td>
 </tr>
 <tr>
 <td>14</td>
@@ -1144,12 +1140,10 @@ payout(payout_id, round_id, amount, paid_on, method, received_by_person_id, note
         <a href="database.html">Database design</a>
         <a href="queries.html">Query results</a>
         <a href="problems.html">Problems faced</a>
-        <a href="library.html">Library</a>
       </div>
       <div class="footer-col">
         <h3>Explore</h3>
         <a href="app.html">Ledger app</a>
-        <a href="features.html">Feature list</a>
         <a href="architecture.html">Architecture</a>
         <a href="defense.html">Defense guide</a>
         <a href="about.html">About &amp; credits</a>

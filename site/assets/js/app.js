@@ -58,10 +58,12 @@
   }
   function money(n) {
     var v = n || 0;
-    return (v < 0 ? '-' : '') + 'EGP ' + num(Math.abs(v));
+    var label = prefs && prefs.currency === 'ar' ? 'ج.م' : 'EGP';
+    return (v < 0 ? '-' : '') + label + ' ' + num(Math.abs(v));
   }
   function fmtDate(iso) {
     if (!iso) return '--';
+    if (prefs && prefs.dateStyle === 'iso') return iso;
     var d = new Date(iso + 'T00:00:00');
     if (isNaN(d)) return iso;
     return d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
@@ -224,6 +226,11 @@
     compactMoney: false,
     overdueHighlight: true,
     confirmActions: true,
+    currency: 'EGP',
+    dateStyle: 'short',
+    zebra: false,
+    showCounts: true,
+    stickySidebar: true,
     profile: { name: 'Sanaa Abdel-Rahman', role: 'Organizer', phone: '01000000013' }
   }, loadJson(PREFS_KEY) || {});
 
@@ -333,6 +340,8 @@
     var root = document.documentElement;
     root.dataset.density = prefs.density;
     root.dataset.motion = prefs.motion;
+    root.dataset.zebra = prefs.zebra ? 'on' : 'off';
+    root.dataset.sidebar = prefs.stickySidebar ? 'sticky' : 'flow';
     var mode = window.Gam3eyaTheme ? window.Gam3eyaTheme.effective() : 'light';
     var set = (ACCENTS[prefs.accent] || ACCENTS.teal)[mode] || ACCENTS.teal.light;
     root.style.setProperty('--accent', set[0]);
@@ -1071,6 +1080,61 @@
   }
 
   /* Account --------------------------------------------------------------- */
+  function featureGroup(title, items) {
+    return '<div class="feature-group-inline"><h4>' + title + '</h4><div class="feature-list">' +
+      items.map(function (it) {
+        return '<div class="feature-item">' + icon('check', 'i i-sm') + '<div><b>' + it[0] + '</b><span>' + it[1] + '</span></div></div>';
+      }).join('') + '</div></div>';
+  }
+
+  function appFeatureCard() {
+    return '<div class="setting-card setting-card-wide"><h3>' + icon('spark', 'i i-sm') + ' Everything this app can do</h3>' +
+      '<div class="feature-cols">' +
+      featureGroup('Real database', [
+        ['SQLite in the browser', 'Compiled to WebAssembly and running in this tab -- no server.'],
+        ['The full schema', '14 tables, 7 triggers, 5 views, foreign keys and checks.'],
+        ['Transactions', 'Every write is atomic and rolls back on error.'],
+        ['Local persistence', 'The database file lives in IndexedDB; nothing is uploaded.'],
+        ['.sqlite import / export', 'Back up or move the real database file.'],
+        ['Optional sample', 'The course example, clearly labelled and never preloaded.']
+      ]) +
+      featureGroup('Ledger operations', [
+        ['Record payments', 'Receipt numbers, partial payments and automatic late penalties.'],
+        ['Swap turns', 'Logged history and a live payout order.'],
+        ['Waive penalties', 'Always with a written reason.'],
+        ['Record pot payouts', 'Pay the round holder and mark the round paid out.'],
+        ['Open the next round', 'Assess every share, close the old round.'],
+        ['Transfer a share', 'Arrears stay with the old holder; future rounds follow the share.'],
+        ['Add guarantees', 'A guarantor stands behind a membership.'],
+        ['Circle settings', 'Name, monthly amount and penalty per late day.']
+      ]) +
+      featureGroup('Reading & proof', [
+        ['9 views', 'Dashboard, members, rounds, payments, penalties, guarantees, statements, proofs, settings.'],
+        ['Live dashboard', 'KPIs, donuts, trends, circle health and plain-language insights.'],
+        ['Statements', 'Round by round, with payments and a running balance.'],
+        ['Q1-Q4 proofs', 'The four required queries, recomputed from the same rows as the SQL.'],
+        ['Search & filters', 'Members, payments and methods.'],
+        ['As-of date', 'Every overdue calculation follows the reporting date.'],
+        ['Refresh', 'Re-read everything straight from SQLite.']
+      ]) +
+      featureGroup('Output & control', [
+        ['CSV export', 'Any table view, one click.'],
+        ['Print', 'Statements print cleanly without the shell.'],
+        ['Light / dark / auto', 'Plus five accents tuned for each mode.'],
+        ['Density & motion', 'Comfortable or compact; instant by default.'],
+        ['Shortcuts', 'T, P, S, G, R, ? and Esc.'],
+        ['Mobile-first', 'No sideways scroll and no visible scrollbars.']
+      ]) +
+      featureGroup('Safety', [
+        ['Foreign keys on', 'SQLite enforces them, not just the app.'],
+        ['Receipts', 'Unique per payment.'],
+        ['Audit events', 'Every write from the app is logged.'],
+        ['Confirmations', 'Destructive actions ask first.'],
+        ['Offline', 'Works from a folder with no network at all.']
+      ]) +
+      '</div></div>';
+  }
+
   function viewAccount() {
     var profile = prefs.profile;
     var theme = window.Gam3eyaTheme ? window.Gam3eyaTheme.get() : 'auto';
@@ -1100,19 +1164,26 @@
           }).join('') + '</div></div>' +
           '<div class="field"><label>Density</label>' + seg('density', [['comfortable', 'Comfortable'], ['compact', 'Compact']], prefs.density) + '</div>' +
           '<div class="field"><label>Motion</label>' + seg('motion', [['off', 'Off (instant)'], ['on', 'On']], prefs.motion) + '</div>' +
+          '<div class="field"><label>Money label</label>' + seg('currency', [['EGP', 'EGP'], ['ar', 'ج.م']], prefs.currency) + '</div>' +
+          '<div class="field"><label>Dates</label>' + seg('dateStyle', [['short', '9 Dec 2026'], ['iso', '2026-12-09']], prefs.dateStyle) + '</div>' +
         '</div>' +
 
         '<div class="setting-card"><h3>' + icon('settings', 'i i-sm') + ' Behaviour</h3>' +
           sw('compactMoney', 'Compact money labels', prefs.compactMoney) +
           sw('overdueHighlight', 'Highlight overdue rows', prefs.overdueHighlight) +
           sw('confirmActions', 'Confirm destructive actions', prefs.confirmActions) +
+          sw('zebra', 'Zebra-striped tables', prefs.zebra) +
+          sw('showCounts', 'Counts on the sidebar tabs', prefs.showCounts) +
+          sw('stickySidebar', 'Keep the sidebar in view (desktop)', prefs.stickySidebar) +
           '<div class="field"><label for="as-of">Reporting date (as-of)</label><input class="input" type="date" id="as-of" data-setting="asOf" value="' + esc(prefs.asOf) + '">' +
           '<span class="hint">Changes which contributions count as overdue in proofs and statements.</span></div>' +
+          '<button class="btn btn-secondary btn-sm" data-action="reset-prefs">' + icon('trash', 'i i-sm') + ' Reset preferences</button>' +
         '</div>' +
 
         '<div class="setting-card"><h3>' + icon('book', 'i i-sm') + ' Data</h3>' +
           '<p>The database lives in this browser (IndexedDB). Nothing is uploaded.</p>' +
           '<div class="flex gap-1 wrap">' +
+          '<button class="btn btn-secondary btn-sm" data-action="circle-edit">' + icon('settings', 'i i-sm') + ' Circle settings</button>' +
           '<button class="btn btn-secondary btn-sm" data-action="export">' + icon('download', 'i i-sm') + ' Export .sqlite</button>' +
           '<button class="btn btn-secondary btn-sm" data-action="import">' + icon('upload', 'i i-sm') + ' Import</button>' +
           '<button class="btn btn-secondary btn-sm" data-action="load-sample">' + icon('book', 'i i-sm') + ' Load sample</button>' +
@@ -1134,7 +1205,11 @@
           '<div class="detail-row"><span class="dt">Close dialog</span><span class="dd"><span class="mono">Esc</span></span></div>' +
           '<div class="detail-row"><span class="dt">Open payment form</span><span class="dd"><span class="mono">P</span></span></div>' +
           '<div class="detail-row"><span class="dt">Open swap form</span><span class="dd"><span class="mono">S</span></span></div>' +
+          '<div class="detail-row"><span class="dt">Add a guarantee</span><span class="dd"><span class="mono">G</span></span></div>' +
+          '<div class="detail-row"><span class="dt">Refresh from SQLite</span><span class="dd"><span class="mono">R</span></span></div>' +
+          '<div class="detail-row"><span class="dt">All shortcuts</span><span class="dd"><button class="btn btn-ghost btn-sm" data-action="shortcuts"><span class="mono">?</span> View</button></span></div>' +
           '</div></div>' +
+        appFeatureCard() +
       '</div></div>';
   }
 
@@ -1344,6 +1419,229 @@
     return true;
   }
 
+  /* ---------- more real operations ---------- */
+  function guaranteeModal() {
+    var mems = membershipsOfCircle();
+    if (!mems.length) { toast('No members yet', 'Create or load a circle first.', 'danger'); return; }
+    var memOptions = mems.map(function (m) {
+      return '<option value="' + m.membership_id + '">' + esc(D.idx.person.get(m.person_id).full_name) + '</option>';
+    }).join('');
+    var peopleOptions = state.person.map(function (p) {
+      return '<option value="' + p.person_id + '">' + esc(p.full_name) + '</option>';
+    }).join('');
+    openModal({
+      title: 'Add a guarantee', submit: 'Add guarantee',
+      form: '<div class="form-grid">' +
+        '<div class="field"><label for="g-guarantor">Guarantor</label><select class="select" id="g-guarantor" name="guarantor">' + peopleOptions + '</select></div>' +
+        '<div class="field"><label for="g-member">Guaranteed member</label><select class="select" id="g-member" name="membership">' + memOptions + '</select></div>' +
+        '<div class="field"><label for="g-start">Started on</label><input class="input" id="g-start" name="started_on" type="date" value="' + esc(prefs.asOf) + '" required></div>' +
+        '<div class="field"><label for="g-note">Note</label><input class="input" id="g-note" name="note" placeholder="Why does this guarantee exist?"></div>' +
+        '</div>',
+      onSubmit: function (fd) {
+        var guarantor = +fd.get('guarantor'), membership = +fd.get('membership');
+        var started = fd.get('started_on');
+        if (!guarantor || !membership || !started) { toast('Check the form', 'A guarantor, a member and a date are required.', 'danger'); return false; }
+        try {
+          transaction(function () {
+            run('INSERT INTO guarantee (guarantor_person_id, membership_id, started_on, status, note) VALUES (?,?,?,?,?)',
+              [guarantor, membership, started, 'active', String(fd.get('note') || '').trim() || null]);
+            auditSql('web_guarantee', 'guarantee', query('SELECT MAX(guarantee_id) AS id FROM guarantee')[0].id, 'Guarantee for membership ' + membership);
+          });
+        } catch (err) { toast('Could not add the guarantee', String(err.message || err), 'danger'); return false; }
+        afterWrite(); toast('Guarantee added', 'The guarantor now stands behind that membership.');
+      }
+    });
+  }
+
+  function circleSettingsModal() {
+    var c = circle();
+    openModal({
+      title: 'Circle settings', submit: 'Save settings',
+      form: '<div class="form-grid">' +
+        '<div class="field span-2"><label for="cs-name">Circle name</label><input class="input" id="cs-name" name="name" value="' + esc(c.name) + '" required></div>' +
+        '<div class="field"><label for="cs-monthly">Monthly contribution (EGP)</label><input class="input" id="cs-monthly" name="monthly" type="number" min="1" step="0.01" value="' + c.monthly_contribution + '" required></div>' +
+        '<div class="field"><label for="cs-penalty">Penalty per late day (EGP)</label><input class="input" id="cs-penalty" name="penalty" type="number" min="0" step="0.01" value="' + c.penalty_per_late_day + '"></div>' +
+        '</div><p class="hint">Scheduled rounds are re-priced to shares × the new monthly amount. Contributions already assessed keep their amount.</p>',
+      onSubmit: function (fd) {
+        var name = String(fd.get('name') || '').trim();
+        var monthly = +fd.get('monthly'), penalty = +fd.get('penalty') || 0;
+        if (!name) { toast('A name is required', '', 'danger'); return false; }
+        if (!(monthly > 0)) { toast('The monthly amount must be positive', '', 'danger'); return false; }
+        try {
+          transaction(function () {
+            run('UPDATE circle SET name = ?, monthly_contribution = ?, penalty_per_late_day = ? WHERE circle_id = ?', [name, monthly, penalty, prefs.circleId]);
+            var shares = query('SELECT COUNT(*) AS n FROM share WHERE circle_id = ?', [prefs.circleId])[0].n;
+            run("UPDATE round SET pot_amount = ? WHERE circle_id = ? AND status = 'scheduled'", [shares * monthly, prefs.circleId]);
+            auditSql('web_circle_settings', 'circle', prefs.circleId, 'Monthly ' + money(monthly) + ', penalty ' + money(penalty) + '/day');
+          });
+        } catch (err) { toast('Could not save the settings', String(err.message || err), 'danger'); return false; }
+        afterWrite(); toast('Circle settings saved', name + ' · ' + money(monthly) + ' per share.');
+      }
+    });
+  }
+
+  function openNextRound() {
+    var rounds = roundsOfCircle();
+    var next = rounds.filter(function (r) { return r.status === 'scheduled'; }).sort(function (a, b) { return a.round_no - b.round_no; })[0];
+    if (!next) { toast('No scheduled round left', 'Every round is already open or closed.', 'danger'); return; }
+    var current = rounds.filter(function (r) { return r.status === 'collecting'; })[0];
+    if (current && prefs.confirmActions && !window.confirm('Close round ' + current.round_no + ' and open round ' + next.round_no + '?')) return;
+    var shares = sharesOfCircle();
+    try {
+      transaction(function () {
+        if (current) run("UPDATE round SET status = 'closed' WHERE round_id = ?", [current.round_id]);
+        run("UPDATE round SET status = 'collecting' WHERE round_id = ?", [next.round_id]);
+        var existing = query('SELECT COUNT(*) AS n FROM contribution WHERE round_id = ?', [next.round_id])[0].n;
+        if (!existing) {
+          shares.forEach(function (sh) {
+            run('INSERT INTO contribution (round_id, share_id, responsible_membership_id, amount_due) VALUES (?,?,?,?)',
+              [next.round_id, sh.share_id, sh.current_membership_id, circle().monthly_contribution]);
+          });
+        }
+        auditSql('web_open_round', 'round', next.round_id, 'Opened round ' + next.round_no);
+      });
+    } catch (err) { toast('Could not open the round', String(err.message || err), 'danger'); return; }
+    afterWrite(); toast('Round ' + next.round_no + ' is open', shares.length + ' contributions assessed.');
+  }
+
+  function payoutModal(preselect) {
+    var rounds = roundsOfCircle().filter(function (r) { return !state.payout.some(function (p) { return p.round_id === r.round_id; }); });
+    if (!rounds.length) { toast('Every round has a payout', 'Nothing left to pay out.', 'danger'); return; }
+    var selected = preselect && rounds.some(function (r) { return r.round_id === preselect; }) ? preselect :
+      (rounds.filter(function (r) { return r.status === 'collecting'; })[0] || rounds[0]).round_id;
+    var options = rounds.map(function (r) {
+      return '<option value="' + r.round_id + '"' + (r.round_id === selected ? ' selected' : '') + '>Round ' + r.round_no + ' · due ' + fmtDate(r.due_date) + ' · pot ' + money(r.pot_amount) + '</option>';
+    }).join('');
+    var memOptions = membershipsOfCircle().map(function (m) {
+      return '<option value="' + m.person_id + '">' + esc(D.idx.person.get(m.person_id).full_name) + '</option>';
+    }).join('');
+    openModal({
+      title: 'Record a pot payout', submit: 'Record payout',
+      form: '<div class="form-grid">' +
+        '<div class="field span-2"><label for="po-round">Round</label><select class="select" id="po-round" name="round_id">' + options + '</select></div>' +
+        '<div class="field"><label for="po-amount">Amount (EGP)</label><input class="input" id="po-amount" name="amount" type="number" min="0.01" step="0.01" value="' + (D.idx.round.get(selected).pot_amount) + '" required></div>' +
+        '<div class="field"><label for="po-date">Paid on</label><input class="input" id="po-date" name="paid_on" type="date" value="' + esc(prefs.asOf) + '" required></div>' +
+        '<div class="field"><label for="po-method">Method</label><select class="select" id="po-method" name="method"><option value="cash">cash</option><option value="bank_transfer">bank transfer</option><option value="wallet">wallet</option></select></div>' +
+        '<div class="field"><label for="po-receiver">Received by</label><select class="select" id="po-receiver" name="received_by">' + memOptions + '</select></div>' +
+        '</div><p class="hint">The pot goes to the member who holds the round\'s turn. The payout is stored in SQLite and the round is marked paid out.</p>',
+      onMount: function (root) {
+        var roundSel = $('#po-round', root), amount = $('#po-amount', root), receiver = $('#po-receiver', root);
+        function sync() {
+          var r = D.idx.round.get(+roundSel.value);
+          if (!r) return;
+          amount.value = r.pot_amount;
+          var t = D.turns.filter(function (x) { return x.turn.turn_id === r.turn_id; })[0];
+          if (t && Array.from(receiver.options).some(function (o) { return +o.value === t.person.person_id; })) receiver.value = t.person.person_id;
+        }
+        roundSel.addEventListener('change', sync);
+        sync();
+      },
+      onSubmit: function (fd) {
+        var roundId = +fd.get('round_id'), amount = +fd.get('amount'), paidOn = fd.get('paid_on'), method = fd.get('method'), receiver = +fd.get('received_by');
+        if (!roundId || !(amount > 0) || !paidOn || !receiver) { toast('Check the form', 'Round, amount, date and receiver are required.', 'danger'); return false; }
+        try {
+          transaction(function () {
+            run('INSERT INTO payout (round_id, amount, paid_on, method, received_by_person_id, note) VALUES (?,?,?,?,?,?)',
+              [roundId, amount, paidOn, method, receiver, 'Recorded in the ledger app']);
+            run("UPDATE round SET status = 'paid_out' WHERE round_id = ?", [roundId]);
+            auditSql('web_payout', 'payout', query('SELECT MAX(payout_id) AS id FROM payout')[0].id, 'Paid ' + money(amount) + ' for round ' + D.idx.round.get(roundId).round_no);
+          });
+        } catch (err) { toast('Could not record the payout', String(err.message || err), 'danger'); return false; }
+        afterWrite(); toast('Payout recorded', money(amount) + ' handed to the turn holder.');
+      }
+    });
+  }
+
+  function transferShareModal() {
+    var shares = sharesOfCircle();
+    var mems = membershipsOfCircle();
+    if (!shares.length || mems.length < 2) { toast('Nothing to transfer', 'A circle needs shares and at least two memberships.', 'danger'); return; }
+    var shareOptions = shares.map(function (sh) {
+      var holder = D.idx.membership.get(sh.current_membership_id);
+      return '<option value="' + sh.share_id + '">Share ' + sh.share_no + ' · held by ' + esc(D.idx.person.get(holder.person_id).full_name) + '</option>';
+    }).join('');
+    var memOptions = mems.map(function (m) {
+      return '<option value="' + m.membership_id + '">' + esc(D.idx.person.get(m.person_id).full_name) + '</option>';
+    }).join('');
+    openModal({
+      title: 'Transfer a share', submit: 'Transfer share',
+      form: '<div class="form-grid">' +
+        '<div class="field"><label for="tr-share">Share</label><select class="select" id="tr-share" name="share_id">' + shareOptions + '</select></div>' +
+        '<div class="field"><label for="tr-to">New holder</label><select class="select" id="tr-to" name="to_membership">' + memOptions + '</select></div>' +
+        '<div class="field"><label for="tr-date">Transferred on</label><input class="input" id="tr-date" name="transferred_on" type="date" value="' + esc(prefs.asOf) + '" required></div>' +
+        '<div class="field"><label for="tr-reason">Reason</label><input class="input" id="tr-reason" name="reason" placeholder="Replacement, dropout, family..." required></div>' +
+        '</div><p class="hint">Arrears stay with the old holder (the contribution keeps its responsible membership); future rounds follow the share to its new holder.</p>',
+      onMount: function (root) {
+        var shareSel = $('#tr-share', root), toSel = $('#tr-to', root);
+        function sync() {
+          var sh = D.idx.share.get(+shareSel.value);
+          Array.from(toSel.options).forEach(function (o) { o.disabled = +o.value === sh.current_membership_id; });
+          var first = Array.from(toSel.options).filter(function (o) { return !o.disabled; })[0];
+          if (first) toSel.value = first.value;
+        }
+        shareSel.addEventListener('change', sync);
+        sync();
+      },
+      onSubmit: function (fd) {
+        var shareId = +fd.get('share_id'), to = +fd.get('to_membership'), date = fd.get('transferred_on'), reason = String(fd.get('reason') || '').trim();
+        var sh = D.idx.share.get(shareId);
+        if (!sh || !to || !date || !reason) { toast('Check the form', 'Share, new holder, date and reason are required.', 'danger'); return false; }
+        if (to === sh.current_membership_id) { toast('Choose a different holder', '', 'danger'); return false; }
+        var shareNo = sh.share_no;
+        try {
+          transaction(function () {
+            run('INSERT INTO share_transfer (share_id, from_membership_id, to_membership_id, transferred_on, reason, approved_by_id) VALUES (?,?,?,?,?,?)',
+              [shareId, sh.current_membership_id, to, date, reason, circle().organizer_id]);
+            auditSql('web_transfer', 'share', shareId, 'Share ' + shareNo + ' → membership ' + to);
+          });
+        } catch (err) { toast('Could not transfer the share', String(err.message || err), 'danger'); return false; }
+        afterWrite(); toast('Share transferred', 'Share ' + shareNo + ' has a new holder.');
+      }
+    });
+  }
+
+  function shortcutsModal() {
+    var rows = [
+      ['T', 'Switch theme'],
+      ['P', 'Record a payment'],
+      ['S', 'Swap two turns'],
+      ['G', 'Add a guarantee'],
+      ['R', 'Refresh from the database'],
+      ['?', 'This shortcut list'],
+      ['Esc', 'Close the dialog or circle picker']
+    ];
+    openModal({
+      title: 'Keyboard shortcuts',
+      form: '<div class="detail-list">' + rows.map(function (r) {
+        return '<div class="detail-row"><span class="dt">' + esc(r[1]) + '</span><span class="dd"><span class="mono">' + esc(r[0]) + '</span></span></div>';
+      }).join('') + '</div>',
+      footer: '<button type="button" class="btn btn-primary" data-action="modal-close">Got it</button>'
+    });
+  }
+
+  function exportCsv() {
+    var table = document.querySelector('#view-root table.data-table');
+    if (!table) { toast('Nothing to export', 'This view has no table.', 'danger'); return; }
+    var lines = [];
+    Array.from(table.querySelectorAll('tr')).forEach(function (tr) {
+      var cells = Array.from(tr.children).map(function (cell) {
+        var clean = cell.cloneNode(true);
+        clean.querySelectorAll('button, svg, input, select, textarea').forEach(function (n) { n.remove(); });
+        var v = String(clean.textContent || '').replace(/\s+/g, ' ').trim();
+        return /[",\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v;
+      });
+      if (cells.length) lines.push(cells.join(','));
+    });
+    if (!lines.length) { toast('Nothing to export', '', 'danger'); return; }
+    var blob = new Blob([lines.join('\n')], { type: 'text/csv;charset=utf-8' });
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'gam3eya-' + prefs.view + '-' + todayIso() + '.csv';
+    a.click();
+    URL.revokeObjectURL(a.href);
+    toast('CSV exported', lines.length + ' rows from this view.');
+  }
+
   /* ---------- modern circle picker ---------- */
   function circleOutstanding(circleId) {
     var total = 0;
@@ -1440,19 +1738,22 @@
     nav.innerHTML = Object.keys(VIEWS).map(function (key) {
       var v = VIEWS[key];
       return '<button class="app-tab" role="tab" data-tab="' + key + '" aria-selected="' + (prefs.view === key) + '">' +
-        icon(v.icon) + '<span>' + v.title + '</span>' + (counts[key] != null ? '<span class="tab-count">' + counts[key] + '</span>' : '') + '</button>';
+        icon(v.icon) + '<span>' + v.title + '</span>' + (prefs.showCounts && counts[key] != null ? '<span class="tab-count">' + counts[key] + '</span>' : '') + '</button>';
     }).join('');
   }
 
   function toolbarFor(view) {
+    var csv = '<button class="btn btn-ghost btn-sm" data-action="csv">' + icon('download', 'i i-sm') + ' CSV</button>';
     var map = {
       dashboard: '<button class="btn btn-secondary btn-sm" data-action="swap-open">' + icon('swap', 'i i-sm') + ' Swap turns</button><button class="btn btn-primary btn-sm" data-action="payment-open">' + icon('plus', 'i i-sm') + ' Record payment</button>',
-      members: '<button class="btn btn-primary btn-sm" data-action="payment-open">' + icon('plus', 'i i-sm') + ' Record payment</button>',
-      rounds: '<button class="btn btn-secondary btn-sm" data-action="swap-open">' + icon('swap', 'i i-sm') + ' Swap turns</button>',
-      payments: '<button class="btn btn-primary btn-sm" data-action="payment-open">' + icon('plus', 'i i-sm') + ' Record payment</button>',
-      statements: '<button class="btn btn-secondary btn-sm" data-action="print">' + icon('print', 'i i-sm') + ' Print statement</button>',
-      proofs: '<span class="chip chip-accent">runs SQL Q1-Q4</span>',
-      account: '<button class="btn btn-secondary btn-sm" data-action="export">' + icon('download', 'i i-sm') + ' Backup</button>'
+      members: '<button class="btn btn-secondary btn-sm" data-action="transfer-open">' + icon('swap', 'i i-sm') + ' Transfer share</button><button class="btn btn-primary btn-sm" data-action="payment-open">' + icon('plus', 'i i-sm') + ' Record payment</button>',
+      rounds: '<button class="btn btn-secondary btn-sm" data-action="round-open">' + icon('calendar', 'i i-sm') + ' Open next round</button><button class="btn btn-secondary btn-sm" data-action="payout-open">' + icon('coins', 'i i-sm') + ' Pot payout</button>',
+      payments: '<button class="btn btn-primary btn-sm" data-action="payment-open">' + icon('plus', 'i i-sm') + ' Record payment</button>' + csv,
+      penalties: csv,
+      guarantees: '<button class="btn btn-primary btn-sm" data-action="guarantee-add">' + icon('plus', 'i i-sm') + ' Add guarantee</button>',
+      statements: '<button class="btn btn-secondary btn-sm" data-action="print">' + icon('print', 'i i-sm') + ' Print statement</button>' + csv,
+      proofs: csv,
+      account: '<button class="btn btn-secondary btn-sm" data-action="circle-edit">' + icon('settings', 'i i-sm') + ' Circle settings</button><button class="btn btn-secondary btn-sm" data-action="export">' + icon('download', 'i i-sm') + ' Backup</button>'
     };
     return map[view] || '';
   }
@@ -1510,6 +1811,13 @@
       if (action === 'payment-open') paymentModal();
       if (action === 'swap-open') swapModal();
       if (action === 'waive-open') waiveModal(+el.dataset.penalty);
+      if (action === 'transfer-open') transferShareModal();
+      if (action === 'payout-open') payoutModal(+el.dataset.round || null);
+      if (action === 'round-open') openNextRound();
+      if (action === 'guarantee-add') guaranteeModal();
+      if (action === 'circle-edit') circleSettingsModal();
+      if (action === 'csv') exportCsv();
+      if (action === 'shortcuts') shortcutsModal();
       if (action === 'statement') {
         prefs.statementMembership = +el.dataset.membership;
         prefs.view = 'statements';
@@ -1520,13 +1828,28 @@
       if (action === 'export') exportData();
       if (action === 'import') document.getElementById('import-file').click();
       if (action === 'clear-db') clearDatabase();
+      if (action === 'reset-prefs') {
+        if (prefs.confirmActions && !window.confirm('Reset every appearance and behaviour setting to its default?')) return;
+        prefs.accent = 'teal'; prefs.density = 'comfortable'; prefs.motion = 'off';
+        prefs.compactMoney = false; prefs.overdueHighlight = true; prefs.confirmActions = true;
+        prefs.currency = 'EGP'; prefs.dateStyle = 'short'; prefs.zebra = false;
+        prefs.showCounts = true; prefs.stickySidebar = true; prefs.asOf = todayIso();
+        if (window.Gam3eyaTheme) window.Gam3eyaTheme.set('auto', false);
+        persistPrefs(); applyPrefs(); recompute(); renderApp();
+        toast('Preferences reset', 'Everything is back to its default.');
+      }
       if (action === 'refresh') { loadState(); recompute(); renderApp(); toast('Refreshed', 'Re-read from the SQLite database.'); }
       if (action === 'load-sample') loadSample();
       if (action === 'modal-close') closeModal();
       return;
     }
     var tab = e.target.closest('[data-tab]');
-    if (tab) { prefs.view = tab.dataset.tab; renderApp(); return; }
+    if (tab) {
+      if (prefs.view !== tab.dataset.tab) window.scrollTo(0, 0);  // instant: no smooth scrolling
+      prefs.view = tab.dataset.tab;
+      renderApp();
+      return;
+    }
     var setBtn = e.target.closest('[data-setting][data-value]');
     if (setBtn) {
       var name = setBtn.dataset.setting, value = setBtn.dataset.value;
@@ -1580,6 +1903,9 @@
     if (e.key === 'Escape') { closeModal(); closeCirclePicker(); }
     if (e.key === 'p' || e.key === 'P') paymentModal();
     if (e.key === 's' || e.key === 'S') swapModal();
+    if (e.key === 'g' || e.key === 'G') guaranteeModal();
+    if (e.key === 'r' || e.key === 'R') { loadState(); recompute(); renderApp(); toast('Refreshed', 'Re-read from the SQLite database.'); }
+    if (e.key === '?') shortcutsModal();
   });
 
   /* ---------- create a circle from the setup form ---------- */
