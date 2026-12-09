@@ -1,0 +1,69 @@
+name: Bug report
+description: Something is wrong in the model, the database, the website or the app.
+title: "[bug] "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for taking the time to report this. One rule from the contributing guide:
+        **prove it** -- a command, a row or a screenshot is worth more than a description.
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      description: Where did you see the problem?
+      options:
+        - SQL schema, constraints or triggers
+        - Seed data and the sample story
+        - Queries or saved outputs
+        - Website pages
+        - Interactive app
+        - Tools and build scripts
+        - Documentation
+    validations:
+      required: true
+  - type: input
+    id: where
+    attributes:
+      label: File, page or query
+      placeholder: "e.g. sql/04_queries.sql -- query 5, or site/app.html"
+    validations:
+      required: true
+  - type: textarea
+    id: what
+    attributes:
+      label: What happens?
+      description: The actual behaviour, as precisely as you can.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What should happen instead?
+    validations:
+      required: true
+  - type: textarea
+    id: reproduce
+    attributes:
+      label: How do we reproduce it?
+      description: Commands, steps or a minimal file. Include the output if you have it.
+      render: shell
+    validations:
+      required: true
+  - type: input
+    id: environment
+    attributes:
+      label: Environment
+      placeholder: "e.g. SQLite 3.53, Firefox 140, Linux"
+    validations:
+      required: false
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Before submitting
+      options:
+        - label: I searched the existing issues and this is not a duplicate.
+          required: true
+        - label: This is not a security problem (those go through Security -> Report a vulnerability).
+          required: true

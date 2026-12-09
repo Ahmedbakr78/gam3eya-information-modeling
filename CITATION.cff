@@ -1,0 +1,31 @@
+cff-version: 1.2.0
+title: "Gam'eya Model: a rotating savings circle modeled to 3NF with SQLite and an interactive ledger"
+message: "If you use this model or the sample data in your own work, please cite it as below."
+type: software
+authors:
+  - family-names: Abobakr
+    given-names: Ahmed
+    alias: Ahmedbakr78
+    website: "https://github.com/Ahmedbakr78"
+repository-code: "https://github.com/Ahmedbakr78/gam3eya-information-modeling"
+url: "https://ahmedbakr78.github.io/gam3eya-information-modeling/"
+license: AGPL-3.0
+version: 1.1.0
+date-released: "2026-12-09"
+keywords:
+  - information modeling
+  - database design
+  - normalization
+  - 3NF
+  - entity-relationship
+  - SQLite
+  - ROSCA
+  - gam3eya
+  - rotating savings
+  - data modeling
+abstract: >-
+  A complete information-modeling project for a gam'eya (rotating savings
+  circle): 14 relations in 3NF, a runnable SQLite schema with 7 triggers and
+  5 views, 409 rows of deliberately messy sample data, 12 proof queries with
+  saved output, a normalization proof, and a zero-dependency website with an
+  interactive ledger app.

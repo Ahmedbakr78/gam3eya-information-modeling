@@ -8,18 +8,22 @@
 <p align="center">
   <a href="sql/01_schema.sql"><img alt="SQLite 3" src="https://img.shields.io/badge/SQLite-3-003B57?logo=sqlite&logoColor=white"></a>
   <a href="docs/05-normalization.md"><img alt="3NF" src="https://img.shields.io/badge/schema-3NF-0e7c6b"></a>
+  <a href="sql/01_schema.sql"><img alt="14 relations" src="https://img.shields.io/badge/relations-14-6b7280"></a>
+  <a href="sql/01_schema.sql"><img alt="7 triggers and 5 views" src="https://img.shields.io/badge/triggers-7_%C2%B7_views-5-b7791f"></a>
   <a href="sql/04_queries.sql"><img alt="12 proof queries" src="https://img.shields.io/badge/proof_queries-12-b7791f"></a>
   <a href="sql/outputs/row_counts.txt"><img alt="409 seeded rows" src="https://img.shields.io/badge/seeded_rows-409-6b7280"></a>
   <a href="site/app.html"><img alt="Zero runtime dependencies" src="https://img.shields.io/badge/runtime_deps-0-b42318"></a>
   <a href="LICENSE"><img alt="AGPL-3.0 License" src="https://img.shields.io/badge/license-AGPL--3.0-0e7c6b"></a>
+  <a href="https://github.com/Ahmedbakr78/gam3eya-information-modeling/releases"><img alt="Release v1.1.0" src="https://img.shields.io/badge/release-v1.1.0-0e7c6b"></a>
 </p>
 
 <p align="center">
-  <a href="site/index.html"><b>Website</b></a> ·
-  <a href="site/app.html"><b>Demo app</b></a> ·
+  <a href="https://ahmedbakr78.github.io/gam3eya-information-modeling/"><b>Website</b></a> ·
+  <a href="https://ahmedbakr78.github.io/gam3eya-information-modeling/app.html"><b>Demo app</b></a> ·
   <a href="docs/01-solution-document.md"><b>Solution document</b></a> ·
   <a href="sql/04_queries.sql"><b>SQL</b></a> ·
-  <a href="docs/06-problems-faced.md"><b>Problems faced</b></a>
+  <a href="docs/06-problems-faced.md"><b>Problems faced</b></a> ·
+  <a href="CHANGELOG.md"><b>Changelog</b></a>
 </p>
 
 ---
@@ -31,11 +35,16 @@ This project models that business end to end -- **14 relations in 3NF**, a runna
 <details>
 <summary><b>Table of contents</b></summary>
 
-- [What is in this repository](#what-is-in-this-repository)
+- [What this is](#what-this-is)
 - [The model at a glance](#the-model-at-a-glance)
+- [How the pieces fit together](#how-the-pieces-fit-together)
+- [One round, step by step](#one-round-step-by-step)
+- [Life of a share](#life-of-a-share)
+- [What a balance means](#what-a-balance-means)
 - [The decisions that make the model work](#the-decisions-that-make-the-model-work)
 - [The data is deliberately messy](#the-data-is-deliberately-messy)
 - [Twelve queries -- four required, eight extra](#twelve-queries--four-required-eight-extra)
+- [Normalization, in one picture](#normalization-in-one-picture)
 - [The interactive ledger](#the-interactive-ledger)
 - [The website](#the-website)
 - [Quick start](#quick-start)
@@ -46,21 +55,34 @@ This project models that business end to end -- **14 relations in 3NF**, a runna
 - [Surprise-change drill](#surprise-change-drill)
 - [Limitations (honest list)](#limitations-honest-list)
 - [Tech stack](#tech-stack)
+- [Releases and versioning](#releases-and-versioning)
+- [Roadmap](#roadmap)
+- [FAQ](#faq)
+- [Glossary](#glossary)
+- [Community](#community)
 - [License](#license)
 - [Author](#author)
 
 </details>
 
-## What is in this repository
+## What this is
 
-| Deliverable | Where | What it contains |
-|-------------|-------|------------------|
-| **1. Solution document** | [`docs/01-solution-document.md`](docs/01-solution-document.md) | The problem in our own words, 12 client questions with assumed answers, 14 assumptions, the identity of every entity, 20 relationships written as two sentences, 14 design decisions with rejected alternatives, and the difficult cases. |
-| **2. Database design** | [`docs/03-er-diagram.md`](docs/03-er-diagram.md) · [`docs/04-logical-model.md`](docs/04-logical-model.md) · [`docs/05-normalization.md`](docs/05-normalization.md) · [`sql/01_schema.sql`](sql/01_schema.sql) | Conceptual E-R (Mermaid + hand-drawn SVG), relational notation with PK/FK, two UNF → 3NF walkthroughs, a 3NF audit of all 14 relations, and the runnable DDL. |
-| **3. Problems faced** | [`docs/06-problems-faced.md`](docs/06-problems-faced.md) | 10 real problems: what went wrong, why, how it was fixed, what was learned -- including 3 deliberately unsolved ones. |
-| **4. Data and queries** | [`sql/02_seed.sql`](sql/02_seed.sql) · [`sql/04_queries.sql`](sql/04_queries.sql) · [`sql/outputs/`](sql/outputs) · [`docs/07-query-results.md`](docs/07-query-results.md) | The seeded story, 12 queries, and their saved output, row counts and schema dump. |
-| **Web app & site** | [`site/`](site/index.html) | Eight pages and an interactive ledger: light/dark/auto, mobile-first, no visible scrollbars, zero runtime dependencies. |
-| **Build tools** | [`tools/`](tools) | Seed generator, demo-data exporter, site builder and a one-command runner. |
+A complete information-modeling project, not a snippet: the business analysis, the conceptual and logical model, the normalization proof, the runnable database, the sample data, the queries that prove the model, and a website and app that present all of it.
+
+| Question | Short answer |
+|----------|--------------|
+| **What is modeled?** | A gam'eya: people, circles, memberships, shares, transfers, turns, swaps, rounds, contributions, guarantees, payments, penalties, payouts and audit events. |
+| **How complete is it?** | 14 relations in 3NF, 7 triggers, 5 views, 409 seed rows, 12 queries with saved output, 8 website pages, a 9-view app. |
+| **What can I run?** | `./tools/run_all.sh` rebuilds the database and every saved proof output. `make serve` opens the website. |
+| **What do I need?** | SQLite 3 and Python 3. Nothing else at runtime. |
+| **Who is it for?** | Anyone learning or teaching information modeling, database designers curious about ROSCA domains, and developers who like small, dependency-free web apps. |
+
+**Who this is for**
+
+- **Students and instructors of information modeling** -- a full worked example: interview questions, assumptions, entity identity, relationships written as two sentences, design decisions with rejected alternatives, and a normalization proof.
+- **Database designers** -- a realistic domain with genuinely awkward cases (transfers, historical responsibility, derived balances, M:N guarantees with periods) solved in a small schema.
+- **Gam'eya / ROSCA builders** -- a starting point for the book-keeping model behind a rotating savings product.
+- **Web developers** -- a zero-dependency site and app built from design tokens, with themes, keyboard shortcuts and local-first state.
 
 ## The model at a glance
 
@@ -89,6 +111,55 @@ erDiagram
     PERSON ||--o{ PAYOUT : receives
 ```
 
+The 14 relations group naturally into four concerns -- people, time, money, and trust:
+
+```mermaid
+flowchart TB
+    subgraph PEOPLE["People and roles"]
+        P["person<br/>any human in the book"]
+        M["membership<br/>a person in one circle"]
+        G["guarantee<br/>a person backs a membership"]
+    end
+    subgraph TIME["Time and order"]
+        C["circle<br/>one gam'eya"]
+        S["share<br/>the rotating unit"]
+        ST["share_transfer<br/>dropout / replacement"]
+        T["turn<br/>position in the payout order"]
+        TS["turn_swap<br/>immutable swap log"]
+        R["round<br/>one month: collection + pot"]
+    end
+    subgraph MONEY["Money"]
+        CO["contribution<br/>what one share owes in one round"]
+        PA["payment<br/>money received, with receipt"]
+        PE["penalty<br/>posted or waived charge"]
+        PO["payout<br/>the pot handed over"]
+    end
+    subgraph TRUST["Audit"]
+        AE["audit_event<br/>who changed what, when"]
+    end
+    P --> M
+    C --> M
+    C --> S
+    M --> S
+    S --> ST
+    C --> T
+    S --> T
+    T --> TS
+    C --> R
+    T --> R
+    R --> CO
+    S --> CO
+    M --> CO
+    P --> G
+    M --> G
+    CO --> PA
+    P --> PA
+    CO --> PE
+    R --> PO
+    P --> PO
+    P --> AE
+```
+
 | Entity | Primary key | One line |
 |--------|-------------|----------|
 | `person` | `person_id` | Any human: member, organizer or guarantor. |
@@ -105,6 +176,115 @@ erDiagram
 | `penalty` | `penalty_id` | A charge on a contribution, posted or waived with a reason. |
 | `payout` | `payout_id` | The pot handed over for one round. |
 | `audit_event` | `event_id` | Who changed what, when. |
+
+## How the pieces fit together
+
+Nothing in the repository is hand-maintained twice. The story generates the seed, the seed builds the database, the database exports the app's data, and the documents build the website:
+
+```mermaid
+flowchart LR
+    subgraph SRC["One source of truth"]
+        GEN["tools/generate_seed.py<br/>the sample story in code"]
+    end
+    subgraph SQL["SQLite"]
+        SCHEMA["sql/01_schema.sql<br/>14 tables · 7 triggers"]
+        SEED["sql/02_seed.sql<br/>409 rows"]
+        VIEWS["sql/03_views.sql<br/>5 views"]
+        QUERIES["sql/04_queries.sql<br/>12 queries"]
+        RUN["tools/run_all.sh"]
+        DB[("gam3eya.db<br/>build artifact")]
+        OUT["sql/outputs/<br/>schema · counts · results · FK check"]
+    end
+    subgraph WEB["Website and app"]
+        EXPORT["tools/export_demo_data.py"]
+        DATA["site/assets/js/demo-data.js"]
+        BUILD["tools/build_site.py"]
+        SITE["site/*.html<br/>8 pages"]
+        APP["app.html<br/>interactive ledger"]
+    end
+    GEN --> SEED
+    SCHEMA --> RUN
+    SEED --> RUN
+    VIEWS --> RUN
+    QUERIES --> RUN
+    RUN --> DB
+    RUN --> OUT
+    DB --> EXPORT --> DATA --> APP
+    OUT --> BUILD
+    BUILD --> SITE
+```
+
+- **The story lives once**, in `tools/generate_seed.py`. Re-running it produces the same 409 rows.
+- **The database is disposable.** `gam3eya.db` is a build artifact and is git-ignored; `sql/outputs/` keeps the proof.
+- **The app cannot disagree with SQL**, because its rows are exported from the database, not typed by hand.
+- **The site cannot drift from the docs**, because it is generated from the Markdown deliverables.
+
+## One round, step by step
+
+How a month moves through the model -- and where the triggers intervene:
+
+```mermaid
+sequenceDiagram
+    autonumber
+    actor MEM as Member (share holder)
+    actor ORG as Organizer
+    participant DB as SQLite
+    participant TRG as Triggers
+    participant APP as Web app
+    MEM->>ORG: pays the monthly amount (or an instalment)
+    ORG->>DB: INSERT payment (amount, receipt, method, payer)
+    DB->>TRG: row inserted
+    TRG-->>DB: same-circle and guarantee checks
+    TRG-->>DB: late penalty posted if overdue (days × rate, cap 300)
+    DB-->>APP: v_contribution_balance reflects paid, penalty, balance
+    ORG->>DB: open the round (one per turn)
+    DB->>DB: INSERT one contribution per share
+    ORG->>DB: INSERT payout for the round's turn holder
+    APP->>DB: read v_pot_round
+    DB-->>APP: expected vs collected vs paid out
+    Note over ORG,APP: a short month is visible as a shortfall,<br/>not hidden -- the organizer carries it
+```
+
+## Life of a share
+
+A share is not a row that changes owner silently. Transfers are events, and old obligations do not move with the share:
+
+```mermaid
+flowchart LR
+    A["share 10 created<br/>holder: Hana"] --> B["rounds 1-4<br/>Hana is responsible"]
+    B --> C{"Hana drops out<br/>after round 4"}
+    C -- "share_transfer<br/>2026-08-01" --> D["share 10 moves to Dina"]
+    C --> E["rounds 1-4 stay Hana's arrears<br/>contribution.responsible_membership_id"]
+    D --> F["rounds 5-9<br/>Dina is responsible"]
+    F --> G["future turn and payout<br/>move with the share"]
+```
+
+This is the model's sharpest decision: **the holder today is not the person who owed yesterday**. Deriving responsibility from the current holder would silently move Hana's debt to Dina. Query 7 proves the trail; query 2 proves each side's balance.
+
+## What a balance means
+
+Balances are never stored. They are derived from contributions, payments and penalties, so they cannot drift:
+
+```mermaid
+flowchart TD
+    C["contribution<br/>amount_due"] --> B{"balance =<br/>amount_due + posted penalties − payments"}
+    B -- "0" --> SET["settled"]
+    B -- "> 0, some paid" --> PART["partially paid"]
+    B -- "> 0, none paid" --> UNPAID["unpaid"]
+    C --> D{"due_date < as-of date?"}
+    D -- yes --> LATE["late / overdue"]
+    D -- no --> ON["on time"]
+    PEN["penalty<br/>waived = 0"] --> B
+    WAIVE["penalty<br/>waived = 1 + reason"] -. "excluded" .-> B
+```
+
+- `v_contribution_balance` -- one row per contribution: due, paid, penalties, balance.
+- `v_member_circle_balance` -- one row per membership: totals and outstanding.
+- `v_turn_order` -- live order next to the agreed order.
+- `v_pot_round` -- expected, collected, penalties and pot paid per round.
+- `v_guarantee_exposure` -- what a guaranteed member owes and what the guarantor covered.
+
+The app's as-of date changes every overdue calculation; the saved output is stamped `2026-12-09`.
 
 ## The decisions that make the model work
 
@@ -137,6 +317,19 @@ The sample story is not a happy path. It has two circles (one active, one comple
 
 The database is built from [`tools/generate_seed.py`](tools/generate_seed.py) -- one deterministic source of truth -- not from hand-edited SQL.
 
+Row counts in the seed:
+
+| Table | Rows | Table | Rows |
+|-------|-----:|-------|-----:|
+| `person` | 15 | `payment` | 133 |
+| `circle` | 2 | `penalty` | 13 |
+| `membership` | 18 | `payout` | 14 |
+| `share` | 18 | `round` | 18 |
+| `turn` | 18 | `contribution` | 144 |
+| `guarantee` | 4 | `turn_swap` | 2 |
+| `share_transfer` | 1 | `audit_event` | 9 |
+| | | **total** | **409** |
+
 ## Twelve queries -- four required, eight extra
 
 | # | Question | Required | Headline answer |
@@ -154,7 +347,70 @@ The database is built from [`tools/generate_seed.py`](tools/generate_seed.py) --
 | 11 | Integrity checks | extra | All 6 checks: 0 violations |
 | 12 | Current round collection | extra | 4 of 12 shares paid (4,000 / 12,000) |
 
+The queries are not a random list -- each one answers a question the organizer actually asks:
+
+```mermaid
+flowchart LR
+    subgraph REQUIRED["Required four"]
+        Q1["Q1 · pot received, not paid"]
+        Q2["Q2 · owed per member per circle"]
+        Q3["Q3 · turn order after swaps"]
+        Q4["Q4 · late payments per member"]
+    end
+    subgraph EXTRA["Extra eight"]
+        Q5["Q5 · is the pot funded?"]
+        Q6["Q6 · guarantor exposure"]
+        Q7["Q7 · dropout trail"]
+        Q8["Q8 · member statement"]
+        Q9["Q9 · multiple shares"]
+        Q10["Q10 · penalty ledger"]
+        Q11["Q11 · integrity checks"]
+        Q12["Q12 · current round"]
+    end
+    subgraph STORY["The question behind it"]
+        S1["Did someone take the money and stop paying?"]
+        S2["Who owes what, right now?"]
+        S3["Who goes next, and why?"]
+        S4["Who is late?"]
+        S5["Is the organizer covering a short month?"]
+        S6["What is a guarantor exposed to?"]
+        S7["Who is responsible for which rounds?"]
+        S8["Can one member's whole history be audited?"]
+        S9["Who pays twice per round?"]
+        S10["What penalties exist, and were they fair?"]
+        S11["Does the book agree with itself?"]
+        S12["Where are we this month?"]
+    end
+    Q1 --> S1
+    Q2 --> S2
+    Q3 --> S3
+    Q4 --> S4
+    Q5 --> S5
+    Q6 --> S6
+    Q7 --> S7
+    Q8 --> S8
+    Q9 --> S9
+    Q10 --> S10
+    Q11 --> S11
+    Q12 --> S12
+```
+
 Full SQL with comments: [`sql/04_queries.sql`](sql/04_queries.sql). Saved output: [`sql/outputs/queries_output.txt`](sql/outputs/queries_output.txt).
+
+## Normalization, in one picture
+
+Two raw forms -- the notebook page and the turn/swap sheet -- are taken from UNF to 3NF step by step, then all 14 relations are audited:
+
+```mermaid
+flowchart LR
+    UNF["UNF<br/>the notebook page<br/>repeating member × month cells"] --> F1["1NF<br/>atomic values<br/>one fact per cell"]
+    F1 --> F2["2NF<br/>no partial dependency<br/>on part of a key"]
+    F2 --> F3["3NF<br/>no transitive dependency<br/>between non-key attributes"]
+    F3 --> AUDIT["audit of all 14 relations<br/>key → whole key → nothing but the key"]
+    AUDIT --> DONE["proven 3NF<br/>plus 5 derived views"]
+```
+
+The full walk-through with the rejected alternatives is in [`docs/05-normalization.md`](docs/05-normalization.md).
 
 ## The interactive ledger
 
@@ -167,11 +423,42 @@ Full SQL with comments: [`sql/04_queries.sql`](sql/04_queries.sql). Saved output
 - **Mobile-first** -- the sidebar becomes a scrolling tab strip; tables scroll with hidden scrollbars; the page never scrolls sideways.
 - **Keyboard shortcuts** -- `T` theme, `P` payment, `S` swap, `Esc` close.
 
+```mermaid
+flowchart LR
+    subgraph APP["app.html -- 9 views"]
+        DASH["dashboard"]
+        MEMBERS["members"]
+        ROUNDS["rounds and turns"]
+        PAYMENTS["payments"]
+        PENALTIES["penalties"]
+        GUARANTEES["guarantees"]
+        STATEMENTS["statements"]
+        PROOFS["proofs Q1-Q4"]
+        SETTINGS["account and settings"]
+    end
+    SEED["demo-data.js<br/>exported from SQLite"] --> APP
+    STORE[("localStorage")] <--> APP
+    APP --> JSON["export / import JSON"]
+    APP --> RULES["browser rules<br/>penalty · swap · waiver"]
+    RULES --> STORE
+```
+
 The app data is exported from the SQLite database by [`tools/export_demo_data.py`](tools/export_demo_data.py), so the demo and the SQL can never disagree.
 
 ## The website
 
-[`site/index.html`](site/index.html) -- open it directly or serve the folder.
+The site is live at **<https://ahmedbakr78.github.io/gam3eya-information-modeling/>** -- or open [`site/index.html`](site/index.html) directly.
+
+```mermaid
+flowchart TD
+    HOME["index.html<br/>story · stats · E-R preview"] --> MODEL["model.html<br/>the solution document"]
+    HOME --> DB["database.html<br/>E-R · logical model · 3NF"]
+    HOME --> QUERIES["queries.html<br/>all 12 results"]
+    HOME --> PROBLEMS["problems.html<br/>the problems log"]
+    HOME --> APP["app.html<br/>interactive ledger"]
+    HOME --> FEATURES["features.html<br/>feature inventory"]
+    HOME --> ABOUT["about.html<br/>tools · credits · license"]
+```
 
 | Page | Content |
 |------|---------|
@@ -184,7 +471,7 @@ The app data is exported from the SQLite database by [`tools/export_demo_data.py
 | `features.html` | The complete feature inventory |
 | `about.html` | About, tools, credits and license |
 
-It is generated by [`tools/build_site.py`](tools/build_site.py) from the Markdown documents plus a shared layout, so the site cannot drift from the deliverables.
+It is generated by [`tools/build_site.py`](tools/build_site.py) from the Markdown documents plus a shared layout, so the site cannot drift from the deliverables. The deployment workflow is in [`.github/workflows/pages.yml`](.github/workflows/pages.yml).
 
 ## Quick start
 
@@ -205,6 +492,18 @@ python3 -m http.server 8000 --directory site
 # -> http://localhost:8000
 ```
 
+Or with `make`:
+
+| Command | What it does |
+|---------|--------------|
+| `make db` | Rebuild the database, run the checks, refresh `sql/outputs/` |
+| `make site` | Rebuild `site/*.html` from the docs and src fragments |
+| `make app-data` | Refresh the app's exported rows from the database |
+| `make serve` | Serve the website at `http://localhost:8000` |
+| `make check` | Verify links and anchors in the built site and docs |
+| `make all` | `make db` + `make site` |
+| `make clean` | Remove the local database artifacts |
+
 Every step on its own:
 
 ```bash
@@ -221,7 +520,16 @@ python3 tools/build_site.py       # rebuild the website from the docs
 ├── LICENSE
 ├── CONTRIBUTING.md
 ├── CHANGELOG.md
+├── SECURITY.md
+├── CODE_OF_CONDUCT.md
+├── CITATION.cff
+├── Makefile
+├── .github/
+│   ├── workflows/pages.yml       # deploys site/ to GitHub Pages
+│   ├── ISSUE_TEMPLATE/
+│   └── PULL_REQUEST_TEMPLATE.md
 ├── docs/
+│   ├── README.md                # documentation index and reading order
 │   ├── 01-solution-document.md   # deliverable 1
 │   ├── 03-er-diagram.md          # deliverable 2 (E-R)
 │   ├── 04-logical-model.md       # deliverable 2 (relational, 3NF)
@@ -230,17 +538,21 @@ python3 tools/build_site.py       # rebuild the website from the docs
 │   ├── 07-query-results.md       # deliverable 4 (queries + results)
 │   └── assets/banner.svg
 ├── sql/
+│   ├── README.md                # schema, views, queries, outputs
 │   ├── 01_schema.sql             # DDL: 14 tables, 7 triggers, constraints
 │   ├── 02_seed.sql              # 409 rows (generated)
 │   ├── 03_views.sql             # 5 reporting views
 │   ├── 04_queries.sql           # 12 queries
 │   └── outputs/                 # saved proof (schema, counts, results, FK check)
 ├── tools/
+│   ├── README.md                # what each script reads and writes
 │   ├── generate_seed.py
 │   ├── export_demo_data.py
 │   ├── build_site.py
+│   ├── check_links.py
 │   └── run_all.sh
 └── site/
+    ├── README.md                # pages, app architecture, design system
     ├── _layout.html
     ├── src/                     # page fragments + the hand-drawn E-R SVG
     ├── assets/css/style.css     # the design system (light + dark)
@@ -262,6 +574,15 @@ python3 tools/build_site.py       # rebuild the website from the docs
 | [Problems faced](docs/06-problems-faced.md) | [problems.html](site/problems.html) |
 | [Feature inventory](site/features.html) | [features.html](site/features.html) |
 | [About & credits](site/about.html) | [about.html](site/about.html) |
+
+Folder guides: [`docs/README.md`](docs/README.md) · [`sql/README.md`](sql/README.md) · [`tools/README.md`](tools/README.md) · [`site/README.md`](site/README.md).
+
+**Suggested reading order**
+
+1. **Five minutes:** this README, then `site/index.html` and `site/app.html`.
+2. **The model:** `docs/01-solution-document.md` → `docs/03-er-diagram.md` → `docs/04-logical-model.md` → `docs/05-normalization.md`.
+3. **The proof:** `sql/01_schema.sql` → `sql/04_queries.sql` → `sql/outputs/queries_output.txt`.
+4. **The build:** `tools/run_all.sh` → `tools/generate_seed.py` → `tools/build_site.py`.
 
 ## Verification
 
@@ -319,6 +640,84 @@ We answer with the impacted classes, relationships and tables **before** touchin
 | Web app | Vanilla HTML, CSS and JavaScript -- no framework, no CDN, no tracker |
 | Build | Python 3: seed generator, data exporter, static site builder |
 | Design | Custom design tokens, light/dark themes, inline SVG icon set |
+| CI/CD | GitHub Actions → GitHub Pages (static deployment) |
+
+## Releases and versioning
+
+Versioning follows [Semantic Versioning](https://semver.org/), and the history follows [Keep a Changelog](https://keepachangelog.com/). Every release is on the [releases page](https://github.com/Ahmedbakr78/gam3eya-information-modeling/releases).
+
+| Version | Date | Summary |
+|---------|------|---------|
+| **v1.1.0** | 2026-12-09 | Documentation edition: expanded README, folder guides, community files, Pages deployment. No model changes. |
+| **v1.0.0** | 2026-12-09 | First complete release: model, database, proof pack, website and app. |
+
+The database schema is versioned with the repo; `sql/outputs/schema.sql` is the exact schema of the last verified build.
+
+## Roadmap
+
+Ideas, not promises -- each one maps to a documented limitation:
+
+- [ ] Store money as integer piasters (D11).
+- [ ] Add `turn_order_history` so payout-vs-turn is constrained, not just checked.
+- [ ] Filter guarantee exposure by the guarantee period.
+- [ ] Add authentication and multi-user support to the app.
+- [ ] Add an Arabic UI locale and RTL layout for the app.
+- [ ] Export member statements as PDF.
+- [ ] Port the schema to PostgreSQL and keep SQLite as the demo.
+- [ ] Add a property-based test that the views and the seed always agree.
+
+## FAQ
+
+**What is a gam'eya?**
+A rotating savings and credit association (ROSCA) common in Egypt. Members contribute a fixed amount monthly and one member takes the whole pot each month, in an agreed order.
+
+**Why SQLite?**
+The project must run with one command on any machine, with no server, user or password. The SQL is standard; the model itself is DBMS-independent.
+
+**Why is money stored as `REAL`?**
+For readability in a teaching project. It is exact for whole EGP but not for fractions; the production alternative -- integer piasters -- is documented and on the roadmap.
+
+**Do I need a server for the app?**
+No. `site/app.html` is static and local-first; state lives in `localStorage`.
+
+**Is the data real?**
+No. It is a deterministic synthetic story generated by `tools/generate_seed.py`, designed to contain every awkward case.
+
+**Can I reuse the model for another ROSCA variant?**
+Yes -- the domain entities (circle, share, turn, round, contribution, payout) are generic. The README's "surprise-change drill" shows how rule changes map to schema changes.
+
+**Where do I start reading?**
+See the reading order above, or `docs/README.md` for the documentation map.
+
+**How do I run the proof?**
+`./tools/run_all.sh`, then open `sql/outputs/queries_output.txt`.
+
+## Glossary
+
+| Term | Meaning |
+|------|---------|
+| **Gam'eya** (جمعية) | An Egyptian rotating savings circle; a ROSCA. |
+| **ROSCA** | Rotating Savings and Credit Association -- the generic name. |
+| **Circle** | One gam'eya: a fixed monthly amount, a set of shares and an organizer. |
+| **Share** | The rotating unit: one contribution per round and one turn in the payout order. |
+| **Turn** | A position in the payout order; it decides who receives a given round's pot. |
+| **Round** | One month of one circle: collect contributions, pay one pot. |
+| **Pot** | The payout of a round: shares × monthly contribution. |
+| **Contribution** | What one share owes in one round. |
+| **Payout** | The pot handed to the round's turn holder. |
+| **Guarantee** | A person's promise to cover a membership for a period. |
+| **Penalty** | A charge for lateness, posted automatically or waived with a reason. |
+| **UNF / 1NF / 2NF / 3NF** | Normal forms: from a raw repeating form to no partial or transitive dependencies. |
+| **View** | A saved query that derives a fact (balance, exposure, funding) instead of storing it. |
+| **Trigger** | Database code that enforces a rule when rows change. |
+
+## Community
+
+- [Contributing guide](CONTRIBUTING.md) -- how to report, propose and submit changes.
+- [Security policy](SECURITY.md) -- how to report a vulnerability privately.
+- [Code of conduct](CODE_OF_CONDUCT.md) -- the standard this project expects.
+- [Citation metadata](CITATION.cff) -- how to cite the project.
+- [Changelog](CHANGELOG.md) -- every notable change, release by release.
 
 ## License
 

@@ -1,0 +1,11 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Security report
+    url: https://github.com/Ahmedbakr78/gam3eya-information-modeling/security/advisories/new
+    about: Please report vulnerabilities privately, not as a public issue.
+  - name: Question or idea
+    url: https://github.com/Ahmedbakr78/gam3eya-information-modeling/discussions
+    about: Ask a question or start a discussion.
+  - name: Read the docs first
+    url: https://github.com/Ahmedbakr78/gam3eya-information-modeling/blob/main/docs/README.md
+    about: The documentation index answers most modeling questions.

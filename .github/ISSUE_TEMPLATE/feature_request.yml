@@ -1,0 +1,54 @@
+name: Feature request
+description: A new rule, query, page, view or improvement for the model.
+title: "[feature] "
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Good feature requests start from a question the organizer would ask,
+        not from a technology. Tell us the question first.
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      options:
+        - Model and schema
+        - Queries and views
+        - Seed story
+        - Website
+        - Interactive app
+        - Tools and build
+        - Documentation
+    validations:
+      required: true
+  - type: textarea
+    id: question
+    attributes:
+      label: What question should the project answer that it cannot answer now?
+      placeholder: "e.g. Which guarantees expired before the member paid?"
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: What would you add or change?
+      description: Tables, queries, pages, rules -- as concrete as you can be.
+    validations:
+      required: false
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: What did you consider and reject?
+      description: The solution document lists 14 design decisions with rejected alternatives; this follows the same spirit.
+    validations:
+      required: false
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Before submitting
+      options:
+        - label: I searched the existing issues and discussions and this is not a duplicate.
+          required: true
+        - label: I am willing to work on this myself.
+          required: false

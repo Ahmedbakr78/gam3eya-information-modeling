@@ -3,6 +3,28 @@
 All notable changes to this project are documented here.
 Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versioning on [SemVer](https://semver.org/).
 
+## [1.1.0] - 2026-12-09
+
+Documentation edition: the model did not change, the way it is presented did.
+
+### Added
+
+- **A much longer README** with new diagrams (Mermaid): the build pipeline, the entity clusters, one round as a sequence, the life of a transferred share, how a balance is derived, the query map, the normalization ladder, the app views and the website map -- plus a FAQ, a glossary, a roadmap and a releases section.
+- **Folder guides** -- `docs/README.md`, `sql/README.md`, `tools/README.md`, `site/README.md` -- each with its own index, diagram and conventions.
+- **Community files** -- `SECURITY.md`, `CODE_OF_CONDUCT.md`, `CITATION.cff`, issue forms for bugs and features, and a pull request template.
+- **GitHub Actions** -- `pages.yml` deploys the website to GitHub Pages on every push that touches `site/`; `ci.yml` rebuilds the database and verifies that the saved proof in `sql/outputs/` is byte-for-byte reproducible.
+- **Published website** at <https://ahmedbakr78.github.io/gam3eya-information-modeling/>.
+
+### Changed
+
+- Repository About: refined description and the website URL.
+- Discussions enabled on the repository.
+
+### Verified
+
+- `./tools/run_all.sh` is green and leaves `sql/outputs/` unchanged (the proof reproduces exactly).
+- The site keeps zero runtime dependencies; only the build needs the `markdown` package.
+
 ## [1.0.0] - 2026-12-09
 
 First complete release: the information-modeling deliverables, the database, the proof pack and the web app.
