@@ -941,20 +941,6 @@ body.is-embed .app-page { padding-top: 12px; }
 .app-frame iframe { display: block; width: 100%; height: 680px; border: 0; background: var(--bg); }
 @media (max-width: 720px) { .app-frame iframe { height: 540px; } }
 
-/* ---------- in-app feature inventory (Account) ---------- */
-.feature-cols {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(230px, 100%), 1fr));
-  gap: 20px 26px;
-}
-.feature-group-inline h4 {
-  font-size: 10.5px; letter-spacing: .1em; text-transform: uppercase;
-  color: var(--faint); margin: 0 0 8px;
-}
-.feature-group-inline .feature-list { grid-template-columns: 1fr; gap: 7px; }
-.feature-group-inline .feature-item { padding: 7px 9px; font-size: 12px; }
-.feature-group-inline .feature-item b { font-size: 12px; }
-.feature-group-inline .feature-item span { font-size: 11px; }
 .setting-card-wide { grid-column: 1 / -1; }
 
 /* ---------- account preferences ---------- */

@@ -1143,61 +1143,6 @@
   }
 
   /* Account --------------------------------------------------------------- */
-  function featureGroup(title, items) {
-    return '<div class="feature-group-inline"><h4>' + title + '</h4><div class="feature-list">' +
-      items.map(function (it) {
-        return '<div class="feature-item">' + icon('check', 'i i-sm') + '<div><b>' + it[0] + '</b><span>' + it[1] + '</span></div></div>';
-      }).join('') + '</div></div>';
-  }
-
-  function appFeatureCard() {
-    return '<div class="setting-card setting-card-wide"><h3>' + icon('spark', 'i i-sm') + ' Everything this app can do</h3>' +
-      '<div class="feature-cols">' +
-      featureGroup('Real database', [
-        ['SQLite in the browser', 'Compiled to WebAssembly and running in this tab -- no server.'],
-        ['The full schema', '14 tables, 7 triggers, 5 views, foreign keys and checks.'],
-        ['Transactions', 'Every write is atomic and rolls back on error.'],
-        ['Local persistence', 'The database file lives in IndexedDB; nothing is uploaded.'],
-        ['.sqlite import / export', 'Back up or move the real database file.'],
-        ['Optional sample', 'The course example, clearly labelled and never preloaded.']
-      ]) +
-      featureGroup('Ledger operations', [
-        ['Record payments', 'Receipt numbers, partial payments and automatic late penalties.'],
-        ['Swap turns', 'Logged history and a live payout order.'],
-        ['Waive penalties', 'Always with a written reason.'],
-        ['Record pot payouts', 'Pay the round holder and mark the round paid out.'],
-        ['Open the next round', 'Assess every share, close the old round.'],
-        ['Transfer a share', 'Arrears stay with the old holder; future rounds follow the share.'],
-        ['Add guarantees', 'A guarantor stands behind a membership.'],
-        ['Circle settings', 'Name, monthly amount and penalty per late day.']
-      ]) +
-      featureGroup('Reading & proof', [
-        ['9 views', 'Dashboard, members, rounds, payments, penalties, guarantees, statements, proofs, settings.'],
-        ['Live dashboard', 'KPIs, donuts, cash flow, arrears ageing, a collection gauge, a table snapshot, circle health and plain-language insights.'],
-        ['Statements', 'Round by round, with payments and a running balance.'],
-        ['Q1-Q4 proofs', 'The four required queries, recomputed from the same rows as the SQL.'],
-        ['Search & filters', 'Members, payments and methods.'],
-        ['As-of date', 'Every overdue calculation follows the reporting date.'],
-        ['Refresh', 'Re-read everything straight from SQLite.']
-      ]) +
-      featureGroup('Output & control', [
-        ['CSV export', 'Any table view, one click.'],
-        ['Print', 'Statements print cleanly without the shell.'],
-        ['Light / dark / auto', 'Plus five accents tuned for each mode.'],
-        ['Density & motion', 'Comfortable or compact; instant by default.'],
-        ['Shortcuts', 'T, P, S, G, R, ? and Esc.'],
-        ['Mobile-first', 'No sideways scroll and no visible scrollbars.']
-      ]) +
-      featureGroup('Safety', [
-        ['Foreign keys on', 'SQLite enforces them, not just the app.'],
-        ['Receipts', 'Unique per payment.'],
-        ['Audit events', 'Every write from the app is logged.'],
-        ['Confirmations', 'Destructive actions ask first.'],
-        ['Offline', 'Works from a folder with no network at all.']
-      ]) +
-      '</div></div>';
-  }
-
   function viewAccount() {
     var profile = prefs.profile;
     var theme = window.Gam3eyaTheme ? window.Gam3eyaTheme.get() : 'auto';
@@ -1272,7 +1217,6 @@
           '<div class="detail-row"><span class="dt">Refresh from SQLite</span><span class="dd"><span class="mono">R</span></span></div>' +
           '<div class="detail-row"><span class="dt">All shortcuts</span><span class="dd"><button class="btn btn-ghost btn-sm" data-action="shortcuts"><span class="mono">?</span> View</button></span></div>' +
           '</div></div>' +
-        appFeatureCard() +
       '</div></div>';
   }
 
