@@ -11,7 +11,7 @@
   <a href="sql/04_queries.sql"><img alt="12 proof queries" src="https://img.shields.io/badge/proof_queries-12-b7791f"></a>
   <a href="sql/outputs/row_counts.txt"><img alt="409 seeded rows" src="https://img.shields.io/badge/seeded_rows-409-6b7280"></a>
   <a href="site/app.html"><img alt="Zero runtime dependencies" src="https://img.shields.io/badge/runtime_deps-0-b42318"></a>
-  <a href="LICENSE"><img alt="MIT License" src="https://img.shields.io/badge/license-MIT-0e7c6b"></a>
+  <a href="LICENSE"><img alt="AGPL-3.0 License" src="https://img.shields.io/badge/license-AGPL--3.0-0e7c6b"></a>
 </p>
 
 <p align="center">
@@ -322,7 +322,7 @@ We answer with the impacted classes, relationships and tables **before** touchin
 
 ## License
 
-[MIT](LICENSE) © 2026 Ahmed Abobakr.
+[AGPL-3.0](LICENSE) © 2026 Ahmed Abobakr.
 
 ## Author
 

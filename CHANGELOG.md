@@ -18,7 +18,7 @@ First complete release: the information-modeling deliverables, the database, the
 - **Proof pack** -- saved query output, schema dump, row counts and foreign-key check in `sql/outputs/`.
 - **Web app** -- interactive ledger with 9 views, real business rules in the browser (automatic penalty, swaps, waivers), light/dark/auto themes, five accents, density and motion settings, as-of date, export/import/reset, statements and Q1-Q4 proofs.
 - **Website** -- 8 pages generated from the Markdown deliverables, custom SVG E-R diagram, reading progress, copy buttons, print styles, no visible scrollbars, mobile-first, zero runtime dependencies.
-- **Repository** -- README, MIT license, contributing guide, this changelog, GitHub topics and a tagged release.
+- **Repository** -- README, AGPL-3.0 license, contributing guide, this changelog, GitHub topics and a tagged release.
 
 ### Fixed (during development, documented in `docs/06-problems-faced.md`)
 
