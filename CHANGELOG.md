@@ -3,6 +3,21 @@
 All notable changes to this project are documented here.
 Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versioning on [SemVer](https://semver.org/).
 
+## [1.2.1] - 2026-12-09
+
+Brand identity: the app and the repository get a logo.
+
+### Added
+
+- **The logo mark**, generated from the source image with rounded corners: `site/assets/img/logo.png` (512 px), favicons (`.ico` with 16/32/48, 32 px, 180 px apple-touch, 192 px) and a refreshed `favicon.svg` that embeds the rounded mark.
+- **Web app manifest** -- `site/site.webmanifest` with the 192 px and 512 px icons, theme colour and standalone display.
+- **Social preview card** -- `docs/assets/social-preview.png` (1280×640), also uploaded as the repository's social preview image.
+
+### Changed
+
+- Every page (and `site/_layout.html`, the single source) now declares the icon set -- `.ico`, `.svg`, `apple-touch-icon` -- and the manifest.
+- The README title carries the logo mark.
+
 ## [1.2.0] - 2026-12-09
 
 Deep-dive documentation edition -- no model changes.

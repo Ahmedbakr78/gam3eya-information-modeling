@@ -2,7 +2,10 @@
   <img src="docs/assets/banner.svg" alt="Gam'eya Model -- 14 relations, 12 queries, 409 rows, 3NF" width="100%">
 </p>
 
-<h1 align="center">Gam'eya Model</h1>
+<h1 align="center">
+  <img src="site/assets/img/logo.png" alt="Gam'eya Model logo" width="72"><br/>
+  Gam'eya Model
+</h1>
 <h3 align="center">A rotating savings circle, modeled to 3NF -- and rebuilt as an interactive ledger.</h3>
 
 <p align="center">
