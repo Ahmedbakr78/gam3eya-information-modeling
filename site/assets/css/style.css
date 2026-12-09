@@ -234,6 +234,7 @@ ul, ol { padding-left: 1.25em; }
 .brand { display: inline-flex; align-items: center; gap: 10px; color: var(--text); flex: none; }
 .brand:hover { color: var(--text); }
 .brand-mark { color: var(--accent); display: inline-flex; }
+.brand-mark img { display: block; width: 34px; height: 34px; }
 .brand-text { font-weight: 750; letter-spacing: -.02em; font-size: 17px; white-space: nowrap; }
 .brand-sub { color: var(--faint); font-weight: 600; }
 .site-nav { display: flex; align-items: center; gap: 2px; margin-left: auto; }
