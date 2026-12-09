@@ -17,7 +17,7 @@
   <a href="sql/outputs/row_counts.txt"><img alt="409 seeded rows" src="https://img.shields.io/badge/seeded_rows-409-6b7280"></a>
   <a href="site/app.html"><img alt="Zero runtime dependencies" src="https://img.shields.io/badge/runtime_deps-0-b42318"></a>
   <a href="LICENSE"><img alt="AGPL-3.0 License" src="https://img.shields.io/badge/license-AGPL--3.0-0e7c6b"></a>
-  <a href="https://github.com/Ahmedbakr78/gam3eya-information-modeling/releases"><img alt="Release v1.2.0" src="https://img.shields.io/badge/release-v1.2.0-0e7c6b"></a>
+  <a href="https://github.com/Ahmedbakr78/gam3eya-information-modeling/releases"><img alt="Release v1.2.1" src="https://img.shields.io/badge/release-v1.2.1-0e7c6b"></a>
 </p>
 
 <p align="center">
@@ -662,6 +662,7 @@ Versioning follows [Semantic Versioning](https://semver.org/), and the history f
 
 | Version | Date | Summary |
 |---------|------|---------|
+| **v1.2.1** | 2026-12-09 | Brand identity: logo mark, favicons, web manifest and social preview. No model changes. |
 | **v1.2.0** | 2026-12-09 | Deep-dive edition: architecture diagrams, defense guide, library page, offline Mermaid rendering, per-folder guides. No model changes. |
 | **v1.1.0** | 2026-12-09 | Documentation edition: expanded README, folder guides, community files, Pages deployment. No model changes. |
 | **v1.0.0** | 2026-12-09 | First complete release: model, database, proof pack, website and app. |
