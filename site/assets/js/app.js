@@ -514,6 +514,50 @@
       (opts.legend || '');
   }
 
+  /* ---------- small chart helpers ---------- */
+  function donut(segments, center, sub) {
+    var total = sum(segments, function (s) { return s.value; });
+    if (!total) return emptyState('Nothing to chart yet', '');
+    var R = 54, C = 2 * Math.PI * R, offset = 0;
+    var arcs = segments.filter(function (s) { return s.value > 0; }).map(function (s) {
+      var len = s.value / total * C;
+      var arc = '<circle cx="70" cy="70" r="' + R + '" fill="none" stroke="' + s.color + '" stroke-width="16" ' +
+        'stroke-dasharray="' + len.toFixed(2) + ' ' + (C - len).toFixed(2) + '" ' +
+        'stroke-dashoffset="' + (-offset).toFixed(2) + '" transform="rotate(-90 70 70)"/>';
+      offset += len;
+      return arc;
+    }).join('');
+    var legend = segments.map(function (s) {
+      return '<span class="legend-item"><i class="legend-dot" style="background:' + s.color + '"></i>' +
+        esc(s.label) + ' <b>' + num(s.value) + '</b></span>';
+    }).join('');
+    return '<div class="donut-wrap"><svg class="donut" viewBox="0 0 140 140" role="img" aria-label="' + esc(center + ' ' + sub) + '">' +
+      '<circle cx="70" cy="70" r="' + R + '" fill="none" stroke="var(--surface-2)" stroke-width="16"/>' + arcs +
+      '<text x="70" y="68" text-anchor="middle" class="donut-big">' + esc(center) + '</text>' +
+      '<text x="70" y="84" text-anchor="middle" class="donut-sub">' + esc(sub) + '</text></svg>' +
+      '<div class="donut-legend">' + legend + '</div></div>';
+  }
+
+  function hbars(items) {
+    if (!items.length) return emptyState('No rows', '');
+    var max = Math.max.apply(null, items.map(function (i) { return i.value; }).concat([1]));
+    return '<div class="hbar-list">' + items.map(function (i) {
+      return '<div class="hbar"><span title="' + esc(i.label) + '">' + esc(i.label) + '</span>' +
+        '<span class="track"><i style="width:' + Math.max(2, Math.round(i.value / max * 100)) + '%;' + (i.color ? 'background:' + i.color : '') + '"></i></span>' +
+        '<b>' + (i.display || money(i.value)) + '</b></div>';
+    }).join('') + '</div>';
+  }
+
+  function miniBars(values, labels, color) {
+    var max = Math.max.apply(null, values.concat([1]));
+    return '<div class="bar-chart" style="height:130px">' + values.map(function (v, i) {
+      return '<div class="bar" title="' + esc(labels[i]) + ': ' + money(v) + '"><b>' + (v ? Math.round(v) : '') + '</b>' +
+        '<i style="height:' + Math.max(3, Math.round(v / max * 100)) + '%;' + (color ? 'background:' + color : '') + '"></i>' +
+        '<span>' + esc(labels[i]) + '</span></div>';
+    }).join('') + '</div>';
+  }
+
+  /* Dashboard ------------------------------------------------------------- */
   function viewDashboard() {
     var c = circle();
     var rounds = roundsOfCircle();
@@ -526,13 +570,26 @@
     var currentCollected = sum(currentContribs, function (x) { return D.balances.get(x.contribution_id).paid; });
     var outstanding = sum(mems, function (m) { var b = D.memberBalance.get(m.membership_id); return b ? b.outstanding : 0; });
     var potPaid = sum(state.payout.filter(function (p) { return D.idx.round.get(p.round_id).circle_id === c.circle_id; }), function (p) { return p.amount; });
-    var shortfall = sum(rounds.filter(function (r) { return r.status === 'closed'; }), function (r) {
+    var closed = rounds.filter(function (r) { return r.status === 'closed'; });
+    var shortfall = sum(closed, function (r) {
       var collected = sum(D.contribByRound.get(r.round_id) || [], function (x) { return D.balances.get(x.contribution_id).paid; });
       return Math.max(0, r.pot_amount - collected);
     });
+    var closedPot = sum(closed, function (r) { return r.pot_amount; });
+    var closedCollected = sum(closed, function (r) {
+      return sum(D.contribByRound.get(r.round_id) || [], function (x) { return D.balances.get(x.contribution_id).paid; });
+    });
+    var collectionRate = closedPot ? Math.round(closedCollected / closedPot * 100) : 100;
 
     var html = '<div class="stack">';
 
+    // --- live strip ---
+    var dbRows = TABLES.reduce(function (n, t) { return n + state[t].length; }, 0);
+    html += '<div class="live-strip"><span class="live-dot" aria-hidden="true"></span><b>Live</b>' +
+      '<span class="muted">SQLite · ' + num(dbRows) + ' rows · ' + TABLES.length + ' tables · as of ' + fmtDate(prefs.asOf) + '</span>' +
+      '<button class="btn btn-ghost btn-sm" data-action="refresh">' + icon('clock', 'i i-sm') + ' Refresh from database</button></div>';
+
+    // --- KPIs ---
     html += '<div class="kpi-grid">' +
       kpi('Shares', shares.length, mems.length + ' members · ' + c.name, 'is-accent') +
       kpi('Pot per round', money(c.monthly_contribution * shares.length), 'fixed commitment') +
@@ -542,9 +599,7 @@
       kpi('Organizer shortfall', money(shortfall), 'covered on closed rounds', shortfall > 0 ? 'is-danger' : '') +
       '</div>';
 
-    // current round + turn order
-    var roundList = current ? (D.contribByRound.get(current.round_id) || []).map(function (x) { return D.balances.get(x.contribution_id); })
-      .sort(function (a, b) { return b.balance - a.balance; }) : [];
+    // --- current round + turn order ---
     var currentPanel = '<div class="detail-list">' +
       '<div class="detail-row"><span class="dt">Round</span><span class="dd">' + (current ? current.round_no : '--') + ' of ' + rounds.length + '</span></div>' +
       '<div class="detail-row"><span class="dt">Due date</span><span class="dd">' + (current ? fmtDate(current.due_date) : '--') + '</span></div>' +
@@ -572,7 +627,7 @@
       panel('Turn order after swaps', turnList, '<button class="btn btn-secondary btn-sm" data-action="swap-open">' + icon('swap', 'i i-sm') + ' Swap turns</button>') +
       '</div>';
 
-    // chart
+    // --- charts: cash flow + share status ---
     var maxPot = Math.max.apply(null, rounds.map(function (r) { return r.pot_amount; }));
     var chart = '<div class="bar-chart">' + rounds.map(function (r) {
       var collected = sum(D.contribByRound.get(r.round_id) || [], function (x) { return D.balances.get(x.contribution_id).paid; });
@@ -582,7 +637,50 @@
         '<b>' + Math.round(collected / 1000) + 'k</b><i style="height:' + h + '%"></i><span>' + r.round_no + '</span></div>';
     }).join('') + '</div><p class="faint" style="font-size:11.5px;margin-top:8px">Collected per round (red = pot not fully funded). Hover a bar for exact amounts.</p>';
 
-    // top debtors
+    var statusSeg = [
+      { label: 'Paid', value: 0, color: 'var(--ok)' },
+      { label: 'Partial', value: 0, color: 'var(--gold)' },
+      { label: 'Overdue', value: 0, color: 'var(--danger)' },
+      { label: 'Pending', value: 0, color: 'var(--faint)' }
+    ];
+    Array.from(D.balances.values()).filter(function (b) { return b.circle.circle_id === c.circle_id; }).forEach(function (b) {
+      if (b.paid >= b.due) statusSeg[0].value++;
+      else if (b.paid > 0) statusSeg[1].value++;
+      else if (prefs.asOf > b.dueDate) statusSeg[2].value++;
+      else statusSeg[3].value++;
+    });
+    var statusDonut = donut(statusSeg, String(statusSeg.reduce(function (n, s) { return n + s.value; }, 0)), 'obligations');
+
+    html += '<div class="two-col">' +
+      panel('Collection by round', chart) +
+      panel('Share status (as of ' + fmtDate(prefs.asOf) + ')', statusDonut) +
+      '</div>';
+
+    // --- payment methods + penalty trend ---
+    var methodMap = new Map();
+    state.payment.filter(function (p) { return paymentCircle(p) === c.circle_id; }).forEach(function (p) {
+      methodMap.set(p.method, (methodMap.get(p.method) || 0) + p.amount);
+    });
+    var methodColors = { cash: 'var(--accent)', bank_transfer: 'var(--gold)', wallet: 'var(--ok)', guarantor: 'var(--danger)' };
+    var methodSeg = Array.from(methodMap.entries()).sort(function (a, b) { return b[1] - a[1]; }).map(function (e) {
+      return { label: e[0].replace('_', ' '), value: Math.round(e[1]), color: methodColors[e[0]] || 'var(--muted)' };
+    });
+    var methodDonut = donut(methodSeg, String(state.payment.filter(function (p) { return paymentCircle(p) === c.circle_id; }).length), 'payments');
+
+    var penaltyPerRound = rounds.map(function (r) {
+      return sum(state.penalty.filter(function (p) {
+        var con = D.idx.contribution.get(p.contribution_id);
+        return con && con.round_id === r.round_id && !p.waived;
+      }), function (p) { return p.amount; });
+    });
+    var penaltyChart = miniBars(penaltyPerRound, rounds.map(function (r) { return String(r.round_no); }), 'var(--gold)');
+
+    html += '<div class="two-col">' +
+      panel('How people paid', methodDonut) +
+      panel('Posted penalties by round', penaltyChart) +
+      '</div>';
+
+    // --- top debtors + insights ---
     var debtors = mems.map(function (m) {
       var b = D.memberBalance.get(m.membership_id) || { outstanding: 0 };
       return { mem: m, person: D.idx.person.get(m.person_id), out: b.outstanding };
@@ -593,192 +691,90 @@
           '<td class="num"><button class="btn btn-ghost btn-sm" data-action="statement" data-membership="' + d.mem.membership_id + '">Statement ' + icon('chevron', 'i i-sm') + '</button></td></tr>';
       }).join('') : '<tr><td colspan="3" class="empty">Everybody is square.</td></tr>') + '</tbody></table></div>';
 
-    // recent payments
+    var potRisk = mems.filter(function (m) {
+      return (D.potReceived.get(m.person_id + ':' + m.circle_id) || 0) > 0 &&
+        ((D.memberBalance.get(m.membership_id) || {}).outstanding || 0) > 0;
+    });
+    var potRiskAmount = sum(potRisk, function (m) { return D.memberBalance.get(m.membership_id).outstanding; });
+    var guaranteePaid = sum(state.guarantee.filter(function (g) { return D.idx.membership.get(g.membership_id).circle_id === c.circle_id; }),
+      function (g) { return (D.guaranteeExposure.get(g.guarantee_id) || {}).covered || 0; });
+    var waivedRows = state.penalty.filter(function (p) {
+      var con = D.idx.contribution.get(p.contribution_id);
+      return con && D.idx.round.get(con.round_id).circle_id === c.circle_id && p.waived;
+    });
+    var insights = [
+      ['check', 'Collection covers <b>' + collectionRate + '%</b> of the pot across ' + closed.length + ' closed rounds.'],
+      ['coins', 'The organizer covered <b>' + money(shortfall) + '</b> on this circle.'],
+      ['users', potRisk.length + ' pot receivers still owe <b>' + money(potRiskAmount) + '</b>.'],
+      ['shield', 'Guarantors covered <b>' + money(guaranteePaid) + '</b> in this circle.'],
+      ['alert', waivedRows.length + ' penalties were waived (<b>' + money(sum(waivedRows, function (p) { return p.amount; })) + '</b>).']
+    ];
+    var insightList = '<div class="insight-list">' + insights.map(function (i) {
+      return '<div class="insight">' + icon(i[0], 'i i-sm') + '<span>' + i[1] + '</span></div>';
+    }).join('') + '</div>';
+
+    html += '<div class="two-col">' +
+      panel('Top outstanding members', debtorTable, '', true) +
+      panel('What the numbers say', insightList) +
+      '</div>';
+
+    // --- circle health across the whole book + upcoming rounds ---
+    var circleOutstanding = new Map();
+    state.membership.forEach(function (m) {
+      var mb = D.memberBalance.get(m.membership_id);
+      if (mb) circleOutstanding.set(m.circle_id, (circleOutstanding.get(m.circle_id) || 0) + mb.outstanding);
+    });
+    var health = state.circle.map(function (ci) { return { c: ci, out: circleOutstanding.get(ci.circle_id) || 0 }; })
+      .sort(function (a, b) { return b.out - a.out; });
+    var healthMax = health[0] ? health[0].out : 1;
+    var healthRows = health.map(function (h) {
+      return '<div class="mini-circle"><span class="mini-name" title="' + esc(h.c.name) + '">' + esc(h.c.name) + '</span>' +
+        '<span class="progress"><i style="width:' + Math.round(h.out / (healthMax || 1) * 100) + '%"></i></span>' +
+        '<b>' + money(h.out) + '</b></div>';
+    }).join('');
+
+    var upcoming = rounds.filter(function (r) { return r.status !== 'closed'; }).slice(0, 4);
+    var upcomingList = '<div class="detail-list">' + (upcoming.length ? upcoming.map(function (r) {
+      var holder = D.turns.filter(function (t) { return t.turn.turn_id === r.turn_id; })[0];
+      return '<div class="detail-row"><span class="dt">Round ' + r.round_no + ' · ' + fmtDate(r.due_date) + '</span>' +
+        '<span class="dd">' + (holder ? esc(holder.person.full_name) : '--') + ' · ' + money(r.pot_amount) + '</span></div>';
+    }).join('') : '<p class="faint">The circle is complete.</p>') + '</div>';
+
+    html += '<div class="two-col">' +
+      panel('Circle health -- all ' + state.circle.length + ' circles', '<div class="scroll-box">' + healthRows + '</div>') +
+      panel('Upcoming rounds', upcomingList + '<p class="faint mt-2" style="font-size:11.5px">Outstanding is ordered from the largest.</p>') +
+      '</div>';
+
+    // --- latest payments + recent activity ---
     var recent = state.payment.filter(function (p) { return paymentCircle(p) === c.circle_id; })
       .sort(function (a, b) { return a.paid_on < b.paid_on ? 1 : -1; }).slice(0, 6);
     var recentList = '<div class="detail-list">' + recent.map(function (p) {
-      var con = D.idx.contribution.get(p.contribution_id);
       var b = D.balances.get(p.contribution_id);
       var payer = D.idx.person.get(p.paid_by_person_id);
       return '<div class="detail-row"><span class="dt">' + fmtDate(p.paid_on) + ' · ' + esc(payer.full_name) + '</span>' +
         '<span class="dd">' + money(p.amount) + ' <span class="faint">R' + b.round.round_no + '</span></span></div>';
     }).join('') + '</div>';
 
-    html += '<div class="two-col">' +
-      panel('Collection by round', chart) +
-      panel('Top outstanding members', debtorTable, '', true) +
-      '</div>';
-
-    /* ---- deep-dive diagrams --------------------------------------------- */
-    var opened = rounds.filter(function (r) { return r.status !== 'scheduled'; });
-    var circlePayments = state.payment.filter(function (p) { return paymentCircle(p) === c.circle_id; });
-    var totalPaid = sum(circlePayments, function (p) { return p.amount; });
-    var pctCollected = current ? Math.min(100, Math.round(currentCollected / current.pot_amount * 100)) : 0;
-
-    var states = { paid_on_time: 0, paid_late: 0, partial_overdue: 0, unpaid_overdue: 0, pending: 0 };
-    opened.forEach(function (r) {
-      (D.contribByRound.get(r.round_id) || []).forEach(function (x) {
-        var b = D.balances.get(x.contribution_id);
-        states[b.state] = (states[b.state] || 0) + 1;
-      });
-    });
-    var stateSegs = [
-      { label: 'Paid on time', value: states.paid_on_time, color: CHART_COLORS.ok },
-      { label: 'Paid late', value: states.paid_late, color: CHART_COLORS.gold },
-      { label: 'Partial, overdue', value: states.partial_overdue, color: CHART_COLORS.orange },
-      { label: 'Unpaid, overdue', value: states.unpaid_overdue, color: CHART_COLORS.danger },
-      { label: 'Pending', value: states.pending, color: CHART_COLORS.muted }
-    ].filter(function (s) { return s.value > 0; });
-
-    var methods = {};
-    circlePayments.forEach(function (p) { methods[p.method] = (methods[p.method] || 0) + p.amount; });
-    var methodNames = { bank_transfer: 'Bank transfer', cash: 'Cash', wallet: 'Wallet', guarantor: 'Guarantor' };
-    var methodColors = { bank_transfer: CHART_COLORS.accent, cash: CHART_COLORS.gold, wallet: CHART_COLORS.blue, guarantor: CHART_COLORS.danger };
-    var methodSegs = Object.keys(methods).sort(function (a, b) { return methods[b] - methods[a]; }).map(function (k) {
-      return { label: methodNames[k] || k, value: methods[k], color: methodColors[k] || CHART_COLORS.muted };
-    });
-
-    html += '<div class="three-col">' +
-      panel('Collection gauge', '<div class="gauge-row">' +
-        gauge(pctCollected, { label: 'of pot', color: pctCollected < 100 ? CHART_COLORS.gold : CHART_COLORS.ok }) +
-        '<div class="detail-list">' +
-        '<div class="detail-row"><span class="dt">Pot</span><span class="dd">' + money(current ? current.pot_amount : 0) + '</span></div>' +
-        '<div class="detail-row"><span class="dt">Collected</span><span class="dd">' + money(currentCollected) + '</span></div>' +
-        '<div class="detail-row"><span class="dt">Still missing</span><span class="dd">' + money(Math.max(0, (current ? current.pot_amount : 0) - currentCollected)) + '</span></div>' +
-        '</div></div>') +
-      panel('Payment methods', methodSegs.length ? donut(methodSegs, { center: shortMoney(totalPaid), centerSub: 'received', fmt: money, aria: 'Payments by method' }) : '<p class="empty">No payments yet.</p>') +
-      panel('Contribution states', stateSegs.length ? donut(stateSegs, { center: String(stateSegs.reduce(function (a, s) { return a + s.value; }, 0)), centerSub: 'items', fmt: function (v) { return v; }, aria: 'Contribution states' }) : '<p class="empty">Nothing opened yet.</p>') +
-      '</div>';
-
-    var cumLabels = [], cumCollected = [], cumExpected = [];
-    var accC = 0, accE = 0;
-    opened.forEach(function (r) {
-      accC += sum(D.contribByRound.get(r.round_id) || [], function (x) { return D.balances.get(x.contribution_id).paid; });
-      accE += r.pot_amount;
-      cumLabels.push('R' + r.round_no);
-      cumCollected.push(accC);
-      cumExpected.push(accE);
-    });
-    var cumChart = lineChart(cumLabels, [
-      { name: 'Expected (pot commitment)', color: CHART_COLORS.muted, values: cumExpected },
-      { name: 'Collected', color: CHART_COLORS.accent, values: cumCollected, area: true }
-    ], { width: 460, height: 150, fmt: money, aria: 'Cumulative collected vs expected' });
-
-    var stackRows = opened.map(function (r) {
-      var items = (D.contribByRound.get(r.round_id) || []).map(function (x) { return D.balances.get(x.contribution_id); });
-      return {
-        label: 'R' + r.round_no,
-        parts: [
-          { name: 'Paid', value: sum(items, function (b) { return b.paid; }), color: CHART_COLORS.ok },
-          { name: 'Penalties', value: sum(items, function (b) { return b.penalties; }), color: CHART_COLORS.gold },
-          { name: 'Outstanding', value: sum(items, function (b) { return Math.max(0, b.balance); }), color: CHART_COLORS.danger }
-        ]
-      };
-    });
-
-    html += '<div class="two-col">' +
-      panel('Collected vs expected (cumulative)', cumChart) +
-      panel('Round composition', stackedBars(stackRows, { fmt: money })) +
-      '</div>';
-
-    var heatRows = shares.map(function (s) { return 'S' + s.share_no; });
-    var heatCols = opened.map(function (r) { return String(r.round_no); });
-    var heatCell = function (ri, ci) {
-      var share = shares[ri], round = opened[ci];
-      var con = (D.contribByRound.get(round.round_id) || []).filter(function (x) { return x.share_id === share.share_id; })[0];
-      if (!con) return { cls: 'hm-future', title: 'share ' + share.share_no + ' · round ' + round.round_no + ': not opened' };
-      var b = D.balances.get(con.contribution_id);
-      var cls = b.state === 'paid_on_time' ? 'hm-ok' : b.state === 'paid_late' ? 'hm-late' :
-        b.state === 'partial_overdue' ? 'hm-part' : b.state === 'unpaid_overdue' ? 'hm-unpaid' : 'hm-pending';
-      return {
-        cls: cls,
-        title: 'share ' + share.share_no + ' · round ' + round.round_no + ': ' + b.state.replace(/_/g, ' ') +
-          ' · paid ' + money(b.paid) + ' of ' + money(b.due)
-      };
-    };
-    var heatLegend = '<div class="legend-inline">' +
-      '<span class="key"><i class="hm hm-ok"></i>on time</span>' +
-      '<span class="key"><i class="hm hm-late"></i>late</span>' +
-      '<span class="key"><i class="hm hm-part"></i>partial</span>' +
-      '<span class="key"><i class="hm hm-unpaid"></i>unpaid</span>' +
-      '<span class="key"><i class="hm hm-pending"></i>pending</span></div>';
-
-    var penaltyByMember = {};
-    opened.forEach(function (r) {
-      (D.contribByRound.get(r.round_id) || []).forEach(function (x) {
-        var b = D.balances.get(x.contribution_id);
-        b.penaltyRows.filter(function (p) { return !p.waived; }).forEach(function (p) {
-          penaltyByMember[b.person.full_name] = (penaltyByMember[b.person.full_name] || 0) + p.amount;
-        });
-      });
-    });
-    var penItems = Object.keys(penaltyByMember).map(function (k) {
-      return { label: k, value: penaltyByMember[k], color: CHART_COLORS.gold };
-    }).sort(function (a, b) { return b.value - a.value; }).slice(0, 7);
-
-    html += '<div class="two-col">' +
-      panel('Payment heatmap: share × round', heatmap(heatRows, heatCols, heatCell, { legend: heatLegend }), '', true) +
-      panel('Penalties by member', penItems.length ? hbars(penItems, { fmt: money }) : '<p class="empty">No penalties in this circle.</p>') +
-      '</div>';
-
-    var gItems = state.guarantee.filter(function (g) {
-      var mem = D.idx.membership.get(g.membership_id);
-      return mem && mem.circle_id === c.circle_id;
-    }).map(function (g) {
-      var exp = D.guaranteeExposure.get(g.guarantee_id) || { memberOutstanding: 0, covered: 0 };
-      var mem = D.idx.membership.get(g.membership_id);
-      return {
-        label: D.idx.person.get(g.guarantor_person_id).full_name + ' → ' + D.idx.person.get(mem.person_id).full_name,
-        value: exp.memberOutstanding,
-        color: exp.covered > 0 ? CHART_COLORS.danger : CHART_COLORS.accent
-      };
-    }).sort(function (a, b) { return b.value - a.value; });
-
-    var allCircles = state.circle.map(function (ci2) {
-      var rs = state.round.filter(function (r) { return r.circle_id === ci2.circle_id; });
-      var ms = state.membership.filter(function (m) { return m.circle_id === ci2.circle_id; });
-      var out = sum(ms, function (m) { var b = D.memberBalance.get(m.membership_id); return b ? b.outstanding : 0; });
-      var collected = sum(rs, function (r) {
-        return sum(D.contribByRound.get(r.round_id) || [], function (x) { return D.balances.get(x.contribution_id).paid; });
-      });
-      return {
-        c: ci2, shares: state.share.filter(function (s) { return s.circle_id === ci2.circle_id; }).length,
-        rounds: rs.length, members: ms.length, collected: collected, out: out
-      };
-    }).sort(function (a, b) { return b.collected - a.collected; });
-    var allCirclesTable = '<div class="table-wrap book-table-wrap"><table class="data-table"><thead><tr><th>Circle</th><th class="num">Members</th><th class="num">Shares</th><th class="num">Rounds</th><th class="num">Collected</th><th class="num">Outstanding</th></tr></thead><tbody>' +
-      allCircles.map(function (x) {
-        return '<tr><td>' + esc(x.c.name) + ' ' + badge(x.c.status, x.c.status === 'active' ? 'ok' : '') + '</td>' +
-          '<td class="num">' + x.members + '</td><td class="num">' + x.shares + '</td><td class="num">' + x.rounds + '</td>' +
-          '<td class="num">' + money(x.collected) + '</td><td class="num">' + money(x.out) + '</td></tr>';
-      }).join('') + '</tbody></table></div>';
-
-    html += '<div class="two-col">' +
-      panel('Guarantee exposure', gItems.length ? hbars(gItems, { fmt: money }) : '<p class="empty">No guarantees in this circle.</p>') +
-      panel('All circles in the book', allCirclesTable, '', true) +
-      '</div>';
-
-    var bookRows = TABLES.reduce(function (a, t) { return a + state[t].length; }, 0);
-    html += '<div class="kpi-grid">' +
-      kpi('People in the book', state.person.length, 'across all circles') +
-      kpi('Circles', state.circle.length, 'completed and running') +
-      kpi('Rows in total', bookRows, 'all 14 tables') +
-      kpi('Pot paid out', money(sum(state.payout, function (p) { return p.amount; })), state.payout.length + ' payouts') +
-      kpi('Penalties', state.penalty.length, money(sum(state.penalty, function (p) { return p.amount; })) + ' posted') +
-      kpi('Payments', state.payment.length, money(sum(state.payment, function (p) { return p.amount; })) + ' received') +
-      '</div>';
+    var events = state.audit_event.slice().sort(function (a, b) { return a.happened_at < b.happened_at ? 1 : -1; }).slice(0, 6);
+    var eventList = '<div class="detail-list">' + events.map(function (ev) {
+      return '<div class="detail-row"><span class="dt">' + esc(ev.happened_at.slice(0, 10)) + ' · ' + esc(ev.action.replace(/_/g, ' ')) + '</span>' +
+        '<span class="dd" style="max-width:60%;font-weight:500">' + esc((ev.details || '').slice(0, 58)) + '</span></div>';
+    }).join('') + '</div>';
 
     html += '<div class="two-col">' +
       panel('Latest payments', recentList) +
-      panel('Circle facts', '<div class="detail-list">' +
-        '<div class="detail-row"><span class="dt">Organizer</span><span class="dd">' + esc(D.idx.person.get(c.organizer_id).full_name) + '</span></div>' +
-        '<div class="detail-row"><span class="dt">Started</span><span class="dd">' + fmtDate(c.start_date) + '</span></div>' +
-        '<div class="detail-row"><span class="dt">Monthly contribution</span><span class="dd">' + money(c.monthly_contribution) + '</span></div>' +
-        '<div class="detail-row"><span class="dt">Penalty</span><span class="dd">' + money(c.penalty_per_late_day) + ' / day (cap 300)</span></div>' +
-        '<div class="detail-row"><span class="dt">Status</span><span class="dd">' + badge(c.status, c.status === 'active' ? 'ok' : '') + '</span></div>' +
-        '<div class="detail-row"><span class="dt">Transfers</span><span class="dd">' + state.share_transfer.filter(function (t) { return D.idx.share.get(t.share_id).circle_id === c.circle_id; }).length + '</span></div>' +
-        '</div>') +
+      panel('Recent activity (audit log)', eventList) +
       '</div>';
+
+    // --- circle facts ---
+    html += panel('Circle facts', '<div class="detail-list">' +
+      '<div class="detail-row"><span class="dt">Organizer</span><span class="dd">' + esc(D.idx.person.get(c.organizer_id).full_name) + '</span></div>' +
+      '<div class="detail-row"><span class="dt">Started</span><span class="dd">' + fmtDate(c.start_date) + '</span></div>' +
+      '<div class="detail-row"><span class="dt">Monthly contribution</span><span class="dd">' + money(c.monthly_contribution) + '</span></div>' +
+      '<div class="detail-row"><span class="dt">Penalty</span><span class="dd">' + money(c.penalty_per_late_day) + ' / day (cap 300)</span></div>' +
+      '<div class="detail-row"><span class="dt">Status</span><span class="dd">' + badge(c.status, c.status === 'active' ? 'ok' : '') + '</span></div>' +
+      '<div class="detail-row"><span class="dt">Transfers</span><span class="dd">' + state.share_transfer.filter(function (t) { return D.idx.share.get(t.share_id).circle_id === c.circle_id; }).length + '</span></div>' +
+      '</div>');
 
     return html + '</div>';
   }
@@ -1425,6 +1421,7 @@
       if (action === 'export') exportData();
       if (action === 'import') document.getElementById('import-file').click();
       if (action === 'clear-db') clearDatabase();
+      if (action === 'refresh') { loadState(); recompute(); renderApp(); toast('Refreshed', 'Re-read from the SQLite database.'); }
       if (action === 'load-sample') loadSample();
       if (action === 'modal-close') closeModal();
       return;

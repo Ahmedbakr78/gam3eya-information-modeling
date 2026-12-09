@@ -81,8 +81,8 @@
 </div>
 <h2 id="query-results-what-the-database-proves">Query Results -- what the database proves</h2>
 <blockquote>
-<p>Full SQL: <a href="https://github.com/Ahmedbakr78/gam3eya-information-modeling/blob/main/sql/04_queries.sql"><code>sql/04_queries.sql</code></a> · Complete saved output (1,035 lines): <a href="https://github.com/Ahmedbakr78/gam3eya-information-modeling/blob/main/sql/outputs/queries_output.txt"><code>sql/outputs/queries_output.txt</code></a>
-Reporting date: <strong>2026-12-09</strong> (the <code>:as_of</code> parameter). Sample book: <strong>4,899 rows, 22 circles, 110 people, 200 shares</strong>.</p>
+<p>Full SQL: <a href="https://github.com/Ahmedbakr78/gam3eya-information-modeling/blob/main/sql/04_queries.sql"><code>sql/04_queries.sql</code></a> · Complete saved output (4,496 lines): <a href="https://github.com/Ahmedbakr78/gam3eya-information-modeling/blob/main/sql/outputs/queries_output.txt"><code>sql/outputs/queries_output.txt</code></a>
+Reporting date: <strong>2026-12-09</strong> (the <code>:as_of</code> parameter). Sample book: <strong>23,887 rows, 102 circles, 490 people, 920 shares</strong>.</p>
 </blockquote>
 <h3 id="1-the-twelve-queries-at-a-glance">1. The twelve queries at a glance</h3>
 <table>
@@ -101,28 +101,28 @@ Reporting date: <strong>2026-12-09</strong> (the <code>:as_of</code> parameter).
 <td>Pot received but not fully paid</td>
 <td><strong>yes</strong></td>
 <td>Which members took money and still owe?</td>
-<td><strong>150 members</strong>, <strong>108,025 EGP</strong> still owed by pot receivers; Fatma and Hassan top it at 3,000 each</td>
+<td><strong>751 members</strong>, <strong>495,805 EGP</strong> still owed by pot receivers; Ali Ibrahim and Shaimaa Rizk top it at 4,735 and 4,610</td>
 </tr>
 <tr>
 <td>Q2</td>
 <td>Total owed per member per circle</td>
 <td><strong>yes</strong></td>
 <td>The full balance sheet.</td>
-<td>202 memberships; <strong>129,745 EGP</strong> outstanding in total; Karim still owes 2,070 in circle 1</td>
+<td>937 memberships; <strong>520,640 EGP</strong> outstanding in total; Karim still owes 2,070 in circle 1</td>
 </tr>
 <tr>
 <td>Q3</td>
 <td>Turn order after all swaps</td>
 <td><strong>yes</strong></td>
 <td>Who goes when now, vs the agreed order?</td>
-<td>8 swaps in the book; in circle 1 Tarek goes 2nd and Mona 9th</td>
+<td>35 swaps in the book; in circle 1 Tarek goes 2nd and Mona 9th</td>
 </tr>
 <tr>
 <td>Q4</td>
 <td>Late payments per member</td>
 <td><strong>yes</strong></td>
 <td>Who pays late and who is overdue?</td>
-<td><strong>102 members</strong> with late/overdue items: 253 late payments + 142 currently overdue; Khaled is still 4 late + 2 overdue</td>
+<td><strong>450 members</strong> with late/overdue items: 1,291 late payments + 537 currently overdue; Khaled is still 4 late + 2 overdue</td>
 </tr>
 <tr>
 <td>Q5</td>
@@ -136,14 +136,14 @@ Reporting date: <strong>2026-12-09</strong> (the <code>:as_of</code> parameter).
 <td>Guarantor exposure</td>
 <td>extra</td>
 <td>Who guarantees whom and what is it worth?</td>
-<td>11 guarantees; guarantors already paid 2,500 EGP; Sanaa's called guarantee still exposes 880</td>
+<td>38 guarantees; guarantors already paid 12,000 EGP; Sanaa's called guarantee still exposes 880</td>
 </tr>
 <tr>
 <td>Q7</td>
 <td>Dropout / replacement trail</td>
 <td>extra</td>
 <td>What did the leaver keep and the replacement take?</td>
-<td>5 transfers; in circle 1 Hana kept 4 rounds of arrears and Dina took 5 future rounds</td>
+<td>25 transfers; in circle 1 Hana kept 4 rounds of arrears and Dina took 5 future rounds</td>
 </tr>
 <tr>
 <td>Q8</td>
@@ -157,14 +157,14 @@ Reporting date: <strong>2026-12-09</strong> (the <code>:as_of</code> parameter).
 <td>Members with more than one share</td>
 <td>extra</td>
 <td>Who holds multiple shares?</td>
-<td>3 members; Karim holds shares 11 and 12 (24,000 EGP of pot value)</td>
+<td>8 members; Karim holds shares 11 and 12 (24,000 EGP of pot value)</td>
 </tr>
 <tr>
 <td>Q10</td>
 <td>Penalty ledger + accrual</td>
 <td>extra</td>
 <td>Posted, waived and accruing penalties.</td>
-<td>255 penalties posted, <strong>36 waived</strong></td>
+<td>1,293 penalties posted, <strong>184 waived</strong></td>
 </tr>
 <tr>
 <td>Q11</td>
@@ -184,25 +184,23 @@ Reporting date: <strong>2026-12-09</strong> (the <code>:as_of</code> parameter).
 </table>
 <h3 id="2-what-we-learn-from-the-answers">2. What we learn from the answers</h3>
 <ol>
-<li><strong>Receiving the pot is not the same as being square.</strong> 150 member-circle pairs took a pot and still owe 108,025 EGP in total. Tarek (circle 1) is the example the documents follow: pot in round 2, still 2,790 short after round 9.</li>
+<li><strong>Receiving the pot is not the same as being square.</strong> 751 member-circle pairs took a pot and still owe 495,805 EGP in total. Tarek (circle 1) is the example the documents follow: pot in round 2, still 2,790 short after round 9.</li>
 <li><strong>Organizers silently finance their circles.</strong> In the four already-paid rounds of circle 1 the collection was below the 12,000 pot, and the organizer paid the difference: 5,100 EGP. Round 9 is currently 8,000 short. A fair book must make this visible.</li>
 <li><strong>The same person can be late in two different ways.</strong> Khaled has 4 rounds paid late and 2 still overdue. A single "late" count hides the difference between <em>was late</em> and <em>is late</em>.</li>
-<li><strong>Guarantees work but leave exposure.</strong> Guarantors have paid 2,500 EGP; Sanaa's guarantee for Hana was called and Hana still owes 880.</li>
+<li><strong>Guarantees work but leave exposure.</strong> Guarantors have paid 12,000 EGP across the book; Sanaa's guarantee for Hana was called and Hana still owes 880.</li>
 <li><strong>A transfer moves the future, not the past.</strong> Hana keeps her 4 already-opened rounds while Dina takes the 5 remaining ones. This is the strongest argument for <code>responsible_membership_id</code>.</li>
-<li><strong>The model is internally consistent.</strong> All six integrity checks return 0, including "payout receiver is the round's turn holder", even after 8 swaps and 5 transfers.</li>
+<li><strong>The model is internally consistent.</strong> All six integrity checks return 0, including "payout receiver is the round's turn holder", even after 35 swaps and 25 transfers.</li>
 </ol>
 <h3 id="3-excerpts-from-the-saved-output">3. Excerpts from the saved output</h3>
-<p><strong>Q1 -- pot received but still owing (top rows of 150):</strong></p>
-<pre><code class="language-text">       member                  circle            pot_received  still_owed  net_position
---------------------  -------------------------  ------------  ----------  ------------
-Fatma Ibrahim         Gam'eya El-Hoda            12,000.00     3,000.00    9,000.00
-Hassan Rashad         Gam'eya El-Tawfik          7,500.00      3,000.00    4,500.00
-Tarek Nabil           Gam'eya El-Nour            12,000.00     2,790.00    9,210.00
-Mona Gaber            Gam'eya El-Mostaqbal       12,000.00     2,410.00    9,590.00
-Khaled Hassan         Gam'eya El-Nour            12,000.00     2,340.00    9,660.00
-Salma El-Masry        Gam'eya El-Nour El-Gedida  12,000.00     2,340.00    9,660.00
-Hassan Rizk           Gam'eya El-Baraka          10,000.00     2,160.00    7,840.00
-Omar Yassin           Gam'eya El-Mostaqbal       12,000.00     2,150.00    9,850.00
+<p><strong>Q1 -- pot received but still owing (top rows of 751):</strong></p>
+<pre><code class="language-text">       member                    circle             pot_received  still_owed  net_position
+--------------------  ----------------------------  ------------  ----------  ------------
+Ali Ibrahim           Gam'eya El-Kheir El-Gedida 2  18,000.00     4,735.00    13,265.00
+Shaimaa Rizk          Gam'eya El-Kheir El-Gedida 4  18,000.00     4,610.00    13,390.00
+Doaa Khalil           Gam'eya El-Thiqa 2            12,000.00     3,435.00    8,565.00
+Amira Zaki            Gam'eya El-Falah 4            15,000.00     3,375.00    11,625.00
+Tarek Nabil           Gam'eya El-Nour              12,000.00     2,790.00    9,210.00
+Khaled Hassan         Gam'eya El-Nour              12,000.00     2,340.00    9,660.00
 </code></pre>
 <p><strong>Q11 -- integrity checks (all must be zero):</strong></p>
 <pre><code class="language-text">                      check_name                         violations

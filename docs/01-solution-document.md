@@ -2,7 +2,7 @@
 
 > Information Modeling project · Gam'eya business problem
 > Team members: Ahmed Abobakr and the team
-> Database: SQLite 3 · 14 relations in 3NF · 110 people · 22 circles · 200 shares · 200 turns · 1,766 contributions · 1,725 payments
+> Database: SQLite 3 · 14 relations in 3NF · 490 people · 102 circles · 920 shares · 920 turns · 8,646 contributions · 8,599 payments
 > Demo site: [`site/`](../site/index.html) · SQL: [`sql/`](../sql/01_schema.sql)
 
 ---

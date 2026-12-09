@@ -18,6 +18,31 @@ Brand identity: the app and the repository get a logo.
 - Every page (and `site/_layout.html`, the single source) now declares the icon set -- `.ico`, `.svg`, `apple-touch-icon` -- and the manifest.
 - The README title carries the logo mark.
 
+## [1.4.0] - 2026-12-09
+
+More data, more diagrams, more of the book.
+
+### Added
+
+- **A much bigger sample book**: 23,887 rows (490 people, 102 circles, 920 shares and turns, 8,646 contributions, 8,599 payments, 1,293 penalties, 896 payouts), generated from 80 more circles with varied amounts, share counts, dates and penalty rates.
+- **Live dashboard strip** showing the SQLite database, its row count, table count and the as-of date, with a "refresh from database" action.
+- **Share-status donut** (paid, partial, overdue, pending) and **payment-method donut** with amounts.
+- **Posted-penalties chart** per round.
+- **Circle-health list** across all 102 circles, ordered by outstanding.
+- **"What the numbers say" insights**: collection rate, organizer shortfall, pot receivers who still owe, guarantor coverage, waived penalties.
+- **Upcoming rounds** and **recent activity** from the audit log.
+
+### Changed
+
+- Every count in the README, docs and site was resynced with the expanded book (query headlines, row-count table, banner, stat strip, features).
+- The app's SQL bundle now carries the full sample (1.4 MB, generated).
+
+### Verified
+
+- The full 23,887-row sample loads into the browser database in ~270 ms; all nine app views render in under 60 ms.
+- Dashboard Lighthouse: Accessibility 100, Best Practices 100, SEO 100.
+- No horizontal overflow at 320 px; all 12 queries still return the six integrity checks at zero.
+
 ## [1.3.0] - 2026-12-09
 
 The app becomes real: it now runs the database itself, with no fake data layer.

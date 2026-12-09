@@ -525,6 +525,27 @@ PLANS = [
 ]
 MULTI_SHARE_CIRCLES = {4, 9}  # a member holds two shares in these circles
 
+# --- the wider book ---------------------------------------------------------
+# 80 more circles built from the same vocabulary, with varied amounts, share
+# counts, start dates and penalty rates. This is what makes the sample feel
+# like a real organizer's archive instead of one page.
+EXTRA_WORDS = [
+    "El-Safa", "El-Marwa", "El-Iman", "El-Hayat", "El-Rida", "El-Sakina",
+    "El-Karama", "El-Bayan", "El-Ghad", "El-Thiqa", "El-Islah", "El-Mahabba",
+    "El-Rawda", "El-Anwar", "El-Falah", "El-Nagah", "El-Omran", "El-Mizan",
+    "El-Salam El-Gedida", "El-Kheir El-Gedida",
+]
+for _gen in range(4):
+    for _i, _word in enumerate(EXTRA_WORDS):
+        _k = _gen * len(EXTRA_WORDS) + _i
+        PLANS.append((
+            "Gam'eya " + _word + ("" if _gen == 0 else " " + str(_gen + 1)),
+            [250, 500, 750, 1000, 1500][_k % 5],
+            [6, 8, 10, 12][_k % 4],
+            date(2023 + _k % 3, 1 + _k % 12, 1),
+            [5, 10, 15][_k % 3],
+        ))
+
 for ci_idx, (cname, monthly, n_shares, start, late_rate) in enumerate(PLANS, start=1):
     co = _next_circle
     _next_circle += 1
@@ -539,7 +560,7 @@ for ci_idx, (cname, monthly, n_shares, start, late_rate) in enumerate(PLANS, sta
          "Generated circle: %d shares, started %s." % (n_shares, iso(start))))
 
     # --- members: half reused from other circles, half new ------------------
-    extra = 1 if ci_idx in MULTI_SHARE_CIRCLES else 0
+    extra = 1 if (ci_idx in MULTI_SHARE_CIRCLES or ci_idx % 17 == 0) else 0
     n_members = n_shares - extra
     reuse_n = min(len(population), max(2, n_members // 2))
     members = _rng.sample(population, reuse_n)
