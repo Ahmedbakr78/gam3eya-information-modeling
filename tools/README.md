@@ -1,0 +1,30 @@
+# Tools
+
+Four scripts and one runner. They are the "build system" of the repository.
+
+| Script | Command | Produces |
+|--------|---------|----------|
+| [`generate_seed.py`](generate_seed.py) | `python3 tools/generate_seed.py` | `sql/02_seed.sql` -- the whole messy story, deterministically |
+| [`export_demo_data.py`](export_demo_data.py) | `python3 tools/export_demo_data.py` | `site/assets/js/demo-data.js` -- the app's snapshot of `gam3eya.db` |
+| [`build_site.py`](build_site.py) | `python3 tools/build_site.py` | `site/*.html` from `site/_layout.html`, `site/src/` and `docs/*.md` |
+| [`check_links.py`](check_links.py) | `python3 tools/check_links.py` | A report of broken internal links/anchors (exit 1 if any) |
+| [`run_all.sh`](run_all.sh) | `./tools/run_all.sh` | Rebuilds the database, checks FKs, runs all queries and refreshes `sql/outputs/` |
+
+## Order matters
+
+```text
+generate_seed.py  ->  02_seed.sql
+run_all.sh        ->  gam3eya.db + sql/outputs/
+export_demo_data.py -> demo-data.js   (needs gam3eya.db)
+build_site.py     ->  site/*.html     (needs docs + src)
+check_links.py    ->  link report     (needs site/*.html)
+```
+
+`make all` runs the database and the site; `make app-data` refreshes the app's JSON; `make check` runs the link checker.
+
+## Rules
+
+- Generated files are **never** edited by hand. Change the generator, then regenerate.
+- The seed must stay deterministic: same input, same SQL, byte for byte.
+- Keep the story coherent: if you change a person, a share or a round, update the affected numbers in the docs.
+- Requirements: Python 3 and SQLite 3. `build_site.py` needs the `markdown` package.

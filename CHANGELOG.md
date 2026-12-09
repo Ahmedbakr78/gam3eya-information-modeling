@@ -3,6 +3,18 @@
 All notable changes to this project are documented here.
 Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versioning on [SemVer](https://semver.org/).
 
+## [1.2.0] - 2026-12-09
+
+Deep-dive documentation edition -- no model changes.
+
+### Added
+
+- Architecture document with six Mermaid diagrams: context, build pipeline, the life of a late payment, the membership and share lifecycles, the producer/consumer map and the runtime shape.
+- Defense guide: expected discussion questions with short answers and the "instructor adds a rule" drill.
+- Library page on the website gathering every document.
+- Per-folder READMEs for `docs/`, `sql/`, `site/` and `tools/`.
+- Offline Mermaid rendering on the site (vendored Mermaid, MIT), so the documentation diagrams display without a CDN.
+
 ## [1.1.0] - 2026-12-09
 
 Documentation edition: the model did not change, the way it is presented did.

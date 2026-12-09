@@ -27,6 +27,7 @@ NAV = [
     ("problems", "Problems", "problems.html"),
     ("app", "Demo app", "app.html"),
     ("features", "Features", "features.html"),
+    ("library", "Library", "library.html"),
     ("about", "About", "about.html"),
 ]
 
@@ -40,6 +41,8 @@ DOC_PAGE = {
 }
 
 MERMAID_RE = re.compile(r'<pre><code class="language-mermaid">.*?</code></pre>', re.S)
+MERMAID_SCRIPTS = ('<script src="assets/js/vendor/mermaid.min.js"></script>\n'
+                   '  <script src="assets/js/mermaid-init.js"></script>')
 
 
 def nav_html(active):
@@ -99,13 +102,11 @@ def split_toc(html):
 def replace_mermaid(html, svg):
     seen = [0]
 
-    def repl(_m):
+    def repl(m):
         seen[0] += 1
         if seen[0] == 1:
             return '<div class="diagram-wrap">' + svg + "</div>"
-        return ('<p class="muted" style="font-size:13px">'
-                "The attribute-level Mermaid diagram is omitted here; the same model is fully listed "
-                "in the logical model section below (and the Mermaid source renders on GitHub).</p>")
+        return m.group(0)  # later diagrams are rendered by the vendored Mermaid
 
     return MERMAID_RE.sub(repl, html)
 
@@ -155,7 +156,8 @@ def main():
     page("database", "Database design",
          "Conceptual E-R, logical relational model in 3NF and the full normalization walk-through.",
          doc_shell("Deliverable 02 · Database design", "Database design", "Conceptual E-R, the logical model in relational notation, and two raw forms normalized all the way to 3NF.",
-                   db_html, '<a class="btn btn-secondary" href="queries.html">Proof queries</a><a class="btn btn-ghost" href="model.html">Design decisions</a>'))
+                   db_html, '<a class="btn btn-secondary" href="queries.html">Proof queries</a><a class="btn btn-ghost" href="model.html">Design decisions</a>'),
+         MERMAID_SCRIPTS)
     built.append("database.html")
 
     # -- query results --
@@ -186,6 +188,29 @@ def main():
          "The complete feature list of the Gam'eya modeling project and its web app.",
          custom("features.html"))
     built.append("features.html")
+
+    # -- architecture (rendered Mermaid diagrams) --
+    arch = render_docs(["08-architecture.md"])
+    page("architecture", "Architecture",
+         "How the story becomes a database and the database becomes the site: four diagrams and the file map.",
+         doc_shell("Deep dive · Architecture", "Architecture &amp; data flow", "One story, three layers: the model, the database and the web. Every arrow below is generated, not copied.",
+                   arch, '<a class="btn btn-secondary" href="database.html">Database design</a><a class="btn btn-ghost" href="library.html">Library</a>'),
+         MERMAID_SCRIPTS)
+    built.append("architecture.html")
+
+    # -- defense guide --
+    defense = render_docs(["09-defense-guide.md"])
+    page("defense", "Defense guide",
+         "Expected discussion questions with short answers and a change-request drill.",
+         doc_shell("Deep dive · Defense", "Defense guide", "Questions we expect in the individual discussion, with answers that point to the file or query that proves them.",
+                   defense, '<a class="btn btn-secondary" href="model.html">Solution document</a><a class="btn btn-ghost" href="database.html">Database design</a>'))
+    built.append("defense.html")
+
+    # -- library --
+    page("library", "Library",
+         "Every document of the Gam'eya project in one place.",
+         custom("library.html"))
+    built.append("library.html")
 
     # -- about --
     page("about", "About",

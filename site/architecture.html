@@ -1,0 +1,298 @@
+<!doctype html>
+<html lang="en" data-theme="auto">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="light dark">
+  <title>Architecture · Gam'eya Model</title>
+  <meta name="description" content="How the story becomes a database and the database becomes the site: four diagrams and the file map.">
+  <meta name="theme-color" content="#0e7c6b">
+  <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="assets/css/style.css">
+  <script>
+    /* Set the theme before first paint so there is no flash. */
+    (function () {
+      try {
+        var t = localStorage.getItem('gam3eya.theme') || 'auto';
+        document.documentElement.dataset.theme = t;
+      } catch (e) { /* private mode */ }
+    })();
+  </script>
+</head>
+<body data-page="architecture">
+  <a class="skip-link" href="#main">Skip to content</a>
+  <div class="read-progress" id="read-progress" aria-hidden="true"></div>
+
+  <header class="site-header" id="site-header">
+    <div class="header-inner">
+      <a class="brand" href="index.html" aria-label="Gam'eya Model home">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 40 40" width="34" height="34" fill="none">
+            <circle cx="20" cy="20" r="15.5" stroke="currentColor" stroke-width="2.2"/>
+            <circle cx="20" cy="20" r="6.5" fill="currentColor"/>
+            <circle cx="20" cy="7.2" r="2.3" fill="currentColor"/>
+            <circle cx="29" cy="11.8" r="2.3" fill="currentColor"/>
+            <circle cx="31.1" cy="22.3" r="2.3" fill="currentColor"/>
+            <circle cx="24.5" cy="31" r="2.3" fill="currentColor"/>
+            <circle cx="14.2" cy="30.4" r="2.3" fill="currentColor"/>
+            <circle cx="8.6" cy="22.5" r="2.3" fill="currentColor"/>
+            <circle cx="10.7" cy="12" r="2.3" fill="currentColor"/>
+          </svg>
+        </span>
+        <span class="brand-text">Gam'eya <span class="brand-sub">Model</span></span>
+      </a>
+
+      <nav class="site-nav" id="site-nav" aria-label="Main">
+                <a href="index.html">Home</a>
+        <a href="model.html">Model</a>
+        <a href="database.html">Database</a>
+        <a href="queries.html">Queries</a>
+        <a href="problems.html">Problems</a>
+        <a href="app.html">Demo app</a>
+        <a href="features.html">Features</a>
+        <a href="library.html">Library</a>
+        <a href="about.html">About</a>
+      </nav>
+
+      <div class="header-actions">
+        <button class="icon-btn theme-btn" id="theme-toggle" type="button" aria-label="Switch colour theme" title="Switch colour theme (T)">
+          <svg class="i i-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.6M12 18.9v2.6M2.5 12h2.6M18.9 12h2.6M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M18.7 5.3l-1.8 1.8M7.1 16.9l-1.8 1.8"/></svg>
+          <svg class="i i-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.2 14.5A8.5 8.5 0 0 1 9.5 3.8a8.5 8.5 0 1 0 10.7 10.7Z"/></svg>
+        </button>
+        <button class="icon-btn menu-btn" id="menu-toggle" type="button" aria-label="Open menu" aria-controls="site-nav" aria-expanded="false">
+          <svg class="i i-menu" viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 6.5h17M3.5 12h17M3.5 17.5h17"/></svg>
+          <svg class="i i-close" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 5 14 14M19 5 5 19"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main id="main">
+    <header class="doc-hero"><div class="doc-hero-inner"><span class="eyebrow">Deep dive · Architecture</span><h1>Architecture &amp; data flow</h1><p>One story, three layers: the model, the database and the web. Every arrow below is generated, not copied.</p><div class="doc-actions"><a class="btn btn-secondary" href="database.html">Database design</a><a class="btn btn-ghost" href="library.html">Library</a></div></div></header><div class="doc-body"><article class="prose"><div class="toc">
+<ul>
+<li><a href="#1-context-one-story-three-layers">1. Context -- one story, three layers</a></li>
+<li><a href="#2-build-pipeline-from-nothing-to-a-proved-database">2. Build pipeline -- from nothing to a proved database</a></li>
+<li><a href="#3-the-life-of-one-late-payment">3. The life of one late payment</a></li>
+<li><a href="#4-membership-and-share-lifecycle">4. Membership and share lifecycle</a></li>
+<li><a href="#5-who-produces-what">5. Who produces what</a></li>
+<li><a href="#6-runtime-shape">6. Runtime shape</a></li>
+</ul>
+</div>
+<h2 id="architecture-data-flow">Architecture &amp; Data Flow</h2>
+<blockquote>
+<p>How the story becomes a database, and how the database becomes the website and the app.
+All diagrams are Mermaid; GitHub renders them, and the website renders them locally with a vendored copy of Mermaid.</p>
+</blockquote>
+<hr />
+<h3 id="1-context-one-story-three-layers">1. Context -- one story, three layers</h3>
+<pre><code class="language-mermaid">flowchart LR
+    subgraph S[&quot;1 · The story&quot;]
+        A[&quot;Client story&lt;br/&gt;a gam'eya in a notebook&quot;] --&gt; B[&quot;Questions &amp;amp;&lt;br/&gt;assumptions&quot;]
+        B --&gt; C[&quot;Entity classes&lt;br/&gt;&amp;amp; relationships&quot;]
+    end
+    subgraph D[&quot;2 · The database&quot;]
+        C --&gt; E[&quot;Relational model&lt;br/&gt;3NF&quot;]
+        E --&gt; F[&quot;DDL&lt;br/&gt;01_schema.sql&quot;]
+        G[&quot;Seed generator&lt;br/&gt;generate_seed.py&quot;] --&gt; H[&quot;02_seed.sql&quot;]
+        F --&gt; I[(&quot;gam3eya.db&quot;)]
+        H --&gt; I
+        I --&gt; J[&quot;Views&lt;br/&gt;03_views.sql&quot;]
+        J --&gt; K[&quot;12 queries&lt;br/&gt;04_queries.sql&quot;]
+        K --&gt; L[&quot;Saved outputs&lt;br/&gt;sql/outputs/&quot;]
+    end
+    subgraph W[&quot;3 · The web&quot;]
+        I --&gt; M[&quot;export_demo_data.py&quot;]
+        M --&gt; N[&quot;demo-data.js&quot;]
+        O[&quot;docs/*.md&quot;] --&gt; P[&quot;build_site.py&quot;]
+        Q[&quot;site/src fragments&lt;br/&gt;+ _layout.html&quot;] --&gt; P
+        P --&gt; R[&quot;site/*.html&quot;]
+        N --&gt; T[&quot;Interactive ledger&lt;br/&gt;app.html&quot;]
+        R --&gt; T
+    end
+</code></pre>
+<p><strong>Rule of the repository:</strong> arrows are generated, not copied. Nothing on the right is edited by hand when the left changes.</p>
+<h3 id="2-build-pipeline-from-nothing-to-a-proved-database">2. Build pipeline -- from nothing to a proved database</h3>
+<pre><code class="language-mermaid">flowchart TD
+    A[&quot;tools/generate_seed.py&quot;] --&gt; B[&quot;sql/02_seed.sql&quot;]
+    S[&quot;sql/01_schema.sql&quot;] --&gt; DB
+    B --&gt; DB[(&quot;gam3eya.db&quot;)]
+    V[&quot;sql/03_views.sql&quot;] --&gt; DB
+    DB --&gt; FK[&quot;PRAGMA foreign_key_check&quot;]
+    DB --&gt; Q[&quot;sql/04_queries.sql&quot;]
+    Q --&gt; OUT[&quot;sql/outputs/queries_output.txt&quot;]
+    DB --&gt; EX[&quot;tools/export_demo_data.py&quot;]
+    EX --&gt; JS[&quot;site/assets/js/demo-data.js&quot;]
+    DOCS[&quot;docs/*.md&quot;] --&gt; BUILD[&quot;tools/build_site.py&quot;]
+    SRC[&quot;site/src/*.html&lt;br/&gt;site/_layout.html&quot;] --&gt; BUILD
+    BUILD --&gt; SITE[&quot;site/*.html&quot;]
+    SITE --&gt; LINK[&quot;tools/check_links.py&quot;]
+    DB --&gt; SNAP[&quot;sql/outputs/schema.sql&lt;br/&gt;row_counts.txt&quot;]
+</code></pre>
+<p>One command runs the left half end to end:</p>
+<pre><code class="language-bash">./tools/run_all.sh
+</code></pre>
+<h3 id="3-the-life-of-one-late-payment">3. The life of one late payment</h3>
+<p>The trigger is the interesting part: the penalty is not typed by the organizer, it is computed by the database.</p>
+<pre><code class="language-mermaid">sequenceDiagram
+    autonumber
+    actor M as Member
+    participant O as Organizer
+    participant PAY as payment
+    participant TRG as trg_penalty_on_late_payment
+    participant PEN as penalty
+    participant V as v_contribution_balance
+
+    M-&gt;&gt;O: Pays 1,000 EGP late (13 May, due 1 May)
+    O-&gt;&gt;PAY: INSERT payment (receipt RC1-R02-S03)
+    PAY-&gt;&gt;TRG: AFTER INSERT fires
+    TRG-&gt;&gt;TRG: days late = 12, rate = 10 EGP/day
+    TRG-&gt;&gt;PEN: INSERT penalty 120 (cap 300)
+    O-&gt;&gt;V: Opens the member statement
+    V--&gt;&gt;M: due 1,000 + penalty 120 - paid 1,000 = 120 EGP
+    Note over O,PEN: A waiver is a human decision:&lt;br/&gt;UPDATE penalty SET waived = 1, waived_reason = ...
+</code></pre>
+<p>The web app mirrors this in JavaScript (<code>recordPayment</code>), including the cap -- see <a href="https://github.com/Ahmedbakr78/gam3eya-information-modeling/blob/main/site/assets/js/app.js"><code>site/assets/js/app.js</code></a>.</p>
+<h3 id="4-membership-and-share-lifecycle">4. Membership and share lifecycle</h3>
+<pre><code class="language-mermaid">stateDiagram-v2
+    [*] --&gt; Active: joins a circle
+    Active --&gt; Dropped: leaves mid-cycle
+    Dropped --&gt; Replaced: share transfer to a new membership
+    Replaced --&gt; Active: replacement takes the share
+    Active --&gt; Completed: circle ends
+    Dropped --&gt; Completed: settles old arrears
+    Completed --&gt; [*]
+</code></pre>
+<p>A share has its own life:</p>
+<pre><code class="language-mermaid">stateDiagram-v2
+    [*] --&gt; Held: share created
+    Held --&gt; Held: turn swapped (order changes, holder does not)
+    Held --&gt; Held: round contribution paid
+    Held --&gt; Transferred: dropout / replacement
+    Transferred --&gt; Held: new holder
+    Held --&gt; Settled: the share's turn was paid out
+    Settled --&gt; Held: remaining rounds still due
+</code></pre>
+<h3 id="5-who-produces-what">5. Who produces what</h3>
+<table>
+<thead>
+<tr>
+<th>File</th>
+<th>Produced by</th>
+<th>Consumed by</th>
+<th>Edited by hand?</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>sql/02_seed.sql</code></td>
+<td><code>tools/generate_seed.py</code></td>
+<td>SQLite</td>
+<td><strong>no</strong></td>
+</tr>
+<tr>
+<td><code>gam3eya.db</code></td>
+<td><code>tools/run_all.sh</code></td>
+<td>queries, exporter</td>
+<td>no (gitignored)</td>
+</tr>
+<tr>
+<td><code>sql/outputs/*.txt</code></td>
+<td><code>tools/run_all.sh</code></td>
+<td>humans, graders</td>
+<td>no</td>
+</tr>
+<tr>
+<td><code>site/assets/js/demo-data.js</code></td>
+<td><code>tools/export_demo_data.py</code></td>
+<td>the demo app</td>
+<td><strong>no</strong></td>
+</tr>
+<tr>
+<td><code>site/*.html</code></td>
+<td><code>tools/build_site.py</code></td>
+<td>the browser</td>
+<td><strong>no</strong></td>
+</tr>
+<tr>
+<td><code>site/src/*.html</code>, <code>site/_layout.html</code></td>
+<td>the author</td>
+<td>the builder</td>
+<td>yes</td>
+</tr>
+<tr>
+<td><code>docs/*.md</code></td>
+<td>the author</td>
+<td>the builder, GitHub</td>
+<td>yes</td>
+</tr>
+<tr>
+<td><code>sql/01_schema.sql</code>, <code>03_views.sql</code>, <code>04_queries.sql</code></td>
+<td>the author</td>
+<td>SQLite</td>
+<td>yes</td>
+</tr>
+<tr>
+<td><code>site/assets/css/style.css</code>, <code>site/assets/js/*.js</code></td>
+<td>the author</td>
+<td>the browser</td>
+<td>yes</td>
+</tr>
+</tbody>
+</table>
+<h3 id="6-runtime-shape">6. Runtime shape</h3>
+<pre><code class="language-mermaid">flowchart LR
+    U[&quot;You&quot;] --&gt;|opens| F[&quot;site/index.html&quot;]
+    F --&gt; CSS[&quot;style.css&quot;]
+    F --&gt; JS[&quot;site.js&quot;]
+    F --&gt; APP[&quot;app.html&quot;]
+    APP --&gt; DATA[&quot;demo-data.js&lt;br/&gt;(exported rows)&quot;]
+    APP --&gt; APPJS[&quot;app.js&lt;br/&gt;(rules in the browser)&quot;]
+    APP --&gt; LS[(&quot;localStorage&lt;br/&gt;your edits only&quot;)]
+    APP --&gt; MER[&quot;mermaid.min.js&lt;br/&gt;(vendored diagrams)&quot;]
+    F --&gt; GA[&quot;gam3eya.db&lt;br/&gt;(the real database)&quot;]
+</code></pre>
+<p>There is no server, no account and no network call: the site is a folder of files. The database file is the source; the app's JSON is a snapshot of it; the app's edits live only in your browser until you export them.</p></article></div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <div class="footer-brand">
+        <span class="brand-text">Gam'eya <span class="brand-sub">Model</span></span>
+        <p>An information-modeling study of rotating savings circles: 14 relations in 3NF, 12 proof queries and an interactive ledger.</p>
+      </div>
+      <div class="footer-col">
+        <h3>Project</h3>
+        <a href="model.html">Solution document</a>
+        <a href="database.html">Database design</a>
+        <a href="queries.html">Query results</a>
+        <a href="problems.html">Problems faced</a>
+        <a href="library.html">Library</a>
+      </div>
+      <div class="footer-col">
+        <h3>Explore</h3>
+        <a href="app.html">Demo app</a>
+        <a href="features.html">Feature list</a>
+        <a href="architecture.html">Architecture</a>
+        <a href="defense.html">Defense guide</a>
+        <a href="about.html">About &amp; credits</a>
+        <a href="https://github.com/Ahmedbakr78" target="_blank" rel="noopener">GitHub</a>
+      </div>
+      <div class="footer-col">
+        <h3>Built with</h3>
+        <span>SQLite 3 · vanilla HTML/CSS/JS</span>
+        <span>No frameworks, no trackers</span>
+        <span class="footer-badge">3NF · tested</span>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span>© 2026 Ahmed Abobakr · Information Modeling project</span>
+      <span>Light &amp; dark · mobile-first · no visible scrollbars</span>
+    </div>
+  </footer>
+
+  <div class="toast-stack" id="toast-stack" aria-live="polite"></div>
+  <script src="assets/js/site.js"></script>
+  <script src="assets/js/vendor/mermaid.min.js"></script>
+  <script src="assets/js/mermaid-init.js"></script>
+</body>
+</html>

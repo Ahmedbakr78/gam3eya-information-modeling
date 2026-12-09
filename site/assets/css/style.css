@@ -692,7 +692,8 @@ html[data-theme="dark"] .theme-btn .i-moon { display: block; }
   .stat-strip-inner { grid-template-columns: repeat(3, 1fr); }
 }
 
-@media (max-width: 900px) {
+/* the primary nav collapses early: 9 items need room */
+@media (max-width: 1020px) {
   .site-nav {
     display: none; position: absolute; top: calc(100% + 8px); left: -1px; right: -1px;
     background: var(--bg-elev); border: 1px solid var(--border); border-radius: 14px;
@@ -705,6 +706,9 @@ html[data-theme="dark"] .theme-btn .i-moon { display: block; }
   .site-header.is-open .i-menu { display: none; }
   .site-header.is-open .i-close { display: block; }
   .header-actions { margin-left: auto; }
+}
+
+@media (max-width: 900px) {
   .grid-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .grid-3 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .split { grid-template-columns: 1fr; }

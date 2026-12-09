@@ -50,6 +50,7 @@
         <a href="problems.html">Problems</a>
         <a href="app.html">Demo app</a>
         <a href="features.html">Features</a>
+        <a href="library.html">Library</a>
         <a href="about.html">About</a>
       </nav>
 
@@ -231,7 +232,150 @@ Read a line as: <strong>left entity (left marker) -- right entity (right marker)
   </g>
 </svg></div>
 <h3 id="2-entities-with-their-main-attributes">2. Entities with their main attributes</h3>
-<p class="muted" style="font-size:13px">The attribute-level Mermaid diagram is omitted here; the same model is fully listed in the logical model section below (and the Mermaid source renders on GitHub).</p>
+<pre><code class="language-mermaid">erDiagram
+    PERSON {
+        INTEGER person_id PK
+        TEXT full_name
+        TEXT phone UK
+        TEXT national_id UK
+        TEXT email
+        TEXT joined_on
+    }
+    CIRCLE {
+        INTEGER circle_id PK
+        TEXT name UK
+        REAL monthly_contribution
+        REAL penalty_per_late_day
+        TEXT start_date
+        TEXT status
+        INTEGER organizer_id FK
+    }
+    MEMBERSHIP {
+        INTEGER membership_id PK
+        INTEGER circle_id FK
+        INTEGER person_id FK
+        TEXT joined_on
+        TEXT status
+        TEXT dropped_on
+    }
+    SHARE {
+        INTEGER share_id PK
+        INTEGER circle_id FK
+        INTEGER share_no
+        INTEGER current_membership_id FK
+        TEXT holder_since
+    }
+    SHARE_TRANSFER {
+        INTEGER transfer_id PK
+        INTEGER share_id FK
+        INTEGER from_membership_id FK
+        INTEGER to_membership_id FK
+        TEXT transferred_on
+        TEXT reason
+        INTEGER approved_by_id FK
+    }
+    TURN {
+        INTEGER turn_id PK
+        INTEGER circle_id FK
+        INTEGER turn_no
+        INTEGER original_share_id FK
+        INTEGER current_share_id FK
+    }
+    TURN_SWAP {
+        INTEGER swap_id PK
+        INTEGER circle_id FK
+        INTEGER turn_a_id FK
+        INTEGER turn_b_id FK
+        TEXT swapped_on
+        TEXT reason
+        INTEGER agreed_by_id FK
+    }
+    ROUND {
+        INTEGER round_id PK
+        INTEGER circle_id FK
+        INTEGER turn_id FK
+        INTEGER round_no
+        TEXT due_date
+        REAL pot_amount
+        TEXT status
+    }
+    CONTRIBUTION {
+        INTEGER contribution_id PK
+        INTEGER round_id FK
+        INTEGER share_id FK
+        INTEGER responsible_membership_id FK
+        REAL amount_due
+    }
+    GUARANTEE {
+        INTEGER guarantee_id PK
+        INTEGER guarantor_person_id FK
+        INTEGER membership_id FK
+        TEXT started_on
+        TEXT ended_on
+        TEXT status
+    }
+    PAYMENT {
+        INTEGER payment_id PK
+        INTEGER contribution_id FK
+        REAL amount
+        TEXT paid_on
+        TEXT method
+        INTEGER paid_by_person_id FK
+        INTEGER guarantee_id FK
+        TEXT receipt_no UK
+    }
+    PENALTY {
+        INTEGER penalty_id PK
+        INTEGER contribution_id FK
+        REAL amount
+        TEXT reason
+        TEXT imposed_on
+        INTEGER waived
+        TEXT waived_reason
+    }
+    PAYOUT {
+        INTEGER payout_id PK
+        INTEGER round_id FK
+        REAL amount
+        TEXT paid_on
+        TEXT method
+        INTEGER received_by_person_id FK
+    }
+    AUDIT_EVENT {
+        INTEGER event_id PK
+        TEXT happened_at
+        INTEGER actor_person_id FK
+        TEXT action
+        TEXT entity
+        INTEGER entity_id
+        TEXT details
+    }
+
+    PERSON ||--o{ CIRCLE : organizes
+    PERSON ||--o{ MEMBERSHIP : joins
+    CIRCLE ||--o{ MEMBERSHIP : has
+    CIRCLE ||--o{ SHARE : owns
+    MEMBERSHIP |o--o{ SHARE : holds
+    SHARE ||--o{ SHARE_TRANSFER : moves
+    MEMBERSHIP ||--o{ SHARE_TRANSFER : from_to
+    CIRCLE ||--o{ TURN : has
+    SHARE ||--o{ TURN : placed_on
+    TURN ||--o{ TURN_SWAP : swapped
+    CIRCLE ||--o{ ROUND : has
+    TURN ||--o| ROUND : scheduled
+    ROUND ||--o{ CONTRIBUTION : collects
+    SHARE ||--o{ CONTRIBUTION : owes
+    MEMBERSHIP ||--o{ CONTRIBUTION : responsible
+    PERSON ||--o{ GUARANTEE : gives
+    MEMBERSHIP ||--o{ GUARANTEE : backed
+    GUARANTEE |o--o{ PAYMENT : covers
+    CONTRIBUTION ||--o{ PAYMENT : settled
+    PERSON ||--o{ PAYMENT : pays
+    CONTRIBUTION ||--o{ PENALTY : charged
+    ROUND ||--o| PAYOUT : paid_out
+    PERSON ||--o{ PAYOUT : receives
+    PERSON ||--o{ AUDIT_EVENT : performs
+</code></pre>
 <h3 id="3-how-to-read-the-tricky-cardinalities">3. How to read the tricky cardinalities</h3>
 <table>
 <thead>
@@ -951,11 +1095,14 @@ payout(payout_id, round_id, amount, paid_on, method, received_by_person_id, note
         <a href="database.html">Database design</a>
         <a href="queries.html">Query results</a>
         <a href="problems.html">Problems faced</a>
+        <a href="library.html">Library</a>
       </div>
       <div class="footer-col">
         <h3>Explore</h3>
         <a href="app.html">Demo app</a>
         <a href="features.html">Feature list</a>
+        <a href="architecture.html">Architecture</a>
+        <a href="defense.html">Defense guide</a>
         <a href="about.html">About &amp; credits</a>
         <a href="https://github.com/Ahmedbakr78" target="_blank" rel="noopener">GitHub</a>
       </div>
@@ -974,6 +1121,7 @@ payout(payout_id, round_id, amount, paid_on, method, received_by_person_id, note
 
   <div class="toast-stack" id="toast-stack" aria-live="polite"></div>
   <script src="assets/js/site.js"></script>
-  
+  <script src="assets/js/vendor/mermaid.min.js"></script>
+  <script src="assets/js/mermaid-init.js"></script>
 </body>
 </html>

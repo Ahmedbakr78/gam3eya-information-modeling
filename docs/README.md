@@ -1,0 +1,24 @@
+# Documentation
+
+The written deliverables, kept as Markdown so GitHub renders them and `tools/build_site.py` can publish them.
+
+| File | What it is | Also on the site |
+|------|------------|------------------|
+| [`01-solution-document.md`](01-solution-document.md) | The business problem, 12 client questions, 14 assumptions, entity identities, 20 relationships as two sentences, 14 design decisions | `model.html` |
+| [`03-er-diagram.md`](03-er-diagram.md) | Conceptual E-R in Mermaid, plus a cardinality reading guide | `database.html` |
+| [`04-logical-model.md`](04-logical-model.md) | Relational notation with PK/FK, keys, referential actions, physical layer | `database.html` |
+| [`05-normalization.md`](05-normalization.md) | Two raw forms UNF → 1NF → 2NF → 3NF, plus a 3NF audit of all 14 relations | `database.html` |
+| [`06-problems-faced.md`](06-problems-faced.md) | 10 real problems with cause, fix and lesson; 3 unsolved on purpose | `problems.html` |
+| [`07-query-results.md`](07-query-results.md) | What each of the 12 queries proves, with the saved output | `queries.html` |
+| [`08-architecture.md`](08-architecture.md) | Data flow, build pipeline, payment sequence and lifecycle diagrams | `architecture.html` |
+| [`09-defense-guide.md`](09-defense-guide.md) | Expected discussion questions with short answers and a change-request drill | `defense.html` |
+| [`assets/banner.svg`](assets/banner.svg) | The repository banner | README |
+
+There is intentionally no `02-...`: the client interview (12 questions + assumed answers) lives inside the solution document, because the brief asks for it there.
+
+## Rules for these files
+
+- One source of truth: the Markdown is the original; the website is generated from it.
+- Every table, diagram and SQL snippet must be understood and explainable.
+- Numbers in the text must match `sql/outputs/row_counts.txt` and the saved query output.
+- When a design changes, update the document and the matching entry in [`06-problems-faced.md`](06-problems-faced.md) if it was a real problem.

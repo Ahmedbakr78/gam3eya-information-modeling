@@ -1,0 +1,287 @@
+<!doctype html>
+<html lang="en" data-theme="auto">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="light dark">
+  <title>Defense guide · Gam'eya Model</title>
+  <meta name="description" content="Expected discussion questions with short answers and a change-request drill.">
+  <meta name="theme-color" content="#0e7c6b">
+  <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="assets/css/style.css">
+  <script>
+    /* Set the theme before first paint so there is no flash. */
+    (function () {
+      try {
+        var t = localStorage.getItem('gam3eya.theme') || 'auto';
+        document.documentElement.dataset.theme = t;
+      } catch (e) { /* private mode */ }
+    })();
+  </script>
+</head>
+<body data-page="defense">
+  <a class="skip-link" href="#main">Skip to content</a>
+  <div class="read-progress" id="read-progress" aria-hidden="true"></div>
+
+  <header class="site-header" id="site-header">
+    <div class="header-inner">
+      <a class="brand" href="index.html" aria-label="Gam'eya Model home">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 40 40" width="34" height="34" fill="none">
+            <circle cx="20" cy="20" r="15.5" stroke="currentColor" stroke-width="2.2"/>
+            <circle cx="20" cy="20" r="6.5" fill="currentColor"/>
+            <circle cx="20" cy="7.2" r="2.3" fill="currentColor"/>
+            <circle cx="29" cy="11.8" r="2.3" fill="currentColor"/>
+            <circle cx="31.1" cy="22.3" r="2.3" fill="currentColor"/>
+            <circle cx="24.5" cy="31" r="2.3" fill="currentColor"/>
+            <circle cx="14.2" cy="30.4" r="2.3" fill="currentColor"/>
+            <circle cx="8.6" cy="22.5" r="2.3" fill="currentColor"/>
+            <circle cx="10.7" cy="12" r="2.3" fill="currentColor"/>
+          </svg>
+        </span>
+        <span class="brand-text">Gam'eya <span class="brand-sub">Model</span></span>
+      </a>
+
+      <nav class="site-nav" id="site-nav" aria-label="Main">
+                <a href="index.html">Home</a>
+        <a href="model.html">Model</a>
+        <a href="database.html">Database</a>
+        <a href="queries.html">Queries</a>
+        <a href="problems.html">Problems</a>
+        <a href="app.html">Demo app</a>
+        <a href="features.html">Features</a>
+        <a href="library.html">Library</a>
+        <a href="about.html">About</a>
+      </nav>
+
+      <div class="header-actions">
+        <button class="icon-btn theme-btn" id="theme-toggle" type="button" aria-label="Switch colour theme" title="Switch colour theme (T)">
+          <svg class="i i-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.6M12 18.9v2.6M2.5 12h2.6M18.9 12h2.6M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M18.7 5.3l-1.8 1.8M7.1 16.9l-1.8 1.8"/></svg>
+          <svg class="i i-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.2 14.5A8.5 8.5 0 0 1 9.5 3.8a8.5 8.5 0 1 0 10.7 10.7Z"/></svg>
+        </button>
+        <button class="icon-btn menu-btn" id="menu-toggle" type="button" aria-label="Open menu" aria-controls="site-nav" aria-expanded="false">
+          <svg class="i i-menu" viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 6.5h17M3.5 12h17M3.5 17.5h17"/></svg>
+          <svg class="i i-close" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 5 14 14M19 5 5 19"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main id="main">
+    <header class="doc-hero"><div class="doc-hero-inner"><span class="eyebrow">Deep dive · Defense</span><h1>Defense guide</h1><p>Questions we expect in the individual discussion, with answers that point to the file or query that proves them.</p><div class="doc-actions"><a class="btn btn-secondary" href="model.html">Solution document</a><a class="btn btn-ghost" href="database.html">Database design</a></div></div></header><div class="doc-body"><article class="prose"><div class="toc">
+<ul>
+<li><a href="#a-the-story-and-the-requirements">A. The story and the requirements</a></li>
+<li><a href="#b-entity-classes">B. Entity classes</a></li>
+<li><a href="#c-relationships-and-cardinality">C. Relationships and cardinality</a></li>
+<li><a href="#d-normalization">D. Normalization</a></li>
+<li><a href="#e-sql-and-implementation">E. SQL and implementation</a></li>
+<li><a href="#f-the-difficult-cases">F. The difficult cases</a></li>
+<li><a href="#g-the-instructor-adds-this-rule-drill">G. "The instructor adds this rule" -- drill</a></li>
+<li><a href="#h-explain-this-artifact-the-three-things-we-would-be-asked-to-defend">H. "Explain this artifact" -- the three things we would be asked to defend</a></li>
+</ul>
+</div>
+<h2 id="defense-guide-questions-we-expect-and-our-answers">Defense Guide -- questions we expect, and our answers</h2>
+<blockquote>
+<p>Prepared for the individual discussion. Every answer can be traced to a table, a query or a file in this repository.
+Format: <strong>question</strong> → short answer → <em>where to look</em>.</p>
+</blockquote>
+<hr />
+<h3 id="a-the-story-and-the-requirements">A. The story and the requirements</h3>
+<p><strong>A1. What is a gam'eya, in one sentence?</strong>
+A rotating savings circle: a fixed group pays a fixed amount every month, and each month one member takes the whole pot, in an agreed order. → <a href="https://github.com/Ahmedbakr78/gam3eya-information-modeling/blob/main/README.md">README</a></p>
+<p><strong>A2. Who is your client and what changes for her?</strong>
+The organizer. Today she keeps the book in a notebook: no keys, no history, no constraints. The model gives her one auditable record, automatic statements and a measurement of the money she silently covers. → <a href="model.html">solution document §1</a></p>
+<p><strong>A3. Why not a spreadsheet?</strong>
+A spreadsheet stores a cell, not a rule. It cannot stop a payment against a nonexistent contribution, cannot keep a swap history, and cannot answer "who owes what after a transfer" without a new formula every time. The database enforces facts; the spreadsheet trusts the typist. → <a href="model.html">solution document §7, D5-D10</a></p>
+<p><strong>A4. What is the difference between a round and a cycle?</strong>
+A <strong>round</strong> is one month of one circle: contributions for every share and one pot. A <strong>cycle</strong> is the whole set of rounds that pays every share once (12 rounds in circle 1). → <code>round</code> table</p>
+<p><strong>A5. What did you assume because the client was not available?</strong>
+Fourteen assumptions, each listed: fixed pot, 10 EGP/day penalty capped at 300, share transfers move future rounds only, one membership per person per circle, EGP only, and so on. → <a href="model.html">solution document §3-4</a></p>
+<h3 id="b-entity-classes">B. Entity classes</h3>
+<p><strong>B1. Why 14 entities? Could it be smaller?</strong>
+A smaller model (members, months, payments) cannot express two shares per member, a guarantor, a dropout, or a swap history. We split things only when they have their own identity or history. We also rejected extra entities: no <code>status</code> table (a CHECK is enough), no <code>current_order</code> table (it would duplicate turns). → <a href="model.html">solution document §5</a></p>
+<p><strong>B2. Share vs membership -- what is the difference, exactly?</strong>
+A <strong>membership</strong> is a person's participation in a circle. A <strong>share</strong> is a rotating unit that a membership holds. One membership can hold several shares; a share can move to another membership by transfer. → <code>membership</code>, <code>share</code></p>
+<p><strong>B3. Why is a payment not a column on contribution?</strong>
+Partial payments, different payers, methods and receipt numbers. Fatma paid one contribution as 600 + 400; a guarantor paid for Khaled. A <code>paid</code> flag would lose all of that. → <code>payment</code></p>
+<p><strong>B3b. Why is a penalty not a column on contribution?</strong>
+A penalty can be waived later with a reason, and a contribution may be charged more than once. → <code>penalty</code></p>
+<p><strong>B4. What is a guarantor in the model?</strong>
+A <code>person</code> related through <code>guarantee</code> to a <code>membership</code>, with a period and a status (active / released / called). Guarantee payments point back to the guarantee. → <code>guarantee</code>, <code>payment.guarantee_id</code></p>
+<p><strong>B5. Why keep <code>audit_event</code> if you already have swap and transfer history?</strong>
+The history tables explain one thing each. <code>audit_event</code> is the organizer's journal for everything else (a waiver, an export, a payment correction). It is not a replacement for history, it is the human log. → <code>audit_event</code></p>
+<h3 id="c-relationships-and-cardinality">C. Relationships and cardinality</h3>
+<p><strong>C1. Circle to share -- one to many?</strong>
+Yes: a circle owns one or more shares; a share belongs to exactly one circle. <code>UNIQUE (circle_id, share_no)</code>.</p>
+<p><strong>C2. Why can a membership hold zero shares?</strong>
+After a transfer the leaving membership keeps its old contributions but no longer holds the share. Hana's membership is <code>dropped</code> with zero shares; Dina's holds share 10. → <code>share.current_membership_id</code></p>
+<p><strong>C3. Why does one contribution point both to a share and to a membership?</strong>
+The share says <em>which rotating unit</em> owes; the membership says <em>who</em> owes it. After a transfer these are different people. Hana is responsible for rounds 1-4, Dina for 5-9. → <code>contribution.responsible_membership_id</code>, query 7</p>
+<p><strong>C4. Why is <code>round.turn_id</code> UNIQUE?</strong>
+One round pays exactly one turn and one turn is paid exactly once, so it is a 1:1 relationship.</p>
+<p><strong>C5. What is the organizer's role in the schema?</strong>
+<code>circle.organizer_id</code> is a foreign key to <code>person</code>. Being an organizer is a role, not a separate entity -- the same person can organize one circle and be a member of another.</p>
+<p><strong>C6. How do you write cardinality in words?</strong>
+Two sentences per relationship: "A circle must have one or more rounds; a round belongs to exactly one circle." All 20 are in <a href="model.html">solution document §6</a>.</p>
+<h3 id="d-normalization">D. Normalization</h3>
+<p><strong>D1. What was your unnormalized form?</strong>
+The notebook page: a circle record with a repeating member block, and inside it a repeating month block, plus turn-order lists and swap lists. → <a href="database.html">normalization §A</a></p>
+<p><strong>D2. Prove <code>membership</code> is in 3NF.</strong>
+Candidate keys: <code>membership_id</code> and <code>(circle_id, person_id)</code>. Every non-key attribute (<code>joined_on</code>, <code>status</code>, <code>dropped_on</code>) depends on the whole <code>(circle_id, person_id)</code> pair, not part of it, and not on another non-key attribute. Every determinant is a candidate key, so it is also in BCNF. → <a href="database.html">normalization §C</a></p>
+<p><strong>D3. Why is <code>round.pot_amount</code> not a 3NF violation?</strong>
+<code>pot_amount</code> is <em>derivable</em> from the circle's contribution × shares, but it is stored as a commitment: the organizer promises that pot even when collection is short. It is a documented controlled redundancy, and query 5 exists precisely to measure the difference. → <a href="model.html">solution document D8</a></p>
+<p><strong>D4. Is anything in BCNF but not 3NF?</strong>
+No -- if a relation is in BCNF it is in 3NF. The audit shows every determinant is a superkey, so all 14 are in BCNF (a stronger result than required).</p>
+<p><strong>D5. Where could a multi-valued dependency hide?</strong>
+If one table held both "a member's guarantors" and "a member's shares", two independent multi-valued facts would share a row -- that is 4NF territory. We split them into <code>guarantee</code> and <code>share</code>, so no MVD remains.</p>
+<p><strong>D6. What about the derived balance?</strong>
+It is not stored at all. Views compute it, so it cannot go stale (this is the "denormalize only in a view" rule).</p>
+<h3 id="e-sql-and-implementation">E. SQL and implementation</h3>
+<p><strong>E1. Why SQLite?</strong>
+Zero-install, one file, standard SQL, runs anywhere the grader opens it. The model is DBMS-independent; portability notes are in the README. → <a href="model.html">design decision D12</a></p>
+<p><strong>E2. What is enforced by what?</strong>
+- <strong>Keys, uniqueness, references:</strong> <code>PRIMARY KEY</code>, <code>UNIQUE</code>, <code>FOREIGN KEY</code>.
+- <strong>Domain rules:</strong> <code>CHECK</code> (positive amounts, enums, date format, status/dropped_on consistency, waived/waived_reason consistency).
+- <strong>Cross-row rules:</strong> triggers (same circle, valid transfer, late penalty, guarantee payment).
+- <strong>Judgment calls:</strong> the application (waiving a penalty, choosing the pot receiver).
+→ <code>sql/01_schema.sql</code></p>
+<p><strong>E3. Explain the penalty trigger.</strong>
+After a payment is inserted, if the payment date is after the round's due date and the contribution has no penalty yet, it inserts one: <code>min(300, days_late × circle.rate)</code> with a reason and the payment date. It fires once per contribution. → <code>trg_penalty_on_late_payment</code></p>
+<p><strong>E4. Why views instead of stored totals?</strong>
+A stored total is a second copy of the truth and drifts after every payment. <code>v_contribution_balance</code> computes due + penalties - paid from base rows, so it cannot be wrong.</p>
+<p><strong>E5. How did you test it?</strong>
+<code>tools/run_all.sh</code> rebuilds from scratch, runs <code>PRAGMA foreign_key_check</code>, executes all 12 queries and saves the output; six integrity checks return zero; the app was exercised in a browser (payment, swap, waiver, settings); Lighthouse 100/100/100.</p>
+<p><strong>E6. What does <code>:as_of</code> do?</strong>
+It fixes the reporting date so "overdue" is reproducible. Passing 2026-12-09 gives the saved output; another date changes overdue counts, not facts. It is a CLI parameter, not stored data.</p>
+<h3 id="f-the-difficult-cases">F. The difficult cases</h3>
+<p><strong>F1. A member takes the pot and then drops out. What does the model do?</strong>
+The pot is recorded as a payout to that person. Their contribution obligations stay on their membership -- a transfer does not move old arrears. Query 1 lists anyone who received a pot and still owes. → queries 1, 7</p>
+<p><strong>F2. A member holds two shares. What changes?</strong>
+Nothing in the schema: two <code>share</code> rows for one membership, two turns, two contributions per round, two possible pots. Only the reporting doubles. → query 9</p>
+<p><strong>F3. A swap happens after a payout. Why doesn't it rewrite history?</strong>
+The payout is a row: it records who received the money. The swap changes <code>turn.current_share_id</code> for the future only. Query 3 shows the live order; the payout table shows what happened. → <code>payout</code>, <code>turn_swap</code></p>
+<p><strong>F4. A guarantor covers half a late payment. What rows result?</strong>
+One payment row (amount 500, method <code>guarantor</code>, payer = guarantor, <code>guarantee_id</code> set), one automatic penalty row for the late days, and the contribution stays partly unpaid. → Sanaa covering Hana's round 4 in the seed</p>
+<p><strong>F5. A penalty is waived. What changes?</strong>
+Only <code>penalty.waived = 1</code> and <code>waived_reason</code> -- the amount stays for history. Balances and exposure views ignore waived penalties. → Nourhan's penalty, query 10</p>
+<p><strong>F6. Who owes after a transfer?</strong>
+The membership registered when the round opened. The transfer date decides which membership gets the future rounds; the seed sets it at round 5's due date. → <code>responsible_membership_id</code>, query 7</p>
+<h3 id="g-the-instructor-adds-this-rule-drill">G. "The instructor adds this rule" -- drill</h3>
+<p>For each new rule, say <strong>which entity classes, which relationships and which tables change</strong> before touching the database.</p>
+<table>
+<thead>
+<tr>
+<th>New rule</th>
+<th>Entity classes</th>
+<th>Relationships</th>
+<th>Tables / columns</th>
+<th>Queries or app affected</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Organizer takes a 2% fee from the pot</td>
+<td><code>circle</code> (fee rate), <code>payout</code> (fee)</td>
+<td>payout → round → circle</td>
+<td>add <code>circle.fee_pct</code>, <code>payout.fee_amount</code> (or a <code>fee</code> child table)</td>
+<td>pot funding Q5, app KPI</td>
+</tr>
+<tr>
+<td>A member may rejoin after dropping</td>
+<td><code>membership</code></td>
+<td>membership ↔ share</td>
+<td>drop <code>UNIQUE(circle_id, person_id)</code>, replace with a partial unique index for active memberships</td>
+<td>members view, Q2</td>
+</tr>
+<tr>
+<td>Guarantees expire after 6 months</td>
+<td><code>guarantee</code> (period already exists)</td>
+<td>guarantee → membership</td>
+<td>trigger comparing <code>started_on + 6 months</code>; exposure view joins contribution dates</td>
+<td>Q6</td>
+</tr>
+<tr>
+<td>Penalty rate changes over time</td>
+<td>new <code>penalty_rate</code> history</td>
+<td>circle → rate period</td>
+<td>new table, trigger reads the rate valid on the payment date</td>
+<td>Q4, Q10</td>
+</tr>
+<tr>
+<td>Pot paid early to a member</td>
+<td><code>payout</code> (date, reason)</td>
+<td>round ↔ turn</td>
+<td>no structural change; a rule that the payout round matches the turn</td>
+<td>Q5, Q11</td>
+</tr>
+<tr>
+<td>A member disappears without paying</td>
+<td><code>membership</code> status, <code>guarantee</code> status</td>
+<td>membership ↔ guarantee</td>
+<td>existing columns; add a <code>defaulted</code> status and a called guarantee</td>
+<td>Q1, Q6</td>
+</tr>
+<tr>
+<td>Two currencies</td>
+<td><code>circle</code> (currency), <code>payment</code> (currency)</td>
+<td>--</td>
+<td>add currency to circle, possibly a rate table</td>
+<td>every money query, formatting</td>
+</tr>
+<tr>
+<td>Half-shares (a member owns 50% of a share)</td>
+<td>new <code>share_ownership</code></td>
+<td>membership ↔ share M:N with percentage</td>
+<td>replace <code>share.current_membership_id</code> by an ownership table</td>
+<td>turn order, contributions, app</td>
+</tr>
+</tbody>
+</table>
+<p>The method: <strong>class → relationship → table → query → app</strong>, in that order, before touching SQL.</p>
+<h3 id="h-explain-this-artifact-the-three-things-we-would-be-asked-to-defend">H. "Explain this artifact" -- the three things we would be asked to defend</h3>
+<p><strong>H1. The E-R diagram.</strong> Start from PERSON and CIRCLE, then the rotation core (MEMBERSHIP, SHARE, TURN, ROUND), then money (CONTRIBUTION, PAYMENT, PENALTY, PAYOUT), then trust (GUARANTEE, TRANSFER, AUDIT). Explain one line fully, e.g. <code>TURN ||--o| ROUND</code>: a round is exactly one turn, a turn has at most one round.</p>
+<p><strong>H2. Query 11 (integrity checks).</strong> Six independent cross-checks, each returning zero. Zero proves the seeded data obeys the rules <em>after</em> two swaps and one transfer -- not that the rules are enforced by the database (some are, some are checked here).</p>
+<p><strong>H3. Query 5 (pot funding).</strong> <code>collected - paid out</code> per round. Negative means the organizer put her own money in. It is the business insight the notebook hides, and it comes directly from separating <code>pot_amount</code> (commitment) from <code>payment</code> (actual cash).</p></article></div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <div class="footer-brand">
+        <span class="brand-text">Gam'eya <span class="brand-sub">Model</span></span>
+        <p>An information-modeling study of rotating savings circles: 14 relations in 3NF, 12 proof queries and an interactive ledger.</p>
+      </div>
+      <div class="footer-col">
+        <h3>Project</h3>
+        <a href="model.html">Solution document</a>
+        <a href="database.html">Database design</a>
+        <a href="queries.html">Query results</a>
+        <a href="problems.html">Problems faced</a>
+        <a href="library.html">Library</a>
+      </div>
+      <div class="footer-col">
+        <h3>Explore</h3>
+        <a href="app.html">Demo app</a>
+        <a href="features.html">Feature list</a>
+        <a href="architecture.html">Architecture</a>
+        <a href="defense.html">Defense guide</a>
+        <a href="about.html">About &amp; credits</a>
+        <a href="https://github.com/Ahmedbakr78" target="_blank" rel="noopener">GitHub</a>
+      </div>
+      <div class="footer-col">
+        <h3>Built with</h3>
+        <span>SQLite 3 · vanilla HTML/CSS/JS</span>
+        <span>No frameworks, no trackers</span>
+        <span class="footer-badge">3NF · tested</span>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span>© 2026 Ahmed Abobakr · Information Modeling project</span>
+      <span>Light &amp; dark · mobile-first · no visible scrollbars</span>
+    </div>
+  </footer>
+
+  <div class="toast-stack" id="toast-stack" aria-live="polite"></div>
+  <script src="assets/js/site.js"></script>
+  
+</body>
+</html>
