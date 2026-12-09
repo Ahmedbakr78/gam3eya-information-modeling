@@ -420,8 +420,366 @@ insert("audit_event",
        ["event_id", "happened_at", "actor_person_id", "action", "entity", "entity_id", "details"],
        audit)
 
-A("-- Done: 15 people, 2 circles, 18 memberships, 18 shares, 18 turns,")
-A("-- 2 swaps, 18 rounds, 144 contributions, 4 guarantees, %d payments, 8 payouts." % len(payments))
+# ===========================================================================
+# CHAPTER 2 -- the wider book
+# The two circles above are the teaching story and stay exactly as they are.
+# Below, the same rules play out on many more circles, members and months,
+# generated deterministically so the dataset is big enough to be realistic.
+# ===========================================================================
+import random
+
+_rng = random.Random(20261209)
+CURRENT_MONTH = date(2026, 12, 1)  # the as-of month of the book
+
+FIRST_NAMES = [
+    "Ahmed", "Mohamed", "Mahmoud", "Mostafa", "Omar", "Khaled", "Tarek",
+    "Youssef", "Karim", "Hany", "Sherif", "Amr", "Hassan", "Ali", "Ibrahim",
+    "Mona", "Fatma", "Salma", "Hana", "Dina", "Sanaa", "Layla", "Nourhan",
+    "Aya", "Menna", "Yasmin", "Rania", "Heba", "Marwa", "Dalia", "Nada",
+    "Shaimaa", "Reem", "Farida", "Gamila", "Zeinab", "Amira", "Doaa", "Eman",
+]
+LAST_NAMES = [
+    "Hassan", "Ibrahim", "El-Sayed", "Farouk", "Mahdy", "Nabil", "Mostafa",
+    "Fouad", "Rashad", "Abdel-Rahman", "Aly", "Kamal", "Abdelaziz",
+    "El-Shamy", "Mansour", "Gaber", "Soliman", "Ramadan", "Khalil",
+    "Shahin", "El-Masry", "Zaki", "Hamdy", "Yassin", "Sultan", "Fathy",
+    "Naguib", "Rizk",
+]
+
+_used_names = {p[1] for p in persons}
+_next_person = len(persons) + 1
+_next_circle = len(circles) + 1
+_next_membership = len(memberships) + 1
+_next_share = len(shares) + 1
+_next_turn = len(turns) + 1
+_next_round = len(rounds) + 1
+_next_contribution = len(contributions) + 1
+_next_guarantee = len(guarantees) + 1
+_next_payment = len(payments) + 1
+_next_payout = len(payouts) + 1
+_next_swap = len(swaps) + 1
+_next_transfer = 2
+_next_audit = len(audit) + 1
+
+ext_persons, ext_circles, ext_memberships = [], [], []
+ext_shares, ext_turns, ext_rounds, ext_contributions = [], [], [], []
+ext_guarantees, ext_payments, ext_payouts = [], [], []
+ext_swaps, ext_transfers, ext_audits = [], [], []
+ext_turn_updates, ext_waivers = [], []
+
+person_of_membership = {m[0]: m[2] for m in memberships}
+population = [p[0] for p in persons]
+
+
+def new_person():
+    global _next_person
+    name = None
+    for _ in range(1000):
+        candidate = _rng.choice(FIRST_NAMES) + " " + _rng.choice(LAST_NAMES)
+        if candidate not in _used_names:
+            name = candidate
+            break
+    if name is None:
+        name = "Member %d" % _next_person
+    _used_names.add(name)
+    pid = _next_person
+    _next_person += 1
+    slug = name.lower().replace(" ", ".").replace("-", "")
+    ext_persons.append(
+        (pid, name, "0100%07d" % pid, "2" + ("%013d" % (pid * 7919)),
+         "%s%d@example.com" % (slug, pid),
+         iso(date(2022 + pid % 4, 1 + pid % 12, 1 + pid % 28))))
+    return pid
+
+
+def ext_pay(contrib, amount, paid_on, method, payer, guarantee, label):
+    global _next_payment
+    ext_payments.append(
+        (_next_payment, contrib, amount, paid_on, method, payer, guarantee,
+         "%s-%04d" % (label, _next_payment), None))
+    _next_payment += 1
+
+
+# name, monthly amount, shares, start, penalty per late day
+PLANS = [
+    ("Gam'eya El-Kheir",    500,  8,  date(2023, 2, 1),  10),
+    ("Gam'eya El-Baraka",  1000, 10,  date(2023, 6, 1),  10),
+    ("Gam'eya El-Salam",    250,  6,  date(2023, 11, 1),  5),
+    ("Gam'eya El-Fardous",  750, 12,  date(2024, 6, 1),  10),
+    ("Gam'eya El-Hoda",    1500,  8,  date(2025, 1, 1),  15),
+    ("Gam'eya El-Wafa",     500, 10,  date(2025, 5, 1),  10),
+    ("Gam'eya El-Sabr",    1000, 12,  date(2025, 9, 1),  10),
+    ("Gam'eya El-Rahma",    250,  8,  date(2026, 1, 1),   5),
+    ("Gam'eya El-Tawfik",   750, 10,  date(2026, 3, 1),  10),
+    ("Gam'eya El-Nasr",    1500,  6,  date(2026, 5, 1),  15),
+    ("Gam'eya El-Saada",    500,  8,  date(2026, 8, 1),  10),
+    ("Gam'eya El-Helal",   1000, 10,  date(2026, 10, 1), 10),
+    ("Gam'eya El-Mostaqbal", 1000, 12, date(2024, 9, 1),  10),
+    ("Gam'eya El-Shorouk",   500,  8, date(2025, 2, 1),  10),
+    ("Gam'eya El-Fajr",      750, 10, date(2025, 6, 1),  10),
+    ("Gam'eya El-Taqwa",    1500,  6, date(2025, 11, 1), 15),
+    ("Gam'eya El-Ikhlas",    250, 12, date(2026, 2, 1),   5),
+    ("Gam'eya El-Yaqeen",   1000,  8, date(2026, 6, 1),  10),
+    ("Gam'eya El-Amal El-Gedida",  500, 6, date(2026, 9, 1), 10),
+    ("Gam'eya El-Nour El-Gedida", 1000, 12, date(2024, 1, 1), 10),
+]
+MULTI_SHARE_CIRCLES = {4, 9}  # a member holds two shares in these circles
+
+for ci_idx, (cname, monthly, n_shares, start, late_rate) in enumerate(PLANS, start=1):
+    co = _next_circle
+    _next_circle += 1
+
+    months = (CURRENT_MONTH.year - start.year) * 12 + (CURRENT_MONTH.month - start.month) + 1
+    opened = max(1, min(n_shares, months))
+    completed = months > n_shares
+    organizer = _rng.choice(population)
+    ext_circles.append(
+        (co, cname, monthly, late_rate, iso(start),
+         "completed" if completed else "active", organizer,
+         "Generated circle: %d shares, started %s." % (n_shares, iso(start))))
+
+    # --- members: half reused from other circles, half new ------------------
+    extra = 1 if ci_idx in MULTI_SHARE_CIRCLES else 0
+    n_members = n_shares - extra
+    reuse_n = min(len(population), max(2, n_members // 2))
+    members = _rng.sample(population, reuse_n)
+    while len(members) < n_members:
+        members.append(new_person())
+    for p in members:
+        if p not in population:
+            population.append(p)
+    _rng.shuffle(members)
+
+    mem_ids = []
+    for pid in members:
+        mid = _next_membership
+        _next_membership += 1
+        mem_ids.append(mid)
+        person_of_membership[mid] = pid
+        ext_memberships.append((mid, co, pid, iso(start),
+                                "completed" if completed else "active", None))
+
+    # --- shares (the extra share goes to the first member) -------------------
+    share_ids = []
+    holder = {}
+    for s in range(1, n_shares + 1):
+        holder[s] = mem_ids[(s - 1) % len(mem_ids)]
+        share_ids.append(_next_share)
+        _next_share += 1
+
+    # --- turns and a swap in some circles -------------------------------------
+    turn_ids = []
+    turn_share = {}
+    for n in range(1, n_shares + 1):
+        turn_ids.append(_next_turn)
+        turn_share[n] = n
+        ext_turns.append((_next_turn, co, n, share_ids[n - 1], share_ids[n - 1]))
+        _next_turn += 1
+
+    if n_shares >= 6 and ci_idx % 3 == 0:
+        a, b = _rng.sample(range(1, n_shares + 1), 2)
+        s_date = iso(add_months(start, min(opened - 1, 4)))
+        ext_swaps.append((_next_swap, co, turn_ids[a - 1], turn_ids[b - 1], s_date,
+                          "The two members agreed to exchange turns.", organizer))
+        ext_turn_updates.append(
+            "UPDATE turn SET current_share_id = %d WHERE turn_id = %d;"
+            % (share_ids[b - 1], turn_ids[a - 1]))
+        ext_turn_updates.append(
+            "UPDATE turn SET current_share_id = %d WHERE turn_id = %d;"
+            % (share_ids[a - 1], turn_ids[b - 1]))
+        turn_share[a], turn_share[b] = b, a
+        ext_audits.append((_next_audit, s_date + " 18:00:00", organizer, "applied_swap",
+                           "turn_swap", _next_swap, "Turns %d and %d exchanged." % (a, b)))
+        _next_audit += 1
+        _next_swap += 1
+
+    for s in range(1, n_shares + 1):
+        ext_shares.append((share_ids[s - 1], co, s, holder[s], iso(start)))
+
+    # --- dropout / replacement ------------------------------------------------
+    transfer = None
+    if opened >= 6 and ci_idx % 4 == 0:
+        t_round = _rng.randint(3, opened - 2)
+        t_share = _rng.randint(1, n_shares)
+        t_date = iso(add_months(start, t_round - 1))
+        old_mem = holder[t_share]
+        repl = new_person()
+        new_mem = _next_membership
+        _next_membership += 1
+        person_of_membership[new_mem] = repl
+        ext_memberships.append((new_mem, co, repl, iso(start),
+                                "completed" if completed else "active", None))
+        ext_transfers.append(
+            (_next_transfer, share_ids[t_share - 1], old_mem, new_mem, t_date,
+             "Member left; the replacement takes the share and the remaining turns.",
+             organizer))
+        ext_audits.append((_next_audit, t_date + " 12:00:00", organizer, "share_transfer",
+                           "share_transfer", _next_transfer,
+                           "Share %d moved to a replacement." % t_share))
+        _next_audit += 1
+        _next_transfer += 1
+        for i, row in enumerate(ext_memberships):
+            if row[0] == old_mem:
+                ext_memberships[i] = (row[0], row[1], row[2], row[3], "dropped", t_date)
+                break
+        holder[t_share] = new_mem
+        transfer = {"share_no": t_share, "round": t_round, "old": old_mem, "new": new_mem}
+
+    # --- rounds ---------------------------------------------------------------
+    round_ids = []
+    for n in range(1, n_shares + 1):
+        due = add_months(start, n - 1)
+        r_status = ("closed" if due < CURRENT_MONTH
+                    else "collecting" if due == CURRENT_MONTH else "scheduled")
+        round_ids.append(_next_round)
+        ext_rounds.append((_next_round, co, turn_ids[n - 1], n, iso(due),
+                           monthly * n_shares, r_status))
+        _next_round += 1
+
+    # --- a guarantee in some circles -------------------------------------------
+    guarantee_of = {}
+    if ci_idx % 3 == 1 and opened >= 3:
+        mem = _rng.choice(mem_ids)
+        others = [p for p in population if p != person_of_membership[mem]]
+        if others:
+            gid = _next_guarantee
+            _next_guarantee += 1
+            guarantee_of[mem] = gid
+            ext_guarantees.append(
+                (gid, _rng.choice(others), mem, iso(start),
+                 iso(add_months(start, n_shares - 1)) if completed else None,
+                 "released" if completed else "active",
+                 "Stands behind the member for the circle period."))
+
+    # --- contributions, payments, penalties -------------------------------------
+    for n in range(1, opened + 1):
+        due = add_months(start, n - 1)
+        is_current = (n == opened and not completed)
+        for s in range(1, n_shares + 1):
+            if transfer and s == transfer["share_no"]:
+                resp = transfer["old"] if n < transfer["round"] else holder[s]
+            else:
+                resp = holder[s]
+            cid_ = _next_contribution
+            _next_contribution += 1
+            ext_contributions.append((cid_, round_ids[n - 1], share_ids[s - 1], resp, monthly))
+            payer = person_of_membership[resp]
+            label = "RC%02d-R%02d-S%02d" % (co, n, s)
+
+            r = _rng.random()
+            if is_current:
+                if r < 0.50:
+                    ext_pay(cid_, monthly, iso(due - timedelta(days=2)),
+                            _rng.choice(["bank_transfer", "cash", "wallet"]),
+                            payer, None, label)
+                elif r < 0.62:
+                    ext_pay(cid_, round(monthly * 0.5, 2), iso(due - timedelta(days=1)),
+                            "cash", payer, None, label)
+            else:
+                if r < 0.78:
+                    ext_pay(cid_, monthly, iso(due - timedelta(days=2)),
+                            _rng.choice(["bank_transfer", "cash", "wallet"]),
+                            payer, None, label)
+                elif r < 0.88:
+                    late = _rng.randint(2, 20)
+                    ext_pay(cid_, monthly, iso(due + timedelta(days=late)),
+                            _rng.choice(["cash", "wallet"]), payer, None, label)
+                    ext_waivers.append((round_ids[n - 1], share_ids[s - 1]))
+                elif r < 0.94:
+                    ext_pay(cid_, round(monthly * 0.4, 2), iso(due - timedelta(days=1)),
+                            "cash", payer, None, label)
+                    late = _rng.randint(3, 12)
+                    guar = guarantee_of.get(resp)
+                    if guar and _rng.random() < 0.4:
+                        gp = next(g[1] for g in ext_guarantees if g[0] == guar)
+                        ext_pay(cid_, round(monthly * 0.6, 2),
+                                iso(due + timedelta(days=late)),
+                                "guarantor", gp, guar, label)
+                    else:
+                        ext_pay(cid_, round(monthly * 0.6, 2),
+                                iso(due + timedelta(days=late)),
+                                "cash", payer, None, label)
+                    ext_waivers.append((round_ids[n - 1], share_ids[s - 1]))
+                elif guarantee_of.get(resp) and _rng.random() < 0.3:
+                    gid = guarantee_of[resp]
+                    gp = next(g[1] for g in ext_guarantees if g[0] == gid)
+                    ext_pay(cid_, monthly, iso(due + timedelta(days=_rng.randint(2, 10))),
+                            "guarantor", gp, gid, label)
+
+    # --- payouts for closed rounds -----------------------------------------------
+    for n in range(1, opened + 1):
+        if add_months(start, n - 1) >= CURRENT_MONTH:
+            continue
+        share_no = turn_share[n]
+        due = add_months(start, n - 1)
+        ext_payouts.append(
+            (_next_payout, round_ids[n - 1], monthly * n_shares,
+             iso(due + timedelta(days=3)),
+             _rng.choice(["cash", "bank_transfer", "wallet"]),
+             person_of_membership[holder[share_no]],
+             "Round %d pot to share %d." % (n, share_no)))
+        _next_payout += 1
+
+# --- emit chapter 2 -----------------------------------------------------------
+insert("person",
+       ["person_id", "full_name", "phone", "national_id", "email", "joined_on"],
+       ext_persons)
+insert("circle",
+       ["circle_id", "name", "monthly_contribution", "penalty_per_late_day",
+        "start_date", "status", "organizer_id", "notes"],
+       ext_circles)
+insert("membership",
+       ["membership_id", "circle_id", "person_id", "joined_on", "status", "dropped_on"],
+       ext_memberships)
+insert("share",
+       ["share_id", "circle_id", "share_no", "current_membership_id", "holder_since"],
+       ext_shares)
+insert("share_transfer",
+       ["transfer_id", "share_id", "from_membership_id", "to_membership_id",
+        "transferred_on", "reason", "approved_by_id"],
+       ext_transfers)
+insert("turn",
+       ["turn_id", "circle_id", "turn_no", "original_share_id", "current_share_id"],
+       ext_turns)
+insert("turn_swap",
+       ["swap_id", "circle_id", "turn_a_id", "turn_b_id", "swapped_on",
+        "reason", "agreed_by_id"],
+       ext_swaps)
+for _line in ext_turn_updates:
+    A(_line)
+A("")
+insert("round",
+       ["round_id", "circle_id", "turn_id", "round_no", "due_date", "pot_amount", "status"],
+       ext_rounds)
+insert("contribution",
+       ["contribution_id", "round_id", "share_id", "responsible_membership_id", "amount_due"],
+       ext_contributions)
+insert("guarantee",
+       ["guarantee_id", "guarantor_person_id", "membership_id", "started_on",
+        "ended_on", "status", "note"],
+       ext_guarantees)
+insert("payment",
+       ["payment_id", "contribution_id", "amount", "paid_on", "method",
+        "paid_by_person_id", "guarantee_id", "receipt_no", "note"],
+       ext_payments)
+for (round_id, share_id) in ext_waivers[::7]:
+    A("-- a waived penalty in a generated circle")
+    A("UPDATE penalty SET waived = 1,")
+    A("       waived_reason = 'First offence; paid the next day, waived by the organizer.'")
+    A(" WHERE contribution_id = (SELECT contribution_id FROM contribution")
+    A("                         WHERE round_id = %d AND share_id = %d) AND waived = 0;"
+      % (round_id, share_id))
+A("")
+insert("payout",
+       ["payout_id", "round_id", "amount", "paid_on", "method",
+        "received_by_person_id", "note"],
+       ext_payouts)
+insert("audit_event",
+       ["event_id", "happened_at", "actor_person_id", "action", "entity", "entity_id", "details"],
+       ext_audits)
+
+A("-- Done: the teaching story plus the generated wider book.")
+A("-- Counts are in sql/outputs/row_counts.txt after the build.")
 
 OUT.write_text("\n".join(lines) + "\n")
-print(f"wrote {OUT} ({len(lines)} lines, {len(payments)} payments)")
+print(f"wrote {OUT} ({len(lines)} lines, {len(payments) + len(ext_payments)} payments)")
