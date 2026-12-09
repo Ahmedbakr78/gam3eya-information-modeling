@@ -873,7 +873,7 @@ details.panel[open] > summary h3::after { content: " −"; }
 /* ---------- modern circle picker ---------- */
 .app-circle { position: relative; }
 .circle-trigger {
-  width: 100%; display: flex; align-items: center; gap: 10px;
+  width: 100%; min-width: 0; max-width: 100%; display: flex; align-items: center; gap: 10px;
   padding: 8px 10px; border: 1px solid var(--border-strong); border-radius: 12px;
   background: var(--bg-elev); text-align: left; transition: border-color var(--t-fast), background var(--t-fast);
 }
