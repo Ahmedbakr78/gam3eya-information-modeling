@@ -2,7 +2,7 @@
 
 > Information Modeling project · Gam'eya business problem
 > Team members: Ahmed Abobakr and the team
-> Database: SQLite 3 · 14 relations in 3NF · 18 turns · 144 contributions · 133 payments
+> Database: SQLite 3 · 14 relations in 3NF · 110 people · 22 circles · 200 shares · 200 turns · 1,766 contributions · 1,725 payments
 > Demo site: [`site/`](../site/index.html) · SQL: [`sql/`](../sql/01_schema.sql)
 
 ---
@@ -43,7 +43,7 @@ The client was not available during the project, so question 13 onwards of the i
 | 7 | How are penalties calculated? | **Assumed:** 10 EGP per late day, capped at 300 EGP per contribution. The organizer may waive a penalty only with a written reason. |
 | 8 | Can a contribution be paid in several instalments? | **Assumed:** yes, and each instalment gets a receipt number. A contribution is settled when the sum of its payments reaches the amount due. |
 | 9 | What does a guarantor do? | **Assumed:** a guarantor promises to cover a named member. They may pay all or part of a late amount; their payment is recorded against the same contribution with method `guarantor`. |
-| 10 | Can the same person be in two circles at once? | **Assumed:** yes. Ahmed is in both sample circles, and Sanaa organizes one circle while being a member of another. |
+| 10 | Can the same person be in two circles at once? | **Assumed:** yes. Ahmed is in two of the sample circles, and Sanaa organizes one circle while being a member of another. |
 | 11 | Is the organizer also a member of her own circle? | **Assumed:** not necessarily. Organizer is a role (a foreign key on the circle), membership is separate. She could hold a share too, but our sample does not need it. |
 | 12 | What must the book prove? | **Assumed:** every payment (who paid, how much, when, receipt), every penalty and waiver, every swap, every transfer, every payout, and who changed what. That is the audit trail and the statements the model must produce. |
 

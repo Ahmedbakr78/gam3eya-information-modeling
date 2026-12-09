@@ -18,6 +18,31 @@ Brand identity: the app and the repository get a logo.
 - Every page (and `site/_layout.html`, the single source) now declares the icon set -- `.ico`, `.svg`, `apple-touch-icon` -- and the manifest.
 - The README title carries the logo mark.
 
+## [1.3.0] - 2026-12-09
+
+The app becomes real: it now runs the database itself, with no fake data layer.
+
+### Added
+
+- **SQLite in the browser** -- the app runs sql.js (SQLite compiled to WebAssembly, MIT, vendored locally), executing the same DDL, views and triggers as the command-line database.
+- **IndexedDB persistence** -- the database file survives a reload; no server, no account, no upload.
+- **Setup wizard** -- on an empty database you create a real circle: organizer, members, multiple shares, turns, rounds and the first contributions, all in one transaction.
+- **Optional course sample** -- the 4,899-row book can be loaded explicitly and cleared again; it is never preloaded.
+- **Real `.sqlite` import/export** -- the backup is the database file, not a JSON imitation.
+- **SQL proofs in the app** -- Q1-Q4 execute the same SQL as the proof pack against the browser database.
+- **Console handle** -- `window.Gam3eyaApp.query(sql)` for inspection.
+
+### Changed
+
+- The app's data layer, mutations and proofs now go through SQL; the old exported snapshot (`demo-data.js`) and its exporter were removed.
+- The sample book grew to 4,899 rows (110 people, 22 circles, 200 shares); every count in the README and docs was updated.
+- The site's app page now describes the real database instead of a demo.
+
+### Verified
+
+- Create a circle, record a late payment (the trigger posted the penalty), swap turns, waive a penalty, reload (data persisted), export the SQLite file, import it again, load the sample, clear it -- all exercised in a real browser.
+- All 11 pages still have zero horizontal overflow at 320 px.
+
 ## [1.2.0] - 2026-12-09
 
 Deep-dive documentation edition -- no model changes.

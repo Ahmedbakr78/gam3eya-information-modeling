@@ -52,7 +52,7 @@
         <a href="database.html">Database</a>
         <a href="queries.html">Queries</a>
         <a href="problems.html">Problems</a>
-        <a href="app.html">Demo app</a>
+        <a href="app.html">Ledger app</a>
         <a href="features.html">Features</a>
         <a href="library.html">Library</a>
         <a href="about.html">About</a>
@@ -105,8 +105,8 @@ All diagrams are Mermaid; GitHub renders them, and the website renders them loca
         K --&gt; L[&quot;Saved outputs&lt;br/&gt;sql/outputs/&quot;]
     end
     subgraph W[&quot;3 · The web&quot;]
-        I --&gt; M[&quot;export_demo_data.py&quot;]
-        M --&gt; N[&quot;demo-data.js&quot;]
+        I --&gt; M[&quot;sql.js&lt;br/&gt;SQLite in the browser&quot;]
+        M --&gt; N[&quot;IndexedDB&lt;br/&gt;the database file&quot;]
         O[&quot;docs/*.md&quot;] --&gt; P[&quot;build_site.py&quot;]
         Q[&quot;site/src fragments&lt;br/&gt;+ _layout.html&quot;] --&gt; P
         P --&gt; R[&quot;site/*.html&quot;]
@@ -124,8 +124,10 @@ All diagrams are Mermaid; GitHub renders them, and the website renders them loca
     DB --&gt; FK[&quot;PRAGMA foreign_key_check&quot;]
     DB --&gt; Q[&quot;sql/04_queries.sql&quot;]
     Q --&gt; OUT[&quot;sql/outputs/queries_output.txt&quot;]
-    DB --&gt; EX[&quot;tools/export_demo_data.py&quot;]
-    EX --&gt; JS[&quot;site/assets/js/demo-data.js&quot;]
+    S --&gt; EX[&quot;tools/export_app_sql.py&quot;]
+    B --&gt; EX
+    V --&gt; EX
+    EX --&gt; JS[&quot;site/assets/js/app-sql.js&quot;]
     DOCS[&quot;docs/*.md&quot;] --&gt; BUILD[&quot;tools/build_site.py&quot;]
     SRC[&quot;site/src/*.html&lt;br/&gt;site/_layout.html&quot;] --&gt; BUILD
     BUILD --&gt; SITE[&quot;site/*.html&quot;]
@@ -206,9 +208,9 @@ All diagrams are Mermaid; GitHub renders them, and the website renders them loca
 <td>no</td>
 </tr>
 <tr>
-<td><code>site/assets/js/demo-data.js</code></td>
-<td><code>tools/export_demo_data.py</code></td>
-<td>the demo app</td>
+<td><code>site/assets/js/app-sql.js</code></td>
+<td><code>tools/export_app_sql.py</code></td>
+<td>the browser app</td>
 <td><strong>no</strong></td>
 </tr>
 <tr>
@@ -249,9 +251,9 @@ All diagrams are Mermaid; GitHub renders them, and the website renders them loca
     F --&gt; CSS[&quot;style.css&quot;]
     F --&gt; JS[&quot;site.js&quot;]
     F --&gt; APP[&quot;app.html&quot;]
-    APP --&gt; DATA[&quot;demo-data.js&lt;br/&gt;(exported rows)&quot;]
-    APP --&gt; APPJS[&quot;app.js&lt;br/&gt;(rules in the browser)&quot;]
-    APP --&gt; LS[(&quot;localStorage&lt;br/&gt;your edits only&quot;)]
+    APP --&gt; DATA[&quot;app-sql.js&lt;br/&gt;schema + views + sample&quot;]
+    APP --&gt; APPJS[&quot;app.js&lt;br/&gt;the interface&quot;]
+    APP --&gt; LS[(&quot;IndexedDB&lt;br/&gt;the SQLite file&quot;)]
     APP --&gt; MER[&quot;mermaid.min.js&lt;br/&gt;(vendored diagrams)&quot;]
     F --&gt; GA[&quot;gam3eya.db&lt;br/&gt;(the real database)&quot;]
 </code></pre>
@@ -274,7 +276,7 @@ All diagrams are Mermaid; GitHub renders them, and the website renders them loca
       </div>
       <div class="footer-col">
         <h3>Explore</h3>
-        <a href="app.html">Demo app</a>
+        <a href="app.html">Ledger app</a>
         <a href="features.html">Feature list</a>
         <a href="architecture.html">Architecture</a>
         <a href="defense.html">Defense guide</a>

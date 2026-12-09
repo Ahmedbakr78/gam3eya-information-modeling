@@ -11,11 +11,11 @@ all: db site
 db:            ## rebuild the database, run the checks and refresh sql/outputs/
 	./tools/run_all.sh $(DB)
 
-site:          ## rebuild site/*.html from the docs and src fragments
+site: app-data ## rebuild site/*.html from the docs and src fragments
 	$(PY) tools/build_site.py
 
-app-data: db   ## refresh the demo app's exported rows from the database
-	$(PY) tools/export_demo_data.py
+app-data:      ## bundle the SQL (schema, views, sample) the browser app runs
+	$(PY) tools/export_app_sql.py
 
 serve:         ## serve the website at http://localhost:8000
 	$(PY) -m http.server 8000 --directory site

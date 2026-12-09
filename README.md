@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="docs/assets/banner.svg" alt="Gam'eya Model -- 14 relations, 12 queries, 409 rows, 3NF" width="100%">
+  <img src="docs/assets/banner.svg" alt="Gam'eya Model -- 14 relations, 12 queries, 4,899 rows, 3NF" width="100%">
 </p>
 
 <h1 align="center">
@@ -14,15 +14,15 @@
   <a href="sql/01_schema.sql"><img alt="14 relations" src="https://img.shields.io/badge/relations-14-6b7280"></a>
   <a href="sql/01_schema.sql"><img alt="7 triggers and 5 views" src="https://img.shields.io/badge/triggers-7_%C2%B7_views-5-b7791f"></a>
   <a href="sql/04_queries.sql"><img alt="12 proof queries" src="https://img.shields.io/badge/proof_queries-12-b7791f"></a>
-  <a href="sql/outputs/row_counts.txt"><img alt="409 seeded rows" src="https://img.shields.io/badge/seeded_rows-409-6b7280"></a>
-  <a href="site/app.html"><img alt="Zero runtime dependencies" src="https://img.shields.io/badge/runtime_deps-0-b42318"></a>
+  <a href="sql/outputs/row_counts.txt"><img alt="4,899 seeded rows" src="https://img.shields.io/badge/seeded_rows-4899-6b7280"></a>
+  <a href="site/app.html"><img alt="Runs offline" src="https://img.shields.io/badge/runs-offline-0e7c6b"></a>
   <a href="LICENSE"><img alt="AGPL-3.0 License" src="https://img.shields.io/badge/license-AGPL--3.0-0e7c6b"></a>
-  <a href="https://github.com/Ahmedbakr78/gam3eya-information-modeling/releases"><img alt="Release v1.2.1" src="https://img.shields.io/badge/release-v1.2.1-0e7c6b"></a>
+  <a href="https://github.com/Ahmedbakr78/gam3eya-information-modeling/releases"><img alt="Release v1.3.0" src="https://img.shields.io/badge/release-v1.3.0-0e7c6b"></a>
 </p>
 
 <p align="center">
   <a href="https://ahmedbakr78.github.io/gam3eya-information-modeling/"><b>Website</b></a> ·
-  <a href="https://ahmedbakr78.github.io/gam3eya-information-modeling/app.html"><b>Demo app</b></a> ·
+  <a href="https://ahmedbakr78.github.io/gam3eya-information-modeling/app.html"><b>Ledger app</b></a> ·
   <a href="docs/01-solution-document.md"><b>Solution document</b></a> ·
   <a href="sql/04_queries.sql"><b>SQL</b></a> ·
   <a href="docs/06-problems-faced.md"><b>Problems faced</b></a> ·
@@ -33,7 +33,7 @@
 
 **Gam'eya** (جمعية) is the rotating savings circle half of Egypt runs without a bank: twelve people pay 1,000 EGP a month and one member takes the 12,000 EGP pot each month, in an agreed order. The institution is simple. The **book** is not: turns get swapped, a member holds two shares, someone drops out after taking the pot, a guarantor covers a late payer, and the organizer keeps it all in a notebook.
 
-This project models that business end to end -- **14 relations in 3NF**, a runnable **SQLite** schema with keys, checks and triggers, **409 rows** of deliberately messy sample data, **12 proof queries**, and a **light/dark web app** that runs the same data in the browser. No frameworks, no server, no trackers.
+This project models that business end to end -- **14 relations in 3NF**, a runnable **SQLite** schema with keys, checks and triggers, **4,899 rows** of deliberately messy sample data, **12 proof queries**, and a **light/dark web app** that runs the same database in the browser. No frameworks, no server, no trackers.
 
 <details>
 <summary><b>Table of contents</b></summary>
@@ -75,7 +75,7 @@ A complete information-modeling project, not a snippet: the business analysis, t
 | Question | Short answer |
 |----------|--------------|
 | **What is modeled?** | A gam'eya: people, circles, memberships, shares, transfers, turns, swaps, rounds, contributions, guarantees, payments, penalties, payouts and audit events. |
-| **How complete is it?** | 14 relations in 3NF, 7 triggers, 5 views, 409 seed rows, 12 queries with saved output, 8 website pages, a 9-view app. |
+| **How complete is it?** | 14 relations in 3NF, 7 triggers, 5 views, 4,899 seed rows, 12 queries with saved output, 11 website pages, a 9-view app running real SQLite. |
 | **What can I run?** | `./tools/run_all.sh` rebuilds the database and every saved proof output. `make serve` opens the website. |
 | **What do I need?** | SQLite 3 and Python 3. Nothing else at runtime. |
 | **Who is it for?** | Anyone learning or teaching information modeling, database designers curious about ROSCA domains, and developers who like small, dependency-free web apps. |
@@ -191,7 +191,7 @@ flowchart LR
     end
     subgraph SQL["SQLite"]
         SCHEMA["sql/01_schema.sql<br/>14 tables · 7 triggers"]
-        SEED["sql/02_seed.sql<br/>409 rows"]
+        SEED["sql/02_seed.sql<br/>4,899 rows"]
         VIEWS["sql/03_views.sql<br/>5 views"]
         QUERIES["sql/04_queries.sql<br/>12 queries"]
         RUN["tools/run_all.sh"]
@@ -199,8 +199,8 @@ flowchart LR
         OUT["sql/outputs/<br/>schema · counts · results · FK check"]
     end
     subgraph WEB["Website and app"]
-        EXPORT["tools/export_demo_data.py"]
-        DATA["site/assets/js/demo-data.js"]
+        APPSQL["tools/export_app_sql.py"]
+        BUNDLE["site/assets/js/app-sql.js<br/>schema · views · sample"]
         BUILD["tools/build_site.py"]
         SITE["site/*.html<br/>11 pages"]
         APP["app.html<br/>interactive ledger"]
@@ -212,14 +212,15 @@ flowchart LR
     QUERIES --> RUN
     RUN --> DB
     RUN --> OUT
-    DB --> EXPORT --> DATA --> APP
+    DB --> APPSQL --> BUNDLE --> APP
+    APP --> IDB[("IndexedDB<br/>the browser database")]
     OUT --> BUILD
     BUILD --> SITE
 ```
 
-- **The story lives once**, in `tools/generate_seed.py`. Re-running it produces the same 409 rows.
+- **The story lives once**, in `tools/generate_seed.py`. Re-running it produces the same 4,899 rows.
 - **The database is disposable.** `gam3eya.db` is a build artifact and is git-ignored; `sql/outputs/` keeps the proof.
-- **The app cannot disagree with SQL**, because its rows are exported from the database, not typed by hand.
+- **The app cannot disagree with SQL**, because it runs the same schema, views and triggers in the browser on SQLite compiled to WebAssembly -- and the sample rows are optional.
 - **The site cannot drift from the docs**, because it is generated from the Markdown deliverables.
 
 ## One round, step by step
@@ -302,7 +303,7 @@ Full reasoning, alternatives rejected and why: [`docs/01-solution-document.md` �
 
 ## The data is deliberately messy
 
-The sample story is not a happy path. It has two circles (one active, one completed), 15 people, 18 shares and 18 turns.
+The sample story is not a happy path. It has 22 circles, 110 people and 200 shares (4,899 rows); the sharpest examples come from Gam'eya El-Nour, the 12-share circle the documents follow.
 
 | Awkward case | How it appears in the data | Where it is handled |
 |--------------|----------------------------|---------------------|
@@ -324,29 +325,29 @@ Row counts in the seed:
 
 | Table | Rows | Table | Rows |
 |-------|-----:|-------|-----:|
-| `person` | 15 | `payment` | 133 |
-| `circle` | 2 | `penalty` | 13 |
-| `membership` | 18 | `payout` | 14 |
-| `share` | 18 | `round` | 18 |
-| `turn` | 18 | `contribution` | 144 |
-| `guarantee` | 4 | `turn_swap` | 2 |
-| `share_transfer` | 1 | `audit_event` | 9 |
-| | | **total** | **409** |
+| `person` | 110 | `payment` | 1,725 |
+| `circle` | 22 | `penalty` | 255 |
+| `membership` | 202 | `payout` | 176 |
+| `share` | 200 | `round` | 200 |
+| `turn` | 200 | `contribution` | 1,766 |
+| `guarantee` | 11 | `turn_swap` | 8 |
+| `share_transfer` | 5 | `audit_event` | 19 |
+| | | **total** | **4,899** |
 
 ## Twelve queries -- four required, eight extra
 
 | # | Question | Required | Headline answer |
 |---|----------|----------|-----------------|
-| 1 | Members who received the pot but have not fully paid | **yes** | 7 members, 10,250 EGP still owed by pot receivers |
-| 2 | Total owed by each member in each circle | **yes** | 18 memberships, including zero balances and penalty-only debts |
-| 3 | Turn order after all swaps | **yes** | 2 swaps applied; Tarek now goes 2nd, Mona 9th |
-| 4 | Late payments per member | **yes** | 10 members late/overdue; Khaled 4 late + 2 overdue |
+| 1 | Members who received the pot but have not fully paid | **yes** | 150 members, 108,025 EGP still owed by pot receivers |
+| 2 | Total owed by each member in each circle | **yes** | 202 memberships, including zero balances and penalty-only debts |
+| 3 | Turn order after all swaps | **yes** | 8 swaps in the book; in circle 1 Tarek goes 2nd and Mona 9th |
+| 4 | Late payments per member | **yes** | 102 members late/overdue; Khaled still 4 late + 2 overdue |
 | 5 | Is each round's pot funded? | extra | Rounds 4, 6, 7, 8 short by 5,100 EGP in total |
-| 6 | Guarantor exposure | extra | 4 guarantees, 2,500 EGP already covered |
-| 7 | Dropout / replacement trail | extra | Hana kept 4 rounds, Dina took 5 |
+| 6 | Guarantor exposure | extra | 11 guarantees, 2,500 EGP already covered |
+| 7 | Dropout / replacement trail | extra | 5 transfers; Hana kept 4 rounds, Dina took 5 |
 | 8 | One member's full statement | extra | Tarek: running balance ends at 2,790 |
-| 9 | Members with more than one share | extra | Karim: shares 11, 12 |
-| 10 | Penalty ledger + accruing penalties | extra | 13 posted, 1 waived |
+| 9 | Members with more than one share | extra | 3 members; Karim holds shares 11 and 12 |
+| 10 | Penalty ledger + accruing penalties | extra | 255 penalties, 36 waived |
 | 11 | Integrity checks | extra | All 6 checks: 0 violations |
 | 12 | Current round collection | extra | 4 of 12 shares paid (4,000 / 12,000) |
 
@@ -422,7 +423,7 @@ The full walk-through with the rejected alternatives is in [`docs/05-normalizati
 - **9 views** -- dashboard, members, rounds & turns, payments, penalties, guarantees, statements, proofs (Q1-Q4 recomputed in the browser), account & settings.
 - **Real rules in the browser** -- recording a late payment posts a penalty with the same formula as the SQL trigger; a swap rewrites the live turn order and logs history; a waiver requires a reason.
 - **Light / dark / auto**, five accent colours, compact density, motion off by default, and an as-of date that changes every overdue calculation.
-- **Local-first** -- edits live in `localStorage`; export/import JSON, reset to seed, no network.
+- **Real persistence** -- the SQLite file lives in IndexedDB; export/import the `.sqlite` file, load the optional sample, or clear it. No network.
 - **Mobile-first** -- the sidebar becomes a scrolling tab strip; tables scroll with hidden scrollbars; the page never scrolls sideways.
 - **Keyboard shortcuts** -- `T` theme, `P` payment, `S` swap, `Esc` close.
 
@@ -439,14 +440,14 @@ flowchart LR
         PROOFS["proofs Q1-Q4"]
         SETTINGS["account and settings"]
     end
-    SEED["demo-data.js<br/>exported from SQLite"] --> APP
-    STORE[("localStorage")] <--> APP
-    APP --> JSON["export / import JSON"]
-    APP --> RULES["browser rules<br/>penalty · swap · waiver"]
+    SEED["app-sql.js<br/>schema + views + optional sample"] --> APP
+    STORE[("IndexedDB<br/>SQLite file")] <--> APP
+    APP --> JSON["export / import .sqlite"]
+    APP --> RULES["SQL statements<br/>penalty · swap · waiver"]
     RULES --> STORE
 ```
 
-The app data is exported from the SQLite database by [`tools/export_demo_data.py`](tools/export_demo_data.py), so the demo and the SQL can never disagree.
+The browser app runs the real schema in SQLite (WebAssembly); [`tools/export_app_sql.py`](tools/export_app_sql.py) bundles the DDL, views and optional sample into it, so the app and the SQL can never disagree.
 
 ## The website
 
@@ -517,7 +518,7 @@ Every step on its own:
 
 ```bash
 python3 tools/generate_seed.py     # regenerate sql/02_seed.sql from the story
-python3 tools/export_demo_data.py # refresh the demo app's JSON from the database
+python3 tools/export_app_sql.py   # refresh the SQL bundle the browser app runs
 python3 tools/build_site.py       # rebuild the website from the docs
 ```
 
@@ -551,14 +552,14 @@ python3 tools/build_site.py       # rebuild the website from the docs
 ├── sql/
 │   ├── README.md                # schema, views, queries, outputs
 │   ├── 01_schema.sql             # DDL: 14 tables, 7 triggers, constraints
-│   ├── 02_seed.sql              # 409 rows (generated)
+│   ├── 02_seed.sql              # 4,899 rows (generated)
 │   ├── 03_views.sql             # 5 reporting views
 │   ├── 04_queries.sql           # 12 queries
 │   └── outputs/                 # saved proof (schema, counts, results, FK check)
 ├── tools/
 │   ├── README.md                # what each script reads and writes
 │   ├── generate_seed.py
-│   ├── export_demo_data.py
+│   ├── export_app_sql.py
 │   ├── build_site.py
 │   ├── check_links.py
 │   └── run_all.sh
@@ -569,8 +570,8 @@ python3 tools/build_site.py       # rebuild the website from the docs
     ├── assets/css/style.css     # the design system (light + dark)
     ├── assets/js/site.js        # theme, menu, progress, copy
     ├── assets/js/app.js        # the interactive ledger
-    ├── assets/js/demo-data.js  # exported database rows
-    ├── assets/js/vendor/        # vendored Mermaid (MIT)
+    ├── assets/js/app-sql.js    # schema + views + sample for the browser
+    ├── assets/js/vendor/        # vendored Mermaid + sql.js (MIT)
     └── *.html                   # built pages
 ```
 
@@ -662,6 +663,7 @@ Versioning follows [Semantic Versioning](https://semver.org/), and the history f
 
 | Version | Date | Summary |
 |---------|------|---------|
+| **v1.3.0** | 2026-12-09 | Real app: SQLite in the browser (sql.js), IndexedDB persistence, setup wizard, optional sample, SQL proofs, .sqlite import/export. No model changes. |
 | **v1.2.1** | 2026-12-09 | Brand identity: logo mark, favicons, web manifest and social preview. No model changes. |
 | **v1.2.0** | 2026-12-09 | Deep-dive edition: architecture diagrams, defense guide, library page, offline Mermaid rendering, per-folder guides. No model changes. |
 | **v1.1.0** | 2026-12-09 | Documentation edition: expanded README, folder guides, community files, Pages deployment. No model changes. |
@@ -694,7 +696,7 @@ The project must run with one command on any machine, with no server, user or pa
 For readability in a teaching project. It is exact for whole EGP but not for fractions; the production alternative -- integer piasters -- is documented and on the roadmap.
 
 **Do I need a server for the app?**
-No. `site/app.html` is static and local-first; state lives in `localStorage`.
+No. The app is static, but it runs a real SQLite database in the browser (WebAssembly); the file is stored in IndexedDB and can be exported as `.sqlite`.
 
 **Is the data real?**
 No. It is a deterministic synthetic story generated by `tools/generate_seed.py`, designed to contain every awkward case.

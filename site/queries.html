@@ -52,7 +52,7 @@
         <a href="database.html">Database</a>
         <a href="queries.html" aria-current="page">Queries</a>
         <a href="problems.html">Problems</a>
-        <a href="app.html">Demo app</a>
+        <a href="app.html">Ledger app</a>
         <a href="features.html">Features</a>
         <a href="library.html">Library</a>
         <a href="about.html">About</a>
@@ -76,13 +76,13 @@
 <ul>
 <li><a href="#1-the-twelve-queries-at-a-glance">1. The twelve queries at a glance</a></li>
 <li><a href="#2-what-we-learn-from-the-answers">2. What we learn from the answers</a></li>
-<li><a href="#3-saved-console-output">3. Saved console output</a></li>
+<li><a href="#3-excerpts-from-the-saved-output">3. Excerpts from the saved output</a></li>
 </ul>
 </div>
 <h2 id="query-results-what-the-database-proves">Query Results -- what the database proves</h2>
 <blockquote>
-<p>Full SQL: <a href="https://github.com/Ahmedbakr78/gam3eya-information-modeling/blob/main/sql/04_queries.sql"><code>sql/04_queries.sql</code></a> · Raw saved output: <a href="https://github.com/Ahmedbakr78/gam3eya-information-modeling/blob/main/sql/outputs/queries_output.txt"><code>sql/outputs/queries_output.txt</code></a>
-Reporting date: <strong>2026-12-09</strong> (the <code>:as_of</code> parameter).</p>
+<p>Full SQL: <a href="https://github.com/Ahmedbakr78/gam3eya-information-modeling/blob/main/sql/04_queries.sql"><code>sql/04_queries.sql</code></a> · Complete saved output (1,035 lines): <a href="https://github.com/Ahmedbakr78/gam3eya-information-modeling/blob/main/sql/outputs/queries_output.txt"><code>sql/outputs/queries_output.txt</code></a>
+Reporting date: <strong>2026-12-09</strong> (the <code>:as_of</code> parameter). Sample book: <strong>4,899 rows, 22 circles, 110 people, 200 shares</strong>.</p>
 </blockquote>
 <h3 id="1-the-twelve-queries-at-a-glance">1. The twelve queries at a glance</h3>
 <table>
@@ -92,7 +92,7 @@ Reporting date: <strong>2026-12-09</strong> (the <code>:as_of</code> parameter).
 <th>Query</th>
 <th>Required?</th>
 <th>What it answers</th>
-<th>Headline from our data</th>
+<th>Headline from the book</th>
 </tr>
 </thead>
 <tbody>
@@ -101,49 +101,49 @@ Reporting date: <strong>2026-12-09</strong> (the <code>:as_of</code> parameter).
 <td>Pot received but not fully paid</td>
 <td><strong>yes</strong></td>
 <td>Which members took money and still owe?</td>
-<td>7 members, <strong>10,250 EGP</strong> still owed by pot receivers; Tarek is worst (2,790)</td>
+<td><strong>150 members</strong>, <strong>108,025 EGP</strong> still owed by pot receivers; Fatma and Hassan top it at 3,000 each</td>
 </tr>
 <tr>
 <td>Q2</td>
 <td>Total owed per member per circle</td>
 <td><strong>yes</strong></td>
 <td>The full balance sheet.</td>
-<td>18 memberships listed, including zero balances; Karim owes most in total (2,070 across 2 shares)</td>
+<td>202 memberships; <strong>129,745 EGP</strong> outstanding in total; Karim still owes 2,070 in circle 1</td>
 </tr>
 <tr>
 <td>Q3</td>
 <td>Turn order after all swaps</td>
 <td><strong>yes</strong></td>
 <td>Who goes when now, vs the agreed order?</td>
-<td>2 swaps: turn 2 is now Tarek (was Mona), turn 9 Mona, turn 5 Karim, turn 11 Youssef</td>
+<td>8 swaps in the book; in circle 1 Tarek goes 2nd and Mona 9th</td>
 </tr>
 <tr>
 <td>Q4</td>
 <td>Late payments per member</td>
 <td><strong>yes</strong></td>
 <td>Who pays late and who is overdue?</td>
-<td>10 members with late/overdue items; Khaled: 4 late-but-paid + 2 overdue, worst 99 days</td>
+<td><strong>102 members</strong> with late/overdue items: 253 late payments + 142 currently overdue; Khaled is still 4 late + 2 overdue</td>
 </tr>
 <tr>
 <td>Q5</td>
 <td>Is the pot funded?</td>
 <td>extra</td>
 <td>Did collection cover the pot each month?</td>
-<td>Rounds 4, 6, 7 and 8 were short: organizer covered <strong>5,100 EGP</strong></td>
+<td>In circle 1, rounds 4, 6, 7 and 8 were short: the organizer covered <strong>5,100 EGP</strong></td>
 </tr>
 <tr>
 <td>Q6</td>
 <td>Guarantor exposure</td>
 <td>extra</td>
 <td>Who guarantees whom and what is it worth?</td>
-<td>4 guarantees; guarantors already paid 2,500 EGP; Sanaa's called guarantee still exposes 880</td>
+<td>11 guarantees; guarantors already paid 2,500 EGP; Sanaa's called guarantee still exposes 880</td>
 </tr>
 <tr>
 <td>Q7</td>
 <td>Dropout / replacement trail</td>
 <td>extra</td>
 <td>What did the leaver keep and the replacement take?</td>
-<td>Hana kept 4 rounds of arrears, Dina took 5 future rounds</td>
+<td>5 transfers; in circle 1 Hana kept 4 rounds of arrears and Dina took 5 future rounds</td>
 </tr>
 <tr>
 <td>Q8</td>
@@ -157,14 +157,14 @@ Reporting date: <strong>2026-12-09</strong> (the <code>:as_of</code> parameter).
 <td>Members with more than one share</td>
 <td>extra</td>
 <td>Who holds multiple shares?</td>
-<td>Karim: shares 11 and 12, 24,000 EGP of pot value</td>
+<td>3 members; Karim holds shares 11 and 12 (24,000 EGP of pot value)</td>
 </tr>
 <tr>
 <td>Q10</td>
 <td>Penalty ledger + accrual</td>
 <td>extra</td>
 <td>Posted, waived and accruing penalties.</td>
-<td>13 posted (1 waived); every current-round defaulter accrues 80 EGP</td>
+<td>255 penalties posted, <strong>36 waived</strong></td>
 </tr>
 <tr>
 <td>Q11</td>
@@ -177,147 +177,35 @@ Reporting date: <strong>2026-12-09</strong> (the <code>:as_of</code> parameter).
 <td>Q12</td>
 <td>Current round (9) collection</td>
 <td>extra</td>
-<td>Who paid this month?</td>
+<td>Who paid this month in circle 1?</td>
 <td>4 of 12 shares paid (4,000 of 12,000); 8 overdue</td>
 </tr>
 </tbody>
 </table>
 <h3 id="2-what-we-learn-from-the-answers">2. What we learn from the answers</h3>
 <ol>
-<li><strong>Receiving the pot is not the same as being square.</strong> Tarek took the round-2 pot (12,000) and still owes 2,790 across rounds 7-9; Khaled, Karim, Fatma, Nourhan, Omar and Mahmoud are in the same position. A notebook that only records "got the pot" hides this completely.</li>
-<li><strong>The organizer is silently financing the circle.</strong> In four already-paid rounds the collection was below the 12,000 pot, and she paid the difference: 5,100 EGP. Round 9 is currently 8,000 short. This is exactly the kind of fact a fair book must make visible.</li>
-<li><strong>The same person can be late in two different ways.</strong> Khaled has 4 rounds that were paid late and 2 that are still overdue. A single "late" count would hide the difference between <em>was late</em> and <em>is late</em>.</li>
-<li><strong>Guarantees work but leave exposure.</strong> Guarantors have paid 2,500 EGP; Sanaa's guarantee for Hana was <em>called</em> and Hana still owes 880.</li>
-<li><strong>A transfer moves the future, not the past.</strong> Query 7 shows Hana keeping her 4 already-opened rounds while Dina takes the 5 remaining ones. This is the strongest argument for the <code>responsible_membership_id</code> design.</li>
-<li><strong>The model is internally consistent.</strong> All six integrity checks return 0, including "payout receiver is the round's turn holder", even after two swaps and one transfer.</li>
+<li><strong>Receiving the pot is not the same as being square.</strong> 150 member-circle pairs took a pot and still owe 108,025 EGP in total. Tarek (circle 1) is the example the documents follow: pot in round 2, still 2,790 short after round 9.</li>
+<li><strong>Organizers silently finance their circles.</strong> In the four already-paid rounds of circle 1 the collection was below the 12,000 pot, and the organizer paid the difference: 5,100 EGP. Round 9 is currently 8,000 short. A fair book must make this visible.</li>
+<li><strong>The same person can be late in two different ways.</strong> Khaled has 4 rounds paid late and 2 still overdue. A single "late" count hides the difference between <em>was late</em> and <em>is late</em>.</li>
+<li><strong>Guarantees work but leave exposure.</strong> Guarantors have paid 2,500 EGP; Sanaa's guarantee for Hana was called and Hana still owes 880.</li>
+<li><strong>A transfer moves the future, not the past.</strong> Hana keeps her 4 already-opened rounds while Dina takes the 5 remaining ones. This is the strongest argument for <code>responsible_membership_id</code>.</li>
+<li><strong>The model is internally consistent.</strong> All six integrity checks return 0, including "payout receiver is the round's turn holder", even after 8 swaps and 5 transfers.</li>
 </ol>
-<h3 id="3-saved-console-output">3. Saved console output</h3>
-<p>The output below is produced by <code>tools/run_all.sh</code> and stored verbatim in <code>sql/outputs/queries_output.txt</code>.
-Queries appear in the order Q1 ... Q12 (Q10 has two result sets).</p>
-<pre><code class="language-text">   member          circle       pot_received  still_owed  net_position
--------------  ---------------  ------------  ----------  ------------
-Tarek Nabil    Gam'eya El-Nour  12,000.00     2,790.00    9,210.00
-Khaled Hassan  Gam'eya El-Nour  12,000.00     2,340.00    9,660.00
-Karim Fouad    Gam'eya El-Nour  12,000.00     2,070.00    9,930.00
-Fatma Ibrahim  Gam'eya El-Nour  12,000.00     1,020.00    10,980.00
-Nourhan Samir  Gam'eya El-Nour  12,000.00     1,000.00    11,000.00
-Omar Farouk    Gam'eya El-Nour  12,000.00     1,000.00    11,000.00
-Mahmoud Aly    Gam'eya El-Amal  3,000.00      30.00       2,970.00
-    circle             member         status    total_due  total_paid  penalties  total_owed
----------------  ------------------  ---------  ---------  ----------  ---------  ----------
-Gam'eya El-Amal  Mahmoud Aly         completed  3,000.00   3,000.00    30.00      30.00
-Gam'eya El-Amal  Ahmed Abobakr       completed  3,000.00   3,000.00    0.00       0.00
-Gam'eya El-Amal  Dina Rashad         completed  3,000.00   3,000.00    0.00       0.00
-Gam'eya El-Amal  Layla Kamal         completed  3,000.00   3,000.00    0.00       0.00
-Gam'eya El-Amal  Omar Farouk         completed  3,000.00   3,000.00    0.00       0.00
-Gam'eya El-Amal  Sanaa Abdel-Rahman  completed  3,000.00   3,000.00    0.00       0.00
-Gam'eya El-Nour  Tarek Nabil         active     9,000.00   6,400.00    190.00     2,790.00
-Gam'eya El-Nour  Khaled Hassan       active     9,000.00   7,000.00    340.00     2,340.00
-Gam'eya El-Nour  Youssef Adel        active     9,000.00   7,000.00    300.00     2,300.00
-Gam'eya El-Nour  Karim Fouad         active     18,000.00  16,000.00   70.00      2,070.00
-Gam'eya El-Nour  Dina Rashad         active     5,000.00   4,000.00    60.00      1,060.00
-Gam'eya El-Nour  Fatma Ibrahim       active     9,000.00   8,000.00    20.00      1,020.00
-Gam'eya El-Nour  Nourhan Samir       active     9,000.00   8,000.00    0.00       1,000.00
-Gam'eya El-Nour  Omar Farouk         active     9,000.00   8,000.00    0.00       1,000.00
-Gam'eya El-Nour  Hana Mostafa        dropped    4,000.00   3,500.00    380.00     880.00
-Gam'eya El-Nour  Ahmed Abobakr       active     9,000.00   9,000.00    0.00       0.00
-Gam'eya El-Nour  Mona El-Sayed       active     9,000.00   9,000.00    0.00       0.00
-Gam'eya El-Nour  Salma Mahdy         active     9,000.00   9,000.00    0.00       0.00
-turn  share_now  current_holder  share_agreed  original_holder  times_swapped
-----  ---------  --------------  ------------  ---------------  -------------
-   1          1  Ahmed Abobakr              1  Ahmed Abobakr                0
-   2          9  Tarek Nabil                2  Mona El-Sayed                1
-   3          3  Khaled Hassan              3  Khaled Hassan                0
-   4          4  Fatma Ibrahim              4  Fatma Ibrahim                0
-   5         11  Karim Fouad                5  Youssef Adel                 1
-   6          6  Nourhan Samir              6  Nourhan Samir                0
-   7          7  Omar Farouk                7  Omar Farouk                  0
-   8          8  Salma Mahdy                8  Salma Mahdy                  0
-   9          2  Mona El-Sayed              9  Tarek Nabil                  1
-  10         10  Dina Rashad               10  Hana Mostafa                 0
-  11          5  Youssef Adel              11  Karim Fouad                  1
-  12         12  Karim Fouad               12  Karim Fouad                  0
-   member          circle       late_but_paid  overdue_now  worst_days_late  amount_in_late_items  penalties
--------------  ---------------  -------------  -----------  ---------------  --------------------  ---------
-Tarek Nabil    Gam'eya El-Nour              0            3               69  2,790.00              190.00
-Khaled Hassan  Gam'eya El-Nour              4            2               99  2,340.00              340.00
-Karim Fouad    Gam'eya El-Nour              1            2               38  2,070.00              70.00
-Youssef Adel   Gam'eya El-Nour              1            2               50  2,300.00              300.00
-Dina Rashad    Gam'eya El-Nour              1            1                8  1,060.00              60.00
-Fatma Ibrahim  Gam'eya El-Nour              1            1                8  1,020.00              20.00
-Hana Mostafa   Gam'eya El-Nour              1            1              161  880.00                380.00
-Nourhan Samir  Gam'eya El-Nour              1            1               15  1,000.00              0.00
-Omar Farouk    Gam'eya El-Nour              0            1                8  1,000.00              0.00
-Mahmoud Aly    Gam'eya El-Amal              1            0                6  30.00                 30.00
-round   due_date    pot_due   collected  penalty_charges  pot_paid   cash_balance  shortfall_vs_pot
------  ----------  ---------  ---------  ---------------  ---------  ------------  ----------------
-    1  2026-04-01  12,000.00  12,000.00  0.00             12,000.00  0.00          0.00
-    2  2026-05-01  12,000.00  12,000.00  120.00           12,000.00  0.00          0.00
-    3  2026-06-01  12,000.00  12,000.00  130.00           12,000.00  0.00          0.00
-    4  2026-07-01  12,000.00  11,500.00  370.00           12,000.00  -500.00       500.00
-    5  2026-08-01  12,000.00  12,000.00  140.00           12,000.00  0.00          0.00
-    6  2026-09-01  12,000.00  11,000.00  20.00            12,000.00  -1,000.00     1,000.00
-    7  2026-10-01  12,000.00  11,400.00  490.00           12,000.00  -600.00       600.00
-    8  2026-11-01  12,000.00  9,000.00   90.00            12,000.00  -3,000.00     3,000.00
-    9  2026-12-01  12,000.00  4,000.00   0.00             0.00       4,000.00      8,000.00
-   10  2027-01-01  12,000.00  0.00       0.00             0.00       0.00          12,000.00
-   11  2027-02-01  12,000.00  0.00       0.00             0.00       0.00          12,000.00
-   12  2027-03-01  12,000.00  0.00       0.00             0.00       0.00          12,000.00
-    guarantor       guaranteed_member       circle        status   started_on   ended_on   member_still_owes  guarantor_paid
-------------------  ------------------  ---------------  --------  ----------  ----------  -----------------  --------------
-Mahmoud Aly         Khaled Hassan       Gam'eya El-Nour  active    2026-04-01  -           2,340.00           1,000.00
-Layla Kamal         Youssef Adel        Gam'eya El-Nour  active    2026-04-01  -           2,300.00           1,000.00
-Sanaa Abdel-Rahman  Hana Mostafa        Gam'eya El-Nour  called    2026-04-01  -           880.00             500.00
-Mahmoud Aly         Sanaa Abdel-Rahman  Gam'eya El-Amal  released  2025-02-01  2025-08-01  0.00               0.00
-transfer_id      circle       share_no  leaving_member  replacement  transferred_on  rounds_kept_by_leaver  rounds_taken_by_replacement                                                reason
------------  ---------------  --------  --------------  -----------  --------------  ---------------------  ---------------------------  ---------------------------------------------------------------------------------------------------
-          1  Gam'eya El-Nour        10  Hana Mostafa    Dina Rashad  2026-08-01                          4                            5  Hana left the circle after round 4; Dina takes the share, its turn and the remaining contributions.
-round   due_date     due       paid    penalties  balance_after  running_balance      payments          penalty_notes
------  ----------  --------  --------  ---------  -------------  ---------------  ----------------  ----------------------
-    1  2026-04-01  1,000.00  1,000.00  0.00       0.00           0.00             2026-03-30 1,000  -
-    2  2026-05-01  1,000.00  1,000.00  0.00       0.00           0.00             2026-04-29 1,000  -
-    3  2026-06-01  1,000.00  1,000.00  0.00       0.00           0.00             2026-05-30 1,000  -
-    4  2026-07-01  1,000.00  1,000.00  0.00       0.00           0.00             2026-06-29 1,000  -
-    5  2026-08-01  1,000.00  1,000.00  0.00       0.00           0.00             2026-07-30 1,000  -
-    6  2026-09-01  1,000.00  1,000.00  0.00       0.00           0.00             2026-08-30 1,000  -
-    7  2026-10-01  1,000.00  400.00    190.00     790.00         790.00           2026-10-20 400    Late payment (19 days)
-    8  2026-11-01  1,000.00  0.00      0.00       1,000.00       1,790.00         -                 -
-    9  2026-12-01  1,000.00  0.00      0.00       1,000.00       2,790.00         -                 -
-  member         circle       shares_held  share_numbers  pot_value_held
------------  ---------------  -----------  -------------  --------------
-Karim Fouad  Gam'eya El-Nour            2  11, 12         24,000.00
-penalty_id     member          circle       round  penalty  imposed_on  state           reason                                      waived_reason
-----------  -------------  ---------------  -----  -------  ----------  ------  ----------------------  ----------------------------------------------------------------------
-         1  Khaled Hassan  Gam'eya El-Nour      2  120.00   2026-05-13  posted  Late payment (12 days)  -
-         2  Nourhan Samir  Gam'eya El-Nour      2  150.00   2026-05-16  WAIVED  Late payment (15 days)  First offence; waived by the organizer after Nourhan paid immediately.
-         3  Khaled Hassan  Gam'eya El-Nour      3  50.00    2026-06-06  posted  Late payment (5 days)   -
-         4  Hana Mostafa   Gam'eya El-Nour      3  80.00    2026-06-09  posted  Late payment (8 days)   -
-         5  Hana Mostafa   Gam'eya El-Nour      4  300.00   2026-09-01  posted  Late payment (62 days)  -
-         6  Karim Fouad    Gam'eya El-Nour      4  70.00    2026-07-08  posted  Late payment (7 days)   -
-         7  Khaled Hassan  Gam'eya El-Nour      5  140.00   2026-08-15  posted  Late payment (14 days)  -
-         8  Fatma Ibrahim  Gam'eya El-Nour      6  20.00    2026-09-03  posted  Late payment (2 days)   -
-         9  Youssef Adel   Gam'eya El-Nour      7  300.00   2026-11-20  posted  Late payment (50 days)  -
-        10  Tarek Nabil    Gam'eya El-Nour      7  190.00   2026-10-20  posted  Late payment (19 days)  -
-        11  Khaled Hassan  Gam'eya El-Nour      8  30.00    2026-11-04  posted  Late payment (3 days)   -
-        12  Dina Rashad    Gam'eya El-Nour      8  60.00    2026-11-07  posted  Late payment (6 days)   -
-        13  Mahmoud Aly    Gam'eya El-Amal      3  30.00    2025-04-07  posted  Late payment (6 days)   -
-   member          circle       round   due_date   days_overdue  unpaid_balance  accruing_penalty
--------------  ---------------  -----  ----------  ------------  --------------  ----------------
-Dina Rashad    Gam'eya El-Nour      9  2026-12-01             8  1,000.00        80.00
-Fatma Ibrahim  Gam'eya El-Nour      9  2026-12-01             8  1,000.00        80.00
-Karim Fouad    Gam'eya El-Nour      9  2026-12-01             8  1,000.00        80.00
-Khaled Hassan  Gam'eya El-Nour      9  2026-12-01             8  1,000.00        80.00
-Nourhan Samir  Gam'eya El-Nour      9  2026-12-01             8  1,000.00        80.00
-Omar Farouk    Gam'eya El-Nour      9  2026-12-01             8  1,000.00        80.00
-Tarek Nabil    Gam'eya El-Nour      9  2026-12-01             8  1,000.00        80.00
-Youssef Adel   Gam'eya El-Nour      9  2026-12-01             8  1,000.00        80.00
-Hana Mostafa   Gam'eya El-Nour      4  2026-07-01           161  800.00          300.00
-Karim Fouad    Gam'eya El-Nour      8  2026-11-01            38  1,000.00        300.00
-Khaled Hassan  Gam'eya El-Nour      6  2026-09-01            99  1,000.00        300.00
-Tarek Nabil    Gam'eya El-Nour      7  2026-10-01            69  790.00          300.00
-Tarek Nabil    Gam'eya El-Nour      8  2026-11-01            38  1,000.00        300.00
-Youssef Adel   Gam'eya El-Nour      8  2026-11-01            38  1,000.00        300.00
-                      check_name                         violations
+<h3 id="3-excerpts-from-the-saved-output">3. Excerpts from the saved output</h3>
+<p><strong>Q1 -- pot received but still owing (top rows of 150):</strong></p>
+<pre><code class="language-text">       member                  circle            pot_received  still_owed  net_position
+--------------------  -------------------------  ------------  ----------  ------------
+Fatma Ibrahim         Gam'eya El-Hoda            12,000.00     3,000.00    9,000.00
+Hassan Rashad         Gam'eya El-Tawfik          7,500.00      3,000.00    4,500.00
+Tarek Nabil           Gam'eya El-Nour            12,000.00     2,790.00    9,210.00
+Mona Gaber            Gam'eya El-Mostaqbal       12,000.00     2,410.00    9,590.00
+Khaled Hassan         Gam'eya El-Nour            12,000.00     2,340.00    9,660.00
+Salma El-Masry        Gam'eya El-Nour El-Gedida  12,000.00     2,340.00    9,660.00
+Hassan Rizk           Gam'eya El-Baraka          10,000.00     2,160.00    7,840.00
+Omar Yassin           Gam'eya El-Mostaqbal       12,000.00     2,150.00    9,850.00
+</code></pre>
+<p><strong>Q11 -- integrity checks (all must be zero):</strong></p>
+<pre><code class="language-text">                      check_name                         violations
 -------------------------------------------------------  ----------
 payout receiver is not the round's turn holder                    0
 contribution share and round in different circles                 0
@@ -325,7 +213,9 @@ payment exceeds contribution amount                               0
 duplicate share numbers in a circle                               0
 a member holds a share but no membership in that circle           0
 round paid out more than once                                     0
-   member      share_no   due_date     due       paid    penalties  balance    state
+</code></pre>
+<p><strong>Q12 -- circle 1, round 9:</strong></p>
+<pre><code class="language-text">   member      share_no   due_date     due       paid    penalties  balance    state
 -------------  --------  ----------  --------  --------  ---------  --------  -------
 Dina Rashad          10  2026-12-01  1,000.00  0.00      0.00       1,000.00  OVERDUE
 Fatma Ibrahim         4  2026-12-01  1,000.00  0.00      0.00       1,000.00  OVERDUE
@@ -339,7 +229,8 @@ Ahmed Abobakr         1  2026-12-01  1,000.00  1,000.00  0.00       0.00      PA
 Karim Fouad          12  2026-12-01  1,000.00  1,000.00  0.00       0.00      PAID
 Mona El-Sayed         2  2026-12-01  1,000.00  1,000.00  0.00       0.00      PAID
 Salma Mahdy           8  2026-12-01  1,000.00  1,000.00  0.00       0.00      PAID
-</code></pre></article></div>
+</code></pre>
+<p>The complete output of all twelve queries is in <a href="https://github.com/Ahmedbakr78/gam3eya-information-modeling/blob/main/sql/outputs/queries_output.txt"><code>sql/outputs/queries_output.txt</code></a>. The app's <strong>Proofs</strong> tab runs Q1-Q4 against the SQLite database inside the browser.</p></article></div>
   </main>
 
   <footer class="site-footer">
@@ -358,7 +249,7 @@ Salma Mahdy           8  2026-12-01  1,000.00  1,000.00  0.00       0.00      PA
       </div>
       <div class="footer-col">
         <h3>Explore</h3>
-        <a href="app.html">Demo app</a>
+        <a href="app.html">Ledger app</a>
         <a href="features.html">Feature list</a>
         <a href="architecture.html">Architecture</a>
         <a href="defense.html">Defense guide</a>

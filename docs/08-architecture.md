@@ -24,8 +24,8 @@ flowchart LR
         K --> L["Saved outputs<br/>sql/outputs/"]
     end
     subgraph W["3 · The web"]
-        I --> M["export_demo_data.py"]
-        M --> N["demo-data.js"]
+        I --> M["sql.js<br/>SQLite in the browser"]
+        M --> N["IndexedDB<br/>the database file"]
         O["docs/*.md"] --> P["build_site.py"]
         Q["site/src fragments<br/>+ _layout.html"] --> P
         P --> R["site/*.html"]
@@ -47,8 +47,10 @@ flowchart TD
     DB --> FK["PRAGMA foreign_key_check"]
     DB --> Q["sql/04_queries.sql"]
     Q --> OUT["sql/outputs/queries_output.txt"]
-    DB --> EX["tools/export_demo_data.py"]
-    EX --> JS["site/assets/js/demo-data.js"]
+    S --> EX["tools/export_app_sql.py"]
+    B --> EX
+    V --> EX
+    EX --> JS["site/assets/js/app-sql.js"]
     DOCS["docs/*.md"] --> BUILD["tools/build_site.py"]
     SRC["site/src/*.html<br/>site/_layout.html"] --> BUILD
     BUILD --> SITE["site/*.html"]
@@ -121,7 +123,7 @@ stateDiagram-v2
 | `sql/02_seed.sql` | `tools/generate_seed.py` | SQLite | **no** |
 | `gam3eya.db` | `tools/run_all.sh` | queries, exporter | no (gitignored) |
 | `sql/outputs/*.txt` | `tools/run_all.sh` | humans, graders | no |
-| `site/assets/js/demo-data.js` | `tools/export_demo_data.py` | the demo app | **no** |
+| `site/assets/js/app-sql.js` | `tools/export_app_sql.py` | the browser app | **no** |
 | `site/*.html` | `tools/build_site.py` | the browser | **no** |
 | `site/src/*.html`, `site/_layout.html` | the author | the builder | yes |
 | `docs/*.md` | the author | the builder, GitHub | yes |
@@ -136,9 +138,9 @@ flowchart LR
     F --> CSS["style.css"]
     F --> JS["site.js"]
     F --> APP["app.html"]
-    APP --> DATA["demo-data.js<br/>(exported rows)"]
-    APP --> APPJS["app.js<br/>(rules in the browser)"]
-    APP --> LS[("localStorage<br/>your edits only")]
+    APP --> DATA["app-sql.js<br/>schema + views + sample"]
+    APP --> APPJS["app.js<br/>the interface"]
+    APP --> LS[("IndexedDB<br/>the SQLite file")]
     APP --> MER["mermaid.min.js<br/>(vendored diagrams)"]
     F --> GA["gam3eya.db<br/>(the real database)"]
 ```

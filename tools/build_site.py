@@ -25,7 +25,7 @@ NAV = [
     ("database", "Database", "database.html"),
     ("queries", "Queries", "queries.html"),
     ("problems", "Problems", "problems.html"),
-    ("app", "Demo app", "app.html"),
+    ("app", "Ledger app", "app.html"),
     ("features", "Features", "features.html"),
     ("library", "Library", "library.html"),
     ("about", "About", "about.html"),
@@ -177,10 +177,12 @@ def main():
     built.append("problems.html")
 
     # -- demo app --
-    page("app", "Demo app",
+    page("app", "Ledger app",
          "The Gam'eya ledger: record payments, swap turns, waive penalties, open statements -- light and dark, mobile-first.",
          custom("app.html"),
-         '<script src="assets/js/demo-data.js"></script>\n  <script src="assets/js/app.js"></script>')
+         '<script src="assets/js/vendor/sql.js/sql-wasm-inline.js"></script>\n'
+         '  <script src="assets/js/app-sql.js"></script>\n'
+         '  <script src="assets/js/app.js"></script>')
     built.append("app.html")
 
     # -- features --

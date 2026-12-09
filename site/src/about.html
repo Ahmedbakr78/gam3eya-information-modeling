@@ -26,7 +26,8 @@
       <thead><tr><th>Tool</th><th>Used for</th><th>Where</th></tr></thead>
       <tbody>
         <tr><td>SQLite 3</td><td>The runnable database, constraints, triggers, views and query execution</td><td><code>sql/</code>, <code>gam3eya.db</code></td></tr>
-        <tr><td>Python 3 (stdlib)</td><td>Deterministic seed generator, demo-data exporter, site builder</td><td><code>tools/</code></td></tr>
+        <tr><td>sql.js</td><td>The same SQLite engine compiled to WebAssembly, so the browser app runs real SQL and persists the file in IndexedDB (MIT, vendored)</td><td><code>site/assets/js/vendor/sql.js/</code></td></tr>
+        <tr><td>Python 3 (stdlib)</td><td>Deterministic seed generator, SQL bundle exporter, site builder</td><td><code>tools/</code></td></tr>
         <tr><td>Python-Markdown</td><td>Rendering the Markdown deliverables into the website pages</td><td><code>tools/build_site.py</code></td></tr>
         <tr><td>Mermaid</td><td>E-R, architecture and lifecycle diagrams in the Markdown docs; GitHub renders it natively and the site uses a locally vendored copy (MIT)</td><td><code>docs/</code> · <code>site/assets/js/vendor/</code></td></tr>
         <tr><td>Inline SVG</td><td>Every icon and the core E-R diagram -- no icon library, no external assets</td><td><code>site/</code></td></tr>
@@ -44,7 +45,7 @@
       <li><a href="database.html">Database</a> -- E-R diagram, relational model, keys and the full normalization proof.</li>
       <li><a href="queries.html">Queries</a> -- all twelve queries with their saved results and what each one proves.</li>
       <li><a href="problems.html">Problems</a> -- ten real problems, including three unsolved ones.</li>
-      <li><a href="app.html">Demo app</a> -- the ledger, running.</li>
+      <li><a href="app.html">Ledger app</a> -- the ledger, running.</li>
       <li><a href="features.html">Features</a> -- the complete inventory.</li>
     </ul>
 

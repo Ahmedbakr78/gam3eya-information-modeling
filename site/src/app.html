@@ -3,7 +3,7 @@
     <div>
       <span class="eyebrow">Interactive ledger</span>
       <h1>The book, alive.</h1>
-      <p>This is the organizer's ledger running on the same 409 rows as the SQLite database. Record a payment, swap two turns, waive a penalty -- every rule from <span class="mono">01_schema.sql</span> is mirrored here, and every edit stays in your browser.</p>
+      <p>A real SQLite database running in your browser (WebAssembly). Record a payment, swap two turns, waive a penalty -- every action is a SQL transaction using the same schema, views and triggers as <span class="mono">sql/01_schema.sql</span>. The database file is stored in IndexedDB on this device and nothing is uploaded.</p>
     </div>
     <div class="flex gap-1 wrap">
       <a class="btn btn-secondary" href="queries.html">SQL proofs</a>
@@ -12,12 +12,12 @@
   </div>
 
   <div class="flex gap-1 wrap mb-2">
-    <span class="chip chip-accent">9 views</span>
-    <span class="chip">409 seeded rows</span>
+    <span class="chip chip-accent">real SQLite · WebAssembly</span>
+    <span class="chip">no server</span>
+    <span class="chip">IndexedDB persistence</span>
     <span class="chip">light &amp; dark</span>
     <span class="chip">mobile-first</span>
-    <span class="chip">no server · offline</span>
-    <span class="chip">localStorage</span>
+    <span class="chip">.sqlite export</span>
   </div>
 
   <div class="app-shell">
@@ -28,9 +28,9 @@
       </div>
       <nav class="app-tabs" id="app-tabs" role="tablist" aria-label="App sections"></nav>
       <div class="app-side-foot">
-        <span><span class="dot-live"></span><span id="save-state">Saved locally</span></span>
-        <span>Demo data · nothing leaves this device</span>
-        <button class="btn btn-ghost btn-sm" data-action="reset-app" type="button">Reset demo data</button>
+        <span><span class="dot-live"></span><span id="save-state">SQLite · starting…</span></span>
+        <span>Stored in IndexedDB · nothing leaves this device</span>
+        <button class="btn btn-ghost btn-sm" data-action="clear-db" type="button">Clear database</button>
       </div>
     </aside>
 
@@ -43,7 +43,7 @@
     </section>
   </div>
 
-  <noscript><p class="chip chip-danger mt-2">The demo app needs JavaScript. The documentation pages work without it.</p></noscript>
+  <noscript><p class="chip chip-danger mt-2">The app needs JavaScript (SQLite runs as WebAssembly). The documentation pages work without it.</p></noscript>
 
   <details class="panel mt-3">
     <summary class="panel-head" style="cursor:pointer"><h3>What can I do here?</h3></summary>
@@ -54,7 +54,8 @@
         <div class="feature-item"><span>3</span><div><b>Waive a penalty</b><span>A waiver always needs a written reason.</span></div></div>
         <div class="feature-item"><span>4</span><div><b>Open a statement</b><span>Every round, payment, penalty and running balance for one member.</span></div></div>
         <div class="feature-item"><span>5</span><div><b>Change the as-of date</b><span>Account &amp; settings → reporting date changes what counts as overdue.</span></div></div>
-        <div class="feature-item"><span>6</span><div><b>Back up or reset</b><span>Export the edited rows as JSON, import them again, or restore the seed.</span></div></div>
+        <div class="feature-item"><span>7</span><div><b>Start from zero</b><span>An empty database shows the setup form: create a circle with real members and shares, or load the sample.</span></div></div>
+        <div class="feature-item"><span>6</span><div><b>Back up, import or clear</b><span>Export the real .sqlite file, import it again, load the course sample or clear the database.</span></div></div>
       </div>
     </div>
   </details>

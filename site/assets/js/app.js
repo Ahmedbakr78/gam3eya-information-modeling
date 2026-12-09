@@ -1,17 +1,20 @@
 /* ==========================================================================
-   Gam'eya Ledger -- interactive demo
-   Reads window.GAM3EYA_DATA (exported from the real SQLite database) and
-   mirrors the database rules in the browser: balances, late penalties,
-   turn swaps, waivers. Changes are kept in localStorage; nothing is uploaded.
+   Gam'eya Ledger -- the real app
+   Runs SQLite (compiled to WebAssembly) directly in the browser. Every read
+   and write is SQL against the same schema, views and triggers as the CLI
+   database; the file is persisted in IndexedDB. Nothing is preloaded: you
+   start empty or explicitly load the course sample. Nothing is uploaded.
    ========================================================================== */
 (function () {
   'use strict';
 
-  var DATA = window.GAM3EYA_DATA;
-  if (!DATA) return;
+  var APP_SQL = window.APP_SQL;
+  if (!APP_SQL) return;
 
-  var APP_KEY = 'gam3eya.app.v1';
   var PREFS_KEY = 'gam3eya.prefs.v1';
+  var IDB_NAME = 'gam3eya';
+  var IDB_STORE = 'kv';
+  var DB_KEY = 'sqlite';
   var TABLES = ['person', 'circle', 'membership', 'share', 'share_transfer', 'turn',
     'turn_swap', 'round', 'contribution', 'guarantee', 'payment', 'penalty',
     'payout', 'audit_event'];
@@ -67,9 +70,6 @@
   function initials(name) {
     return String(name || '?').split(/\s+/).slice(0, 2).map(function (w) { return w[0]; }).join('').toUpperCase();
   }
-  function nextId(table) {
-    return state[table].reduce(function (m, r) { return Math.max(m, +r[PK[table]] || 0); }, 0) + 1;
-  }
 
   /* ---------- icons ---------- */
   var ICONS = {
@@ -108,15 +108,115 @@
     try { localStorage.setItem(key, JSON.stringify(value)); return true; } catch (e) { return false; }
   }
 
-  var state = loadJson(APP_KEY) || clone(DATA);
-  // guard against an older/partial snapshot
-  TABLES.forEach(function (t) { if (!Array.isArray(state[t])) state[t] = clone(DATA[t]); });
+  /* ---------- the real database ---------- */
+  var db = null;
+  var SQL = null;
+  var state = {};
+  TABLES.forEach(function (t) { state[t] = []; });
+
+  function query(sql, params) {
+    var stmt = db.prepare(sql, params || []);
+    var rows = [];
+    while (stmt.step()) rows.push(stmt.getAsObject());
+    stmt.free();
+    return rows;
+  }
+  function run(sql, params) {
+    // sql.js executes only one statement when params are passed; multi-statement
+    // scripts (the schema, the seed) need the no-params path.
+    if (params && params.length) db.run(sql, params);
+    else db.run(sql);
+  }
+  function transaction(fn) {
+    run('BEGIN IMMEDIATE;');
+    try {
+      var out = fn();
+      run('COMMIT;');
+      return out;
+    } catch (err) {
+      try { run('ROLLBACK;'); } catch (ignored) { /* already rolled back */ }
+      throw err;
+    }
+  }
+  function loadState() {
+    TABLES.forEach(function (t) { state[t] = query('SELECT * FROM ' + t + ' ORDER BY 1'); });
+  }
+  function afterWrite() {
+    persist();
+    loadState();
+    recompute();
+    renderApp();
+  }
+  function openIdb() {
+    return new Promise(function (resolve, reject) {
+      var req = indexedDB.open(IDB_NAME, 1);
+      req.onupgradeneeded = function () { req.result.createObjectStore(IDB_STORE); };
+      req.onsuccess = function () { resolve(req.result); };
+      req.onerror = function () { reject(req.error); };
+    });
+  }
+  function idbGet(key) {
+    return openIdb().then(function (idb) {
+      return new Promise(function (resolve, reject) {
+        var tx = idb.transaction(IDB_STORE, 'readonly');
+        var req = tx.objectStore(IDB_STORE).get(key);
+        req.onsuccess = function () { resolve(req.result); };
+        req.onerror = function () { reject(req.error); };
+      });
+    });
+  }
+  function idbSet(key, value) {
+    return openIdb().then(function (idb) {
+      return new Promise(function (resolve, reject) {
+        var tx = idb.transaction(IDB_STORE, 'readwrite');
+        tx.objectStore(IDB_STORE).put(value, key);
+        tx.oncomplete = function () { resolve(true); };
+        tx.onerror = function () { reject(tx.error); };
+      });
+    });
+  }
+  function nowStamp() { return new Date().toISOString().slice(0, 19).replace('T', ' '); }
+  function addMonths(iso, n) {
+    var d = new Date(iso + 'T00:00:00');
+    var day = d.getDate();
+    d.setDate(1);
+    d.setMonth(d.getMonth() + n);
+    var last = new Date(d.getFullYear(), d.getMonth() + 1, 0).getDate();
+    d.setDate(Math.min(day, last));
+    return d.toISOString().slice(0, 10);
+  }
+
+  async function initDb() {
+    SQL = await initSqlJs();
+    var saved = null;
+    try { saved = await idbGet(DB_KEY); } catch (e) { saved = null; }
+    if (saved && saved.byteLength) {
+      db = new SQL.Database(new Uint8Array(saved));
+      run('PRAGMA foreign_keys = ON;');
+      var hasSchema = query("SELECT COUNT(*) AS n FROM sqlite_master WHERE type='table' AND name='circle'")[0].n;
+      if (!hasSchema) {
+        db = new SQL.Database();
+        run(APP_SQL.schema);
+        run('PRAGMA foreign_keys = ON;');
+      }
+    } else {
+      db = new SQL.Database();
+      run(APP_SQL.schema);
+      run('PRAGMA foreign_keys = ON;');
+      persist();
+    }
+    loadState();
+    var stamp = document.getElementById('save-state');
+    if (stamp) stamp.textContent = 'SQLite ready · ' + new Date().toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' });
+    // small console handle for power users and automated checks
+    window.Gam3eyaApp = { query: query, exportDb: function () { return db.export(); } };
+  }
 
   var prefs = Object.assign({
     view: 'dashboard',
     circleId: 1,
     statementMembership: 9,
-    asOf: DATA.as_of || todayIso(),
+    asOf: todayIso(),
     accent: 'teal',
     density: 'comfortable',
     motion: 'off',
@@ -213,9 +313,18 @@
   }
 
   function persist() {
-    var ok = saveJson(APP_KEY, state);
     var stamp = document.getElementById('save-state');
-    if (stamp) stamp.textContent = ok ? 'Saved · ' + new Date().toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' }) : 'Not saved (storage blocked)';
+    if (!db) return;
+    try {
+      var bytes = db.export();
+      idbSet(DB_KEY, bytes).then(function () {
+        if (stamp) stamp.textContent = 'SQLite saved · ' + new Date().toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' });
+      }).catch(function () {
+        if (stamp) stamp.textContent = 'Not saved (storage blocked)';
+      });
+    } catch (e) {
+      if (stamp) stamp.textContent = 'Not saved';
+    }
   }
   function persistPrefs() { saveJson(PREFS_KEY, prefs); }
 
@@ -282,6 +391,129 @@
   }
 
   /* Dashboard ------------------------------------------------------------- */
+  /* ---------- mini charts: inline SVG, no dependencies ---------- */
+  var CHART_COLORS = {
+    accent: 'var(--accent)', ok: 'var(--ok)', gold: 'var(--gold)', danger: 'var(--danger)',
+    muted: 'var(--border-strong)', blue: '#5b7bd5', plum: '#8a5bd5', orange: '#d97b29'
+  };
+  function shortMoney(n) {
+    if (Math.abs(n) >= 1000000) return (n / 1000000).toFixed(1) + 'M';
+    if (Math.abs(n) >= 1000) return Math.round(n / 1000) + 'k';
+    return String(Math.round(n));
+  }
+  function donut(segments, opts) {
+    opts = opts || {};
+    var size = opts.size || 132, stroke = opts.stroke || 15;
+    var r = (size - stroke) / 2, c = size / 2;
+    var total = sum(segments, function (s) { return s.value; }) || 1;
+    var circ = 2 * Math.PI * r, off = 0;
+    var rings = segments.map(function (s) {
+      var dash = (s.value / total) * circ;
+      var seg = '<circle cx="' + c + '" cy="' + c + '" r="' + r + '" fill="none" stroke="' + s.color +
+        '" stroke-width="' + stroke + '" stroke-dasharray="' + dash.toFixed(2) + ' ' + (circ - dash).toFixed(2) +
+        '" stroke-dashoffset="' + (-off).toFixed(2) + '"><title>' +
+        esc(s.label + ': ' + (opts.fmt ? opts.fmt(s.value) : s.value)) + '</title></circle>';
+      off += dash;
+      return seg;
+    }).join('');
+    var mid = opts.center
+      ? '<text x="' + c + '" y="' + (c - 1) + '" text-anchor="middle" class="donut-value">' + esc(opts.center) + '</text>' +
+        (opts.centerSub ? '<text x="' + c + '" y="' + (c + 14) + '" text-anchor="middle" class="donut-sub">' + esc(opts.centerSub) + '</text>' : '')
+      : '';
+    var legend = '<ul class="legend">' + segments.map(function (s) {
+      return '<li><i style="background:' + s.color + '"></i><span>' + esc(s.label) + '</span><b>' +
+        esc(opts.fmt ? opts.fmt(s.value) : s.value) + '</b></li>';
+    }).join('') + '</ul>';
+    return '<div class="donut-wrap"><svg viewBox="0 0 ' + size + ' ' + size + '" width="' + size + '" height="' + size +
+      '" role="img" aria-label="' + esc(opts.aria || 'donut chart') + '">' +
+      '<circle cx="' + c + '" cy="' + c + '" r="' + r + '" fill="none" stroke="var(--surface-2)" stroke-width="' + stroke + '"/>' +
+      '<g transform="rotate(-90 ' + c + ' ' + c + ')">' + rings + '</g>' + mid + '</svg>' + legend + '</div>';
+  }
+  function lineChart(labels, series, opts) {
+    opts = opts || {};
+    var w = opts.width || 460, h = opts.height || 150, pad = 8, padB = 18;
+    var max = Math.max.apply(null, series.reduce(function (acc, s) { return acc.concat(s.values); }, [1]));
+    var n = labels.length;
+    var x = function (i) { return pad + i * (w - pad * 2) / Math.max(1, n - 1); };
+    var y = function (v) { return h - padB - (v / max) * (h - padB - pad); };
+    var body = series.map(function (s) {
+      var d = s.values.map(function (v, i) { return (i ? 'L' : 'M') + x(i).toFixed(1) + ' ' + y(v).toFixed(1); }).join(' ');
+      var out = '';
+      if (s.area) {
+        out += '<path d="' + d + ' L' + x(n - 1).toFixed(1) + ' ' + (h - padB) + ' L' + x(0).toFixed(1) + ' ' + (h - padB) +
+          ' Z" fill="' + s.color + '" opacity=".12"/>';
+      }
+      out += '<path d="' + d + '" fill="none" stroke="' + s.color + '" stroke-width="2" stroke-linejoin="round"/>';
+      out += s.values.map(function (v, i) {
+        return '<circle cx="' + x(i).toFixed(1) + '" cy="' + y(v).toFixed(1) + '" r="2.4" fill="' + s.color +
+          '"><title>' + esc(labels[i] + ' · ' + s.name + ': ' + (opts.fmt ? opts.fmt(v) : v)) + '</title></circle>';
+      }).join('');
+      return out;
+    }).join('');
+    var ticks = labels.map(function (l, i) {
+      if (n > 10 && i % 2) return '';
+      return '<text x="' + x(i).toFixed(1) + '" y="' + (h - 5) + '" text-anchor="middle" class="axis">' + esc(l) + '</text>';
+    }).join('');
+    var legend = '<div class="legend-inline">' + series.map(function (s) {
+      return '<span class="key"><i style="background:' + s.color + '"></i>' + esc(s.name) + '</span>';
+    }).join('') + '</div>';
+    return '<svg class="line-chart" viewBox="0 0 ' + w + ' ' + h + '" role="img" aria-label="' +
+      esc(opts.aria || 'line chart') + '">' + body + ticks + '</svg>' + legend;
+  }
+  function stackedBars(rows, opts) {
+    opts = opts || {};
+    var max = Math.max.apply(null, rows.map(function (r) {
+      return sum(r.parts, function (p) { return p.value; });
+    }).concat([1]));
+    var bars = rows.map(function (r) {
+      var inner = r.parts.filter(function (p) { return p.value > 0; }).map(function (p) {
+        return '<i style="width:' + (p.value / max * 100).toFixed(2) + '%;background:' + p.color + '" title="' +
+          esc(r.label + ' · ' + p.name + ': ' + (opts.fmt ? opts.fmt(p.value) : p.value)) + '"></i>';
+      }).join('');
+      return '<div class="stack-row"><span class="stack-label">' + esc(r.label) + '</span><span class="stack-track">' + inner + '</span></div>';
+    }).join('');
+    var keys = rows.length ? rows[0].parts.map(function (p) {
+      return '<span class="key"><i style="background:' + p.color + '"></i>' + esc(p.name) + '</span>';
+    }).join('') : '';
+    return '<div class="stacked">' + bars + '</div><div class="legend-inline">' + keys + '</div>';
+  }
+  function hbars(items, opts) {
+    opts = opts || {};
+    var max = Math.max.apply(null, items.map(function (i) { return i.value; }).concat([1]));
+    return '<div class="hbars">' + items.map(function (it) {
+      return '<div class="hbar"><span class="hbar-label" title="' + esc(it.label) + '">' + esc(it.label) + '</span>' +
+        '<span class="hbar-track"><i style="width:' + (it.value / max * 100).toFixed(1) + '%;background:' +
+        (it.color || 'var(--accent)') + '"></i></span>' +
+        '<b class="hbar-value">' + esc(opts.fmt ? opts.fmt(it.value) : it.value) + '</b></div>';
+    }).join('') + '</div>';
+  }
+  function gauge(pct, opts) {
+    opts = opts || {};
+    var size = opts.size || 118, stroke = opts.stroke || 12;
+    var r = (size - stroke) / 2, c = size / 2, circ = 2 * Math.PI * r;
+    var p = Math.max(0, Math.min(100, pct));
+    return '<svg viewBox="0 0 ' + size + ' ' + size + '" width="' + size + '" height="' + size +
+      '" role="img" aria-label="' + esc((opts.label || '') + ' ' + Math.round(p) + '%') + '">' +
+      '<circle cx="' + c + '" cy="' + c + '" r="' + r + '" fill="none" stroke="var(--surface-2)" stroke-width="' + stroke + '"/>' +
+      '<circle cx="' + c + '" cy="' + c + '" r="' + r + '" fill="none" stroke="' + (opts.color || 'var(--accent)') +
+      '" stroke-width="' + stroke + '" stroke-linecap="round" stroke-dasharray="' + (circ * p / 100).toFixed(1) + ' ' +
+      circ.toFixed(1) + '" transform="rotate(-90 ' + c + ' ' + c + ')"/>' +
+      '<text x="' + c + '" y="' + (c + 1) + '" text-anchor="middle" class="donut-value">' + Math.round(p) + '%</text>' +
+      '<text x="' + c + '" y="' + (c + 15) + '" text-anchor="middle" class="donut-sub">' + esc(opts.label || '') + '</text></svg>';
+  }
+  function heatmap(rowLabels, colLabels, cellFn, opts) {
+    opts = opts || {};
+    var head = '<tr><th></th>' + colLabels.map(function (c) { return '<th>' + esc(c) + '</th>'; }).join('') + '</tr>';
+    var body = rowLabels.map(function (r, ri) {
+      return '<tr><th>' + esc(r) + '</th>' + colLabels.map(function (c, ci) {
+        var cell = cellFn(ri, ci);
+        return '<td><span class="hm ' + (cell.cls || '') + '" title="' + esc(cell.title) + '"></span></td>';
+      }).join('') + '</tr>';
+    }).join('');
+    return '<div class="heatmap-wrap"><table class="heatmap"><thead>' + head + '</thead><tbody>' + body + '</tbody></table></div>' +
+      (opts.legend || '');
+  }
+
   function viewDashboard() {
     var c = circle();
     var rounds = roundsOfCircle();
@@ -354,7 +586,7 @@
       var b = D.memberBalance.get(m.membership_id) || { outstanding: 0 };
       return { mem: m, person: D.idx.person.get(m.person_id), out: b.outstanding };
     }).filter(function (x) { return x.out > 0; }).sort(function (a, b) { return b.out - a.out; }).slice(0, 5);
-    var debtorTable = '<div class="table-wrap"><table class="data-table"><thead><tr><th>Member</th><th class="num">Outstanding</th><th></th></tr></thead><tbody>' +
+    var debtorTable = '<div class="table-wrap"><table class="data-table"><thead><tr><th>Member</th><th class="num">Outstanding</th><th><span class="visually-hidden">Actions</span></th></tr></thead><tbody>' +
       (debtors.length ? debtors.map(function (d) {
         return '<tr><td>' + memberCell(d.person, d.mem.status) + '</td><td class="num">' + money(d.out) + '</td>' +
           '<td class="num"><button class="btn btn-ghost btn-sm" data-action="statement" data-membership="' + d.mem.membership_id + '">Statement ' + icon('chevron', 'i i-sm') + '</button></td></tr>';
@@ -374,6 +606,165 @@
     html += '<div class="two-col">' +
       panel('Collection by round', chart) +
       panel('Top outstanding members', debtorTable, '', true) +
+      '</div>';
+
+    /* ---- deep-dive diagrams --------------------------------------------- */
+    var opened = rounds.filter(function (r) { return r.status !== 'scheduled'; });
+    var circlePayments = state.payment.filter(function (p) { return paymentCircle(p) === c.circle_id; });
+    var totalPaid = sum(circlePayments, function (p) { return p.amount; });
+    var pctCollected = current ? Math.min(100, Math.round(currentCollected / current.pot_amount * 100)) : 0;
+
+    var states = { paid_on_time: 0, paid_late: 0, partial_overdue: 0, unpaid_overdue: 0, pending: 0 };
+    opened.forEach(function (r) {
+      (D.contribByRound.get(r.round_id) || []).forEach(function (x) {
+        var b = D.balances.get(x.contribution_id);
+        states[b.state] = (states[b.state] || 0) + 1;
+      });
+    });
+    var stateSegs = [
+      { label: 'Paid on time', value: states.paid_on_time, color: CHART_COLORS.ok },
+      { label: 'Paid late', value: states.paid_late, color: CHART_COLORS.gold },
+      { label: 'Partial, overdue', value: states.partial_overdue, color: CHART_COLORS.orange },
+      { label: 'Unpaid, overdue', value: states.unpaid_overdue, color: CHART_COLORS.danger },
+      { label: 'Pending', value: states.pending, color: CHART_COLORS.muted }
+    ].filter(function (s) { return s.value > 0; });
+
+    var methods = {};
+    circlePayments.forEach(function (p) { methods[p.method] = (methods[p.method] || 0) + p.amount; });
+    var methodNames = { bank_transfer: 'Bank transfer', cash: 'Cash', wallet: 'Wallet', guarantor: 'Guarantor' };
+    var methodColors = { bank_transfer: CHART_COLORS.accent, cash: CHART_COLORS.gold, wallet: CHART_COLORS.blue, guarantor: CHART_COLORS.danger };
+    var methodSegs = Object.keys(methods).sort(function (a, b) { return methods[b] - methods[a]; }).map(function (k) {
+      return { label: methodNames[k] || k, value: methods[k], color: methodColors[k] || CHART_COLORS.muted };
+    });
+
+    html += '<div class="three-col">' +
+      panel('Collection gauge', '<div class="gauge-row">' +
+        gauge(pctCollected, { label: 'of pot', color: pctCollected < 100 ? CHART_COLORS.gold : CHART_COLORS.ok }) +
+        '<div class="detail-list">' +
+        '<div class="detail-row"><span class="dt">Pot</span><span class="dd">' + money(current ? current.pot_amount : 0) + '</span></div>' +
+        '<div class="detail-row"><span class="dt">Collected</span><span class="dd">' + money(currentCollected) + '</span></div>' +
+        '<div class="detail-row"><span class="dt">Still missing</span><span class="dd">' + money(Math.max(0, (current ? current.pot_amount : 0) - currentCollected)) + '</span></div>' +
+        '</div></div>') +
+      panel('Payment methods', methodSegs.length ? donut(methodSegs, { center: shortMoney(totalPaid), centerSub: 'received', fmt: money, aria: 'Payments by method' }) : '<p class="empty">No payments yet.</p>') +
+      panel('Contribution states', stateSegs.length ? donut(stateSegs, { center: String(stateSegs.reduce(function (a, s) { return a + s.value; }, 0)), centerSub: 'items', fmt: function (v) { return v; }, aria: 'Contribution states' }) : '<p class="empty">Nothing opened yet.</p>') +
+      '</div>';
+
+    var cumLabels = [], cumCollected = [], cumExpected = [];
+    var accC = 0, accE = 0;
+    opened.forEach(function (r) {
+      accC += sum(D.contribByRound.get(r.round_id) || [], function (x) { return D.balances.get(x.contribution_id).paid; });
+      accE += r.pot_amount;
+      cumLabels.push('R' + r.round_no);
+      cumCollected.push(accC);
+      cumExpected.push(accE);
+    });
+    var cumChart = lineChart(cumLabels, [
+      { name: 'Expected (pot commitment)', color: CHART_COLORS.muted, values: cumExpected },
+      { name: 'Collected', color: CHART_COLORS.accent, values: cumCollected, area: true }
+    ], { width: 460, height: 150, fmt: money, aria: 'Cumulative collected vs expected' });
+
+    var stackRows = opened.map(function (r) {
+      var items = (D.contribByRound.get(r.round_id) || []).map(function (x) { return D.balances.get(x.contribution_id); });
+      return {
+        label: 'R' + r.round_no,
+        parts: [
+          { name: 'Paid', value: sum(items, function (b) { return b.paid; }), color: CHART_COLORS.ok },
+          { name: 'Penalties', value: sum(items, function (b) { return b.penalties; }), color: CHART_COLORS.gold },
+          { name: 'Outstanding', value: sum(items, function (b) { return Math.max(0, b.balance); }), color: CHART_COLORS.danger }
+        ]
+      };
+    });
+
+    html += '<div class="two-col">' +
+      panel('Collected vs expected (cumulative)', cumChart) +
+      panel('Round composition', stackedBars(stackRows, { fmt: money })) +
+      '</div>';
+
+    var heatRows = shares.map(function (s) { return 'S' + s.share_no; });
+    var heatCols = opened.map(function (r) { return String(r.round_no); });
+    var heatCell = function (ri, ci) {
+      var share = shares[ri], round = opened[ci];
+      var con = (D.contribByRound.get(round.round_id) || []).filter(function (x) { return x.share_id === share.share_id; })[0];
+      if (!con) return { cls: 'hm-future', title: 'share ' + share.share_no + ' · round ' + round.round_no + ': not opened' };
+      var b = D.balances.get(con.contribution_id);
+      var cls = b.state === 'paid_on_time' ? 'hm-ok' : b.state === 'paid_late' ? 'hm-late' :
+        b.state === 'partial_overdue' ? 'hm-part' : b.state === 'unpaid_overdue' ? 'hm-unpaid' : 'hm-pending';
+      return {
+        cls: cls,
+        title: 'share ' + share.share_no + ' · round ' + round.round_no + ': ' + b.state.replace(/_/g, ' ') +
+          ' · paid ' + money(b.paid) + ' of ' + money(b.due)
+      };
+    };
+    var heatLegend = '<div class="legend-inline">' +
+      '<span class="key"><i class="hm hm-ok"></i>on time</span>' +
+      '<span class="key"><i class="hm hm-late"></i>late</span>' +
+      '<span class="key"><i class="hm hm-part"></i>partial</span>' +
+      '<span class="key"><i class="hm hm-unpaid"></i>unpaid</span>' +
+      '<span class="key"><i class="hm hm-pending"></i>pending</span></div>';
+
+    var penaltyByMember = {};
+    opened.forEach(function (r) {
+      (D.contribByRound.get(r.round_id) || []).forEach(function (x) {
+        var b = D.balances.get(x.contribution_id);
+        b.penaltyRows.filter(function (p) { return !p.waived; }).forEach(function (p) {
+          penaltyByMember[b.person.full_name] = (penaltyByMember[b.person.full_name] || 0) + p.amount;
+        });
+      });
+    });
+    var penItems = Object.keys(penaltyByMember).map(function (k) {
+      return { label: k, value: penaltyByMember[k], color: CHART_COLORS.gold };
+    }).sort(function (a, b) { return b.value - a.value; }).slice(0, 7);
+
+    html += '<div class="two-col">' +
+      panel('Payment heatmap: share × round', heatmap(heatRows, heatCols, heatCell, { legend: heatLegend }), '', true) +
+      panel('Penalties by member', penItems.length ? hbars(penItems, { fmt: money }) : '<p class="empty">No penalties in this circle.</p>') +
+      '</div>';
+
+    var gItems = state.guarantee.filter(function (g) {
+      var mem = D.idx.membership.get(g.membership_id);
+      return mem && mem.circle_id === c.circle_id;
+    }).map(function (g) {
+      var exp = D.guaranteeExposure.get(g.guarantee_id) || { memberOutstanding: 0, covered: 0 };
+      var mem = D.idx.membership.get(g.membership_id);
+      return {
+        label: D.idx.person.get(g.guarantor_person_id).full_name + ' → ' + D.idx.person.get(mem.person_id).full_name,
+        value: exp.memberOutstanding,
+        color: exp.covered > 0 ? CHART_COLORS.danger : CHART_COLORS.accent
+      };
+    }).sort(function (a, b) { return b.value - a.value; });
+
+    var allCircles = state.circle.map(function (ci2) {
+      var rs = state.round.filter(function (r) { return r.circle_id === ci2.circle_id; });
+      var ms = state.membership.filter(function (m) { return m.circle_id === ci2.circle_id; });
+      var out = sum(ms, function (m) { var b = D.memberBalance.get(m.membership_id); return b ? b.outstanding : 0; });
+      var collected = sum(rs, function (r) {
+        return sum(D.contribByRound.get(r.round_id) || [], function (x) { return D.balances.get(x.contribution_id).paid; });
+      });
+      return {
+        c: ci2, shares: state.share.filter(function (s) { return s.circle_id === ci2.circle_id; }).length,
+        rounds: rs.length, members: ms.length, collected: collected, out: out
+      };
+    }).sort(function (a, b) { return b.collected - a.collected; });
+    var allCirclesTable = '<div class="table-wrap book-table-wrap"><table class="data-table"><thead><tr><th>Circle</th><th class="num">Members</th><th class="num">Shares</th><th class="num">Rounds</th><th class="num">Collected</th><th class="num">Outstanding</th></tr></thead><tbody>' +
+      allCircles.map(function (x) {
+        return '<tr><td>' + esc(x.c.name) + ' ' + badge(x.c.status, x.c.status === 'active' ? 'ok' : '') + '</td>' +
+          '<td class="num">' + x.members + '</td><td class="num">' + x.shares + '</td><td class="num">' + x.rounds + '</td>' +
+          '<td class="num">' + money(x.collected) + '</td><td class="num">' + money(x.out) + '</td></tr>';
+      }).join('') + '</tbody></table></div>';
+
+    html += '<div class="two-col">' +
+      panel('Guarantee exposure', gItems.length ? hbars(gItems, { fmt: money }) : '<p class="empty">No guarantees in this circle.</p>') +
+      panel('All circles in the book', allCirclesTable, '', true) +
+      '</div>';
+
+    var bookRows = TABLES.reduce(function (a, t) { return a + state[t].length; }, 0);
+    html += '<div class="kpi-grid">' +
+      kpi('People in the book', state.person.length, 'across all circles') +
+      kpi('Circles', state.circle.length, 'completed and running') +
+      kpi('Rows in total', bookRows, 'all 14 tables') +
+      kpi('Pot paid out', money(sum(state.payout, function (p) { return p.amount; })), state.payout.length + ' payouts') +
+      kpi('Penalties', state.penalty.length, money(sum(state.penalty, function (p) { return p.amount; })) + ' posted') +
+      kpi('Payments', state.payment.length, money(sum(state.payment, function (p) { return p.amount; })) + ' received') +
       '</div>';
 
     html += '<div class="two-col">' +
@@ -414,7 +805,7 @@
       '<select class="select" id="member-status" aria-label="Filter members by status" style="max-width:160px">' +
       ['all', 'active', 'dropped', 'completed'].map(function (s) { return '<option value="' + s + '"' + (memberFilter.status === s ? ' selected' : '') + '>' + (s === 'all' ? 'All statuses' : s) + '</option>'; }).join('') +
       '</select><span class="chip">' + rows.length + ' shown</span></div>' +
-      '<div class="table-wrap"><table class="data-table"><thead><tr><th>Member</th><th>Status</th><th class="num">Shares</th><th class="num">Due</th><th class="num">Paid</th><th class="num">Penalties</th><th class="num">Outstanding</th><th class="num">Pot received</th><th></th></tr></thead><tbody>' +
+      '<div class="table-wrap"><table class="data-table"><thead><tr><th>Member</th><th>Status</th><th class="num">Shares</th><th class="num">Due</th><th class="num">Paid</th><th class="num">Penalties</th><th class="num">Outstanding</th><th class="num">Pot received</th><th><span class="visually-hidden">Actions</span></th></tr></thead><tbody>' +
       (rows.length ? rows.map(function (r) {
         return '<tr><td>' + memberCell(r.person, r.person.phone) + '</td>' +
           '<td>' + badge(r.m.status, r.m.status === 'active' ? 'ok' : r.m.status === 'dropped' ? 'danger' : '') + '</td>' +
@@ -526,7 +917,7 @@
       kpi('Waived', money(waived), rows.filter(function (r) { return r.waived; }).length + ' penalty') +
       kpi('Rule', '10 EGP/day', 'cap 300 · per contribution') +
       '</div>' +
-      '<div class="table-wrap"><table class="data-table"><thead><tr><th>#</th><th>Member</th><th>Round</th><th class="num">Amount</th><th>Reason</th><th>Imposed</th><th>State</th><th></th></tr></thead><tbody>' +
+      '<div class="table-wrap"><table class="data-table"><thead><tr><th>#</th><th>Member</th><th>Round</th><th class="num">Amount</th><th>Reason</th><th>Imposed</th><th>State</th><th><span class="visually-hidden">Actions</span></th></tr></thead><tbody>' +
       rows.map(function (p) {
         var b = D.balances.get(p.contribution_id);
         return '<tr><td>' + p.penalty_id + '</td><td>' + memberCell(b.person) + '</td><td>' + b.round.round_no + '</td>' +
@@ -606,60 +997,73 @@
 
   /* Proofs: the four required queries, in the browser --------------------- */
   function viewProofs() {
-    // Q1: pot received but not fully paid
-    var q1 = [];
-    membershipsOfCircle().forEach(function (m) {
-      var pot = D.potReceived.get(m.person_id + ':' + m.circle_id) || 0;
-      var bal = D.memberBalance.get(m.membership_id) || { outstanding: 0 };
-      if (pot > 0 && bal.outstanding > 0) {
-        q1.push({ person: D.idx.person.get(m.person_id), pot: pot, out: bal.outstanding });
-      }
-    });
-    q1.sort(function (a, b) { return b.out - a.out; });
-    var q1Table = miniTable(['Member', 'Pot received', 'Still owed', 'Net position'], q1.map(function (r) {
-      return [esc(r.person.full_name), money(r.pot), money(r.out), money(r.pot - r.out)];
-    }), 'Nobody who received the pot still owes money.');
+    var circleId = prefs.circleId;
+    var asOf = prefs.asOf;
 
-    // Q2: total owed by member
-    var q2 = membershipsOfCircle().map(function (m) {
-      var b = D.memberBalance.get(m.membership_id) || { due: 0, paid: 0, penalties: 0, outstanding: 0 };
-      return { m: m, person: D.idx.person.get(m.person_id), b: b };
-    }).sort(function (a, b) { return b.b.outstanding - a.b.outstanding; });
-    var q2Table = miniTable(['Member', 'Status', 'Due', 'Paid', 'Penalties', 'Owed'], q2.map(function (r) {
-      return [esc(r.person.full_name), r.m.status, money(r.b.due), money(r.b.paid), money(r.b.penalties), '<b>' + money(r.b.outstanding) + '</b>'];
-    }));
+    var q1 = "WITH pot_received AS (" +
+      " SELECT po.received_by_person_id AS person_id, r.circle_id, SUM(po.amount) AS pot_received" +
+      " FROM payout po JOIN round r ON r.round_id = po.round_id" +
+      " GROUP BY po.received_by_person_id, r.circle_id)," +
+      " owed AS (SELECT m.person_id, m.circle_id, SUM(b.balance) AS outstanding" +
+      " FROM v_contribution_balance b JOIN membership m ON m.membership_id = b.responsible_membership_id" +
+      " GROUP BY m.person_id, m.circle_id)" +
+      " SELECT p.full_name AS member, c.name AS circle," +
+      " printf('%,.2f', pr.pot_received) AS pot_received," +
+      " printf('%,.2f', COALESCE(o.outstanding, 0)) AS still_owed," +
+      " printf('%,.2f', pr.pot_received - COALESCE(o.outstanding, 0)) AS net_position" +
+      " FROM pot_received pr JOIN person p ON p.person_id = pr.person_id" +
+      " JOIN circle c ON c.circle_id = pr.circle_id" +
+      " LEFT JOIN owed o ON o.person_id = pr.person_id AND o.circle_id = pr.circle_id" +
+      " WHERE pr.circle_id = ? AND COALESCE(o.outstanding, 0) > 0 ORDER BY o.outstanding DESC";
 
-    // Q3: turn order
-    var turns = D.turns.filter(function (t) { return t.circle.circle_id === prefs.circleId; }).sort(function (a, b) { return a.turn.turn_no - b.turn.turn_no; });
-    var q3Table = miniTable(['Turn', 'Share', 'Current holder', 'Agreed holder', 'Swaps'], turns.map(function (t) {
-      return [String(t.turn.turn_no), String(t.share.share_no), esc(t.person.full_name), esc(t.originalPerson ? t.originalPerson.full_name : t.person.full_name), String(t.swaps.length)];
-    }));
+    var q2 = "SELECT circle_name AS circle, member, membership_status AS status," +
+      " printf('%,.2f', total_due) AS total_due, printf('%,.2f', total_paid) AS total_paid," +
+      " printf('%,.2f', total_penalties) AS penalties, printf('%,.2f', outstanding) AS total_owed" +
+      " FROM v_member_circle_balance WHERE circle_id = ? ORDER BY outstanding DESC, member";
 
-    // Q4: late payments per member
-    var groups = new Map();
-    Array.from(D.balances.values()).filter(function (b) { return b.circle.circle_id === prefs.circleId; }).forEach(function (b) {
-      if (b.state === 'paid_on_time' || b.state === 'pending') return;
-      var k = b.membership.membership_id;
-      var g = groups.get(k) || { person: b.person, paidLate: 0, overdue: 0, worst: 0, amount: 0 };
-      if (b.state === 'paid_late') g.paidLate++;
-      else g.overdue++;
-      g.worst = Math.max(g.worst, b.daysLate);
-      g.amount += b.balance;
-      groups.set(k, g);
-    });
-    var q4 = Array.from(groups.values()).sort(function (a, b) { return b.overdue - a.overdue || b.paidLate - a.paidLate; });
-    var q4Table = miniTable(['Member', 'Late but paid', 'Overdue now', 'Worst days', 'Amount involved'], q4.map(function (g) {
-      return [esc(g.person.full_name), String(g.paidLate), String(g.overdue), String(g.worst), money(g.amount)];
-    }), 'No late payments.');
+    var q3 = "SELECT turn_no AS turn, current_share_no AS share_now, current_holder," +
+      " original_share_no AS share_agreed, original_holder, times_swapped" +
+      " FROM v_turn_order WHERE circle_id = ? ORDER BY turn_no";
+
+    var q4 = "WITH classified AS (SELECT b.responsible_person AS member, b.circle_name, b.balance, b.penalty_total," +
+      " b.amount_due, b.amount_paid," +
+      " CASE WHEN b.amount_paid >= b.amount_due AND b.last_paid_on > b.due_date THEN 'paid_late'" +
+      " WHEN b.amount_paid >= b.amount_due THEN 'paid_on_time'" +
+      " WHEN b.amount_paid > 0 AND ? > b.due_date THEN 'partial_overdue'" +
+      " WHEN b.amount_paid = 0 AND ? > b.due_date THEN 'unpaid_overdue' ELSE 'pending' END AS state," +
+      " CASE WHEN b.amount_paid >= b.amount_due AND b.last_paid_on > b.due_date" +
+      " THEN CAST(julianday(b.last_paid_on) - julianday(b.due_date) AS INTEGER)" +
+      " WHEN b.amount_paid < b.amount_due AND ? > b.due_date" +
+      " THEN CAST(julianday(?) - julianday(b.due_date) AS INTEGER) ELSE 0 END AS days_late" +
+      " FROM v_contribution_balance b WHERE b.circle_id = ?)" +
+      " SELECT member, circle_name AS circle, SUM(state = 'paid_late') AS late_but_paid," +
+      " SUM(state IN ('partial_overdue','unpaid_overdue')) AS overdue_now, MAX(days_late) AS worst_days_late," +
+      " printf('%,.2f', SUM(CASE WHEN state IN ('paid_late','partial_overdue','unpaid_overdue') THEN balance ELSE 0 END)) AS amount_in_late_items," +
+      " printf('%,.2f', SUM(penalty_total)) AS penalties" +
+      " FROM classified WHERE state NOT IN ('paid_on_time','pending')" +
+      " GROUP BY member, circle_name ORDER BY overdue_now DESC, late_but_paid DESC, member";
 
     return '<div class="stack">' +
-      '<p class="muted" style="font-size:13.5px">These four panels run the same logic as <span class="mono">sql/04_queries.sql</span> on the exported rows. The numbers match the saved SQL output for the reporting date <b>' + fmtDate(prefs.asOf) + '</b>.</p>' +
-      panel('Q1 · Received the pot but not fully paid', q1Table) +
-      panel('Q2 · Total owed by each member in the circle', q2Table, '', true) +
-      panel('Q3 · Turn order after all swaps', q3Table, '', true) +
-      panel('Q4 · Late payments per member', q4Table, '', true) +
+      '<p class="muted" style="font-size:13.5px">These panels are not imitations: each one executes the same SQL as <span class="mono">sql/04_queries.sql</span> (Q1-Q4) against the SQLite database in this tab, as of <b>' + fmtDate(asOf) + '</b>.</p>' +
+      panel('Q1 · Received the pot but not fully paid', sqlTable(q1, [circleId], 'No pot receiver owes money.')) +
+      panel('Q2 · Total owed by each member', sqlTable(q2, [circleId]), '', true) +
+      panel('Q3 · Turn order after all swaps', sqlTable(q3, [circleId]), '', true) +
+      panel('Q4 · Late payments per member', sqlTable(q4, [asOf, asOf, asOf, asOf, circleId], 'No late payments.'), '', true) +
       '</div>';
   }
+
+  function sqlTable(sql, params, emptyText) {
+    var rows = query(sql, params || []);
+    if (!rows.length) return emptyState(emptyText || 'No rows', '');
+    var cols = Object.keys(rows[0]);
+    return '<div class="table-wrap"><table class="data-table"><thead><tr>' +
+      cols.map(function (c) { return '<th>' + esc(c.replace(/_/g, ' ')) + '</th>'; }).join('') +
+      '</tr></thead><tbody>' +
+      rows.map(function (row) {
+        return '<tr>' + cols.map(function (c) { return '<td>' + esc(row[c]) + '</td>'; }).join('') + '</tr>';
+      }).join('') + '</tbody></table></div>';
+  }
+
   function miniTable(headers, rows, emptyText) {
     if (!rows.length) return emptyState(emptyText || 'No rows', '');
     return '<div class="table-wrap"><table class="data-table"><thead><tr>' + headers.map(function (h) { return '<th>' + h + '</th>'; }).join('') +
@@ -709,19 +1113,20 @@
         '</div>' +
 
         '<div class="setting-card"><h3>' + icon('book', 'i i-sm') + ' Data</h3>' +
-          '<p>Your edits live only in this browser (localStorage). Nothing is uploaded.</p>' +
+          '<p>The database lives in this browser (IndexedDB). Nothing is uploaded.</p>' +
           '<div class="flex gap-1 wrap">' +
-          '<button class="btn btn-secondary btn-sm" data-action="export">' + icon('download', 'i i-sm') + ' Export JSON</button>' +
+          '<button class="btn btn-secondary btn-sm" data-action="export">' + icon('download', 'i i-sm') + ' Export .sqlite</button>' +
           '<button class="btn btn-secondary btn-sm" data-action="import">' + icon('upload', 'i i-sm') + ' Import</button>' +
-          '<button class="btn btn-danger btn-sm" data-action="reset-app">' + icon('trash', 'i i-sm') + ' Reset</button></div>' +
-          '<input type="file" id="import-file" accept="application/json" class="visually-hidden" aria-label="Import a JSON backup">' +
+          '<button class="btn btn-secondary btn-sm" data-action="load-sample">' + icon('book', 'i i-sm') + ' Load sample</button>' +
+          '<button class="btn btn-danger btn-sm" data-action="clear-db">' + icon('trash', 'i i-sm') + ' Clear</button></div>' +
+          '<input type="file" id="import-file" accept=".sqlite,.db,application/vnd.sqlite3,application/octet-stream" class="visually-hidden" aria-label="Import a SQLite database">' +
         '</div>' +
 
         '<div class="setting-card"><h3>' + icon('clock', 'i i-sm') + ' Session</h3>' +
           '<div class="detail-list">' +
           '<div class="detail-row"><span class="dt">Circle</span><span class="dd">' + esc(circle().name) + '</span></div>' +
           '<div class="detail-row"><span class="dt">Saved rows</span><span class="dd">' + TABLES.reduce(function (n, t) { return n + state[t].length; }, 0) + '</span></div>' +
-          '<div class="detail-row"><span class="dt">Storage</span><span class="dd">localStorage</span></div>' +
+          '<div class="detail-row"><span class="dt">Storage</span><span class="dd">IndexedDB · SQLite</span></div>' +
           '<div class="detail-row"><span class="dt">Theme</span><span class="dd">' + theme + '</span></div>' +
           '</div></div>' +
 
@@ -733,6 +1138,32 @@
           '<div class="detail-row"><span class="dt">Open swap form</span><span class="dd"><span class="mono">S</span></span></div>' +
           '</div></div>' +
       '</div></div>';
+  }
+
+  /* ---------- first run: a real circle, or the sample ---------- */
+  function viewSetup() {
+    return '<div class="stack">' +
+      '<div class="panel"><div class="panel-head"><h3>Start a real circle</h3><span class="chip chip-accent">empty database</span></div>' +
+      '<div class="panel-body">' +
+      '<p class="muted" style="font-size:13.5px">There is no data here yet. Create your circle below, or load the course sample if you want the documented example. Every field is stored in SQLite.</p>' +
+      '<form id="setup-form" class="stack mt-2" style="gap:12px">' +
+      '<div class="form-grid">' +
+      '<div class="field"><label for="setup-name">Circle name</label><input class="input" id="setup-name" name="name" required placeholder="Gam&#39;eya El-Nour"></div>' +
+      '<div class="field"><label for="setup-monthly">Monthly contribution (EGP)</label><input class="input" id="setup-monthly" name="monthly" type="number" min="1" step="0.01" value="1000" required></div>' +
+      '<div class="field"><label for="setup-penalty">Penalty per late day (EGP)</label><input class="input" id="setup-penalty" name="penalty" type="number" min="0" step="0.01" value="10"></div>' +
+      '<div class="field"><label for="setup-start">First round due</label><input class="input" id="setup-start" name="start" type="date" required value="' + todayIso() + '"></div>' +
+      '<div class="field"><label for="setup-org">Organizer name</label><input class="input" id="setup-org" name="organizer" required placeholder="Sanaa Abdel-Rahman"></div>' +
+      '<div class="field"><label for="setup-org-phone">Organizer phone</label><input class="input" id="setup-org-phone" name="organizer_phone" required placeholder="01000000013"></div>' +
+      '<div class="field span-2"><label for="setup-members">Members -- one per line: name | phone | shares</label>' +
+      '<textarea class="textarea" id="setup-members" name="members" rows="7" required placeholder="Karim Fouad | 01000000011 | 2&#10;Mona El-Sayed | 01000000002 | 1"></textarea>' +
+      '<span class="hint">At least two shares in total. A member can hold more than one share.</span></div>' +
+      '</div>' +
+      '<div class="flex gap-1 wrap"><button class="btn btn-primary" type="submit">' + icon('plus', 'i i-sm') + ' Create circle</button>' +
+      '<button class="btn btn-secondary" type="button" data-action="load-sample">' + icon('book', 'i i-sm') + ' Load the course sample instead</button></div>' +
+      '</form></div></div>' +
+      '<div class="panel"><div class="panel-head"><h3>What is real here?</h3></div><div class="panel-body">' +
+      '<p class="muted" style="font-size:13.5px">The database is SQLite compiled to WebAssembly, running in this tab. Every table, key, check, view and trigger is the same as in <span class="mono">sql/01_schema.sql</span>. Your data is stored in IndexedDB on this device and nothing is uploaded. The sample is optional and clearly labelled.</p>' +
+      '</div></div></div>';
   }
 
   /* ---------- modal ---------- */
@@ -844,23 +1275,27 @@
       form: '<p class="muted" style="font-size:13.5px">' + esc(b.person.full_name) + ' · round ' + b.round.round_no + ' · ' + money(p.amount) + ' · ' + esc(p.reason) + '</p>' +
         '<div class="field"><label for="waive-reason">Reason (required)</label><textarea class="textarea" id="waive-reason" name="reason" rows="3" required placeholder="e.g. first offence, paid immediately"></textarea></div>',
       onSubmit: function (fd) {
-        p.waived = 1;
-        p.waived_reason = fd.get('reason');
-        audit('waive_penalty', 'penalty', p.penalty_id, 'Waived: ' + p.waived_reason);
-        persist(); recompute(); renderApp();
+        var reason = String(fd.get('reason') || '').trim();
+        if (!reason) { toast('A reason is required', '', 'danger'); return false; }
+        try {
+          transaction(function () {
+            run('UPDATE penalty SET waived = 1, waived_reason = ? WHERE penalty_id = ?', [reason, p.penalty_id]);
+            auditSql('waive_penalty', 'penalty', p.penalty_id, 'Waived: ' + reason);
+          });
+        } catch (err) {
+          toast('Could not waive the penalty', String(err.message || err), 'danger');
+          return false;
+        }
+        afterWrite();
         toast('Penalty waived', money(p.amount) + ' removed from the balance.');
       }
     });
   }
 
-  /* ---------- mutations ---------- */
-  function audit(action, entity, entityId, details) {
-    state.audit_event.push({
-      event_id: nextId('audit_event'),
-      happened_at: new Date().toISOString().slice(0, 19).replace('T', ' '),
-      actor_person_id: circle().organizer_id,
-      action: action, entity: entity, entity_id: entityId, details: details
-    });
+  /* ---------- mutations: real SQL, real triggers ---------- */
+  function auditSql(action, entity, entityId, details) {
+    run('INSERT INTO audit_event (happened_at, actor_person_id, action, entity, entity_id, details) VALUES (?,?,?,?,?,?)',
+      [nowStamp(), circle().organizer_id, action, entity, entityId, details]);
   }
 
   function recordPayment(p) {
@@ -868,47 +1303,45 @@
       toast('Check the form', 'Choose an obligation, a positive amount and a date.', 'danger');
       return false;
     }
-    var id = nextId('payment');
-    state.payment.push({
-      payment_id: id, contribution_id: p.contribution_id, amount: p.amount, paid_on: p.paid_on,
-      method: p.method, paid_by_person_id: p.paid_by_person_id, guarantee_id: null,
-      receipt_no: 'WEB-' + String(id).padStart(4, '0'), note: 'Recorded in the web demo'
-    });
-    // mirror the database trigger
-    var c = D.idx.contribution.get(p.contribution_id);
-    var r = D.idx.round.get(c.round_id);
-    var ci = D.idx.circle.get(r.circle_id);
-    var hasPenalty = state.penalty.some(function (x) { return x.contribution_id === p.contribution_id; });
-    if (!hasPenalty && p.paid_on > r.due_date) {
-      var days = dayDiff(r.due_date, p.paid_on);
-      var amount = Math.min(300, days * ci.penalty_per_late_day);
-      if (amount > 0) {
-        state.penalty.push({
-          penalty_id: nextId('penalty'), contribution_id: p.contribution_id, amount: amount,
-          reason: 'Late payment (' + days + ' days)', imposed_on: p.paid_on, waived: 0, waived_reason: null
-        });
-        toast('Late payment', 'A ' + money(amount) + ' penalty was posted automatically.', 'danger');
-      }
+    var receipt = null;
+    try {
+      transaction(function () {
+        var next = query('SELECT COALESCE(MAX(payment_id), 0) + 1 AS id FROM payment')[0].id;
+        receipt = 'WEB-' + String(next).padStart(4, '0');
+        run('INSERT INTO payment (contribution_id, amount, paid_on, method, paid_by_person_id, guarantee_id, receipt_no, note) VALUES (?,?,?,?,?,?,?,?)',
+          [p.contribution_id, p.amount, p.paid_on, p.method, p.paid_by_person_id, null, receipt, 'Recorded in the ledger app']);
+        auditSql('web_payment', 'payment', next, 'Recorded ' + money(p.amount) + ' for contribution ' + p.contribution_id);
+      });
+    } catch (err) {
+      toast('Could not record the payment', String(err.message || err), 'danger');
+      return false;
     }
-    audit('web_payment', 'payment', id, 'Recorded ' + money(p.amount) + ' for contribution ' + p.contribution_id);
-    persist(); recompute(); renderApp();
-    toast('Payment recorded', money(p.amount) + ' · receipt WEB-' + String(id).padStart(4, '0'));
+    afterWrite();
+    var pen = query('SELECT amount FROM penalty WHERE contribution_id = ? ORDER BY penalty_id DESC LIMIT 1', [p.contribution_id])[0];
+    if (pen) toast('Late payment', 'The database posted a ' + money(pen.amount) + ' penalty automatically.', 'danger');
+    toast('Payment recorded', money(p.amount) + ' · receipt ' + receipt);
     return true;
   }
 
   function applySwap(a, b, date, reason) {
     if (!a || !b || a === b) { toast('Choose two different turns', '', 'danger'); return false; }
-    var ta = D.idx.turn.get(a), tb = D.idx.turn.get(b);
-    if (ta.circle_id !== tb.circle_id) { toast('Turns must be in one circle', '', 'danger'); return false; }
-    var tmp = ta.current_share_id;
-    ta.current_share_id = tb.current_share_id;
-    tb.current_share_id = tmp;
-    state.turn_swap.push({
-      swap_id: nextId('turn_swap'), circle_id: ta.circle_id, turn_a_id: a, turn_b_id: b,
-      swapped_on: date, reason: reason, agreed_by_id: circle().organizer_id
-    });
-    audit('web_swap', 'turn_swap', nextId('turn_swap') - 1, 'Turns ' + ta.turn_no + ' and ' + tb.turn_no + ' swapped.');
-    persist(); recompute(); renderApp();
+    var ta = query('SELECT * FROM turn WHERE turn_id = ?', [a])[0];
+    var tb = query('SELECT * FROM turn WHERE turn_id = ?', [b])[0];
+    if (!ta || !tb || ta.circle_id !== tb.circle_id) { toast('Turns must be in one circle', '', 'danger'); return false; }
+    try {
+      transaction(function () {
+        run('UPDATE turn SET current_share_id = ? WHERE turn_id = ?', [tb.current_share_id, a]);
+        run('UPDATE turn SET current_share_id = ? WHERE turn_id = ?', [ta.current_share_id, b]);
+        run('INSERT INTO turn_swap (circle_id, turn_a_id, turn_b_id, swapped_on, reason, agreed_by_id) VALUES (?,?,?,?,?,?)',
+          [ta.circle_id, a, b, date, reason, circle().organizer_id]);
+        auditSql('web_swap', 'turn_swap', query('SELECT MAX(swap_id) AS id FROM turn_swap')[0].id,
+          'Turns ' + ta.turn_no + ' and ' + tb.turn_no + ' swapped.');
+      });
+    } catch (err) {
+      toast('Could not swap the turns', String(err.message || err), 'danger');
+      return false;
+    }
+    afterWrite();
     toast('Turns swapped', 'Turn ' + ta.turn_no + ' ↔ ' + tb.turn_no + '.');
     return true;
   }
@@ -938,13 +1371,23 @@
       rounds: '<button class="btn btn-secondary btn-sm" data-action="swap-open">' + icon('swap', 'i i-sm') + ' Swap turns</button>',
       payments: '<button class="btn btn-primary btn-sm" data-action="payment-open">' + icon('plus', 'i i-sm') + ' Record payment</button>',
       statements: '<button class="btn btn-secondary btn-sm" data-action="print">' + icon('print', 'i i-sm') + ' Print statement</button>',
-      proofs: '<span class="chip chip-accent">mirrors SQL Q1-Q4</span>',
+      proofs: '<span class="chip chip-accent">runs SQL Q1-Q4</span>',
       account: '<button class="btn btn-secondary btn-sm" data-action="export">' + icon('download', 'i i-sm') + ' Backup</button>'
     };
     return map[view] || '';
   }
 
   function renderApp() {
+    if (!db) return;
+    if (!state.circle.length) {
+      var cs0 = document.getElementById('circle-select');
+      if (cs0) cs0.innerHTML = '<option>No circle yet</option>';
+      var nav0 = document.getElementById('app-tabs'); if (nav0) nav0.innerHTML = '';
+      var title0 = document.getElementById('view-title'); if (title0) title0.textContent = 'Set up';
+      var act0 = document.getElementById('toolbar-actions'); if (act0) act0.innerHTML = '';
+      var root0 = document.getElementById('view-root'); if (root0) root0.innerHTML = viewSetup();
+      return;
+    }
     var view = VIEWS[prefs.view] ? prefs.view : 'dashboard';
     prefs.view = view;
     if (!D.idx.circle.get(prefs.circleId)) prefs.circleId = state.circle[0].circle_id;
@@ -980,7 +1423,8 @@
       if (action === 'print') window.print();
       if (action === 'export') exportData();
       if (action === 'import') document.getElementById('import-file').click();
-      if (action === 'reset-app') resetApp();
+      if (action === 'clear-db') clearDatabase();
+      if (action === 'load-sample') loadSample();
       if (action === 'modal-close') closeModal();
       return;
     }
@@ -1019,6 +1463,11 @@
   });
 
   document.addEventListener('submit', function (e) {
+    if (e.target.id === 'setup-form') {
+      e.preventDefault();
+      createCircleFromForm(new FormData(e.target));
+      return;
+    }
     if (e.target.id !== 'profile-form') return;
     e.preventDefault();
     var fd = new FormData(e.target);
@@ -1036,45 +1485,158 @@
     if (e.key === 's' || e.key === 'S') swapModal();
   });
 
-  /* ---------- import / export / reset ---------- */
+  /* ---------- create a circle from the setup form ---------- */
+  function createCircleFromForm(fd) {
+    try {
+      var name = String(fd.get('name') || '').trim();
+      var monthly = parseFloat(fd.get('monthly'));
+      var penalty = parseFloat(fd.get('penalty') || '0');
+      var start = fd.get('start');
+      var orgName = String(fd.get('organizer') || '').trim();
+      var orgPhone = String(fd.get('organizer_phone') || '').trim();
+      var lines = String(fd.get('members') || '').split('\n').map(function (l) { return l.trim(); }).filter(Boolean);
+      var members = lines.map(function (line) {
+        var parts = line.split('|').map(function (x) { return x.trim(); });
+        return { name: parts[0], phone: parts[1], shares: parseInt(parts[2] || '1', 10) };
+      });
+      if (!name) throw new Error('Give the circle a name.');
+      if (!(monthly > 0)) throw new Error('The monthly contribution must be positive.');
+      if (!start) throw new Error('Choose the first due date.');
+      if (!orgName || !orgPhone) throw new Error('The organizer needs a name and a phone.');
+      if (!members.length) throw new Error('Add at least one member line.');
+      members.forEach(function (m) {
+        if (!m.name || !m.phone || !(m.shares > 0)) throw new Error('Each member line is: name | phone | shares.');
+      });
+      var totalShares = members.reduce(function (n, m) { return n + m.shares; }, 0);
+      if (totalShares < 2) throw new Error('A circle needs at least two shares.');
+
+      var circleId;
+      transaction(function () {
+        run('INSERT INTO person (full_name, phone, joined_on) VALUES (?,?,?)', [orgName, orgPhone, start]);
+        var orgId = query('SELECT last_insert_rowid() AS id')[0].id;
+        run('INSERT INTO circle (name, monthly_contribution, penalty_per_late_day, start_date, status, organizer_id) VALUES (?,?,?,?,?,?)',
+          [name, monthly, penalty, start, 'active', orgId]);
+        circleId = query('SELECT last_insert_rowid() AS id')[0].id;
+
+        members.forEach(function (m) {
+          run('INSERT INTO person (full_name, phone, joined_on) VALUES (?,?,?)', [m.name, m.phone, start]);
+          var pid = query('SELECT last_insert_rowid() AS id')[0].id;
+          run('INSERT INTO membership (circle_id, person_id, joined_on, status) VALUES (?,?,?,?)', [circleId, pid, start, 'active']);
+          var mid = query('SELECT last_insert_rowid() AS id')[0].id;
+          for (var k = 0; k < m.shares; k++) {
+            var shareNo = query('SELECT COALESCE(MAX(share_no), 0) + 1 AS n FROM share WHERE circle_id = ?', [circleId])[0].n;
+            run('INSERT INTO share (circle_id, share_no, current_membership_id, holder_since) VALUES (?,?,?,?)', [circleId, shareNo, mid, start]);
+          }
+        });
+
+        var shareIds = query('SELECT share_id FROM share WHERE circle_id = ? ORDER BY share_no', [circleId])
+          .map(function (r) { return r.share_id; });
+        shareIds.forEach(function (sid, i) {
+          run('INSERT INTO turn (circle_id, turn_no, original_share_id, current_share_id) VALUES (?,?,?,?)', [circleId, i + 1, sid, sid]);
+        });
+
+        var pot = totalShares * monthly;
+        for (var n = 1; n <= totalShares; n++) {
+          var turnId = query('SELECT turn_id FROM turn WHERE circle_id = ? AND turn_no = ?', [circleId, n])[0].turn_id;
+          run('INSERT INTO round (circle_id, turn_id, round_no, due_date, pot_amount, status) VALUES (?,?,?,?,?,?)',
+            [circleId, turnId, n, addMonths(start, n - 1), pot, n === 1 ? 'collecting' : 'scheduled']);
+        }
+
+        var round1 = query('SELECT round_id FROM round WHERE circle_id = ? AND round_no = 1', [circleId])[0].round_id;
+        query('SELECT share_id, current_membership_id FROM share WHERE circle_id = ?', [circleId]).forEach(function (sh) {
+          run('INSERT INTO contribution (round_id, share_id, responsible_membership_id, amount_due) VALUES (?,?,?,?)',
+            [round1, sh.share_id, sh.current_membership_id, monthly]);
+        });
+
+        run('INSERT INTO audit_event (happened_at, actor_person_id, action, entity, entity_id, details) VALUES (?,?,?,?,?,?)',
+          [nowStamp(), orgId, 'create_circle', 'circle', circleId, 'Created in the browser app']);
+      });
+
+      prefs.circleId = circleId;
+      var firstMembership = query('SELECT membership_id FROM membership WHERE circle_id = ? ORDER BY membership_id LIMIT 1', [circleId])[0];
+      prefs.statementMembership = firstMembership ? firstMembership.membership_id : null;
+      prefs.asOf = start;
+      prefs.view = 'dashboard';
+      saveJson(PREFS_KEY, prefs);
+      afterWrite();
+      toast('Circle created', totalShares + ' shares · ' + money(totalShares * monthly) + ' pot.');
+    } catch (err) {
+      toast('Could not create the circle', String(err.message || err), 'danger');
+    }
+  }
+
+  /* ---------- data management: real .sqlite files ---------- */
   function exportData() {
-    var blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+    var bytes = db.export();
+    var blob = new Blob([bytes], { type: 'application/vnd.sqlite3' });
     var a = document.createElement('a');
     a.href = URL.createObjectURL(blob);
-    a.download = 'gam3eya-ledger-' + todayIso() + '.json';
+    a.download = 'gam3eya-' + todayIso() + '.sqlite';
     a.click();
     URL.revokeObjectURL(a.href);
-    toast('Backup exported', 'The JSON contains every edited row.');
+    toast('Database exported', 'A real SQLite file -- open it with sqlite3.');
   }
   function importData(file) {
     var reader = new FileReader();
     reader.onload = function () {
       try {
-        var parsed = JSON.parse(reader.result);
-        TABLES.forEach(function (t) {
-          if (!Array.isArray(parsed[t])) throw new Error('missing table ' + t);
-        });
-        state = parsed;
-        persist(); recompute(); renderApp();
-        toast('Backup imported', 'All tables were replaced.');
+        var bytes = new Uint8Array(reader.result);
+        var head = new TextDecoder('latin1').decode(bytes.slice(0, 16));
+        if (head !== 'SQLite format 3\u0000') throw new Error('That is not a SQLite database file.');
+        var next = new SQL.Database(bytes);
+        next.run('PRAGMA foreign_keys = ON;');
+        var stmt = next.prepare("SELECT COUNT(*) AS n FROM sqlite_master WHERE type='table' AND name='circle'");
+        stmt.step();
+        var n = stmt.getAsObject().n;
+        stmt.free();
+        if (!n) throw new Error("This SQLite file does not contain the gam'eya schema.");
+        db = next;
+        persist(); loadState(); recompute(); renderApp();
+        toast('Database imported', 'The file replaced the data in this browser.');
       } catch (err) {
         toast('Import failed', String(err.message || err), 'danger');
       }
     };
-    reader.readAsText(file);
+    reader.readAsArrayBuffer(file);
   }
-  function resetApp() {
-    if (prefs.confirmActions && !window.confirm('Reset every local edit and reload the seeded demo data?')) return;
-    try { localStorage.removeItem(APP_KEY); } catch (e) { /* ignore */ }
-    state = clone(DATA);
-    persist(); recompute(); renderApp();
-    toast('Demo data restored', 'All local edits were discarded.');
+  function clearDatabase() {
+    if (prefs.confirmActions && !window.confirm('Delete every row in this browser database? Export a backup first.')) return;
+    db = new SQL.Database();
+    run(APP_SQL.schema);
+    run('PRAGMA foreign_keys = ON;');
+    persist(); loadState(); recompute(); renderApp();
+    toast('Database cleared', 'Every table is empty.');
+  }
+  function loadSample() {
+    if (prefs.confirmActions && !window.confirm('Replace the database with the fictional course sample?')) return;
+    db = new SQL.Database();
+    run(APP_SQL.schema);
+    run(APP_SQL.seed);
+    run('PRAGMA foreign_keys = ON;');
+    prefs.asOf = APP_SQL.asOf || todayIso();
+    prefs.circleId = 1;
+    prefs.statementMembership = 9;
+    prefs.view = 'dashboard';
+    saveJson(PREFS_KEY, prefs);
+    persist(); loadState(); recompute(); renderApp();
+    toast('Course sample loaded', 'The fictional data required by the brief -- clear it any time.');
   }
 
   /* ---------- boot ---------- */
-  document.addEventListener('DOMContentLoaded', function () {
-    recompute();
+  document.addEventListener('DOMContentLoaded', async function () {
+    try {
+      await initDb();
+    } catch (err) {
+      var root = document.getElementById('view-root');
+      var hint = location.protocol === 'file:'
+        ? ' Open the site through a local server (make serve) -- browsers block storage for file:// pages.'
+        : '';
+      if (root) root.innerHTML = '<div class="panel"><div class="panel-body"><b>SQLite could not start.</b>' +
+        '<p class="muted mt-1">' + esc(String(err.message || err)) + esc(hint) + '</p></div></div>';
+      return;
+    }
     applyPrefs();
+    recompute();
     renderApp();
     persistPrefs();
     document.addEventListener('themechange', function () { applyPrefs(); renderApp(); });
