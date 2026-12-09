@@ -13,6 +13,7 @@ The written deliverables, kept as Markdown so GitHub renders them and `tools/bui
 | [`08-architecture.md`](08-architecture.md) | Data flow, build pipeline, payment sequence and lifecycle diagrams | `architecture.html` |
 | [`09-defense-guide.md`](09-defense-guide.md) | Expected discussion questions with short answers and a change-request drill | `defense.html` |
 | [`assets/banner.svg`](assets/banner.svg) | The repository banner | README |
+| [`assets/social-preview.png`](assets/social-preview.png) | The 1280×640 social card for the GitHub repository (set in repository settings) | GitHub |
 
 There is intentionally no `02-...`: the client interview (12 questions + assumed answers) lives inside the solution document, because the brief asks for it there.
 
