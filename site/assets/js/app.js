@@ -1737,7 +1737,7 @@
     };
     nav.innerHTML = Object.keys(VIEWS).map(function (key) {
       var v = VIEWS[key];
-      return '<button class="app-tab" role="tab" data-tab="' + key + '" aria-selected="' + (prefs.view === key) + '">' +
+      return '<button class="app-tab" role="tab" data-tab="' + key + '" title="' + v.title + '" aria-selected="' + (prefs.view === key) + '">' +
         icon(v.icon) + '<span>' + v.title + '</span>' + (prefs.showCounts && counts[key] != null ? '<span class="tab-count">' + counts[key] + '</span>' : '') + '</button>';
     }).join('');
   }
