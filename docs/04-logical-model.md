@@ -6,59 +6,24 @@
 
 ## 1. Relations
 
-```
-person(person_id PK, full_name, phone UK, national_id UK, email, joined_on)
+> `PK` = primary key · `UK` = unique (candidate) key · `FK →` = foreign key and its target relation.
 
-circle(circle_id PK, name UK, monthly_contribution, penalty_per_late_day,
-       start_date, status, organizer_id FK → person(person_id), notes)
-
-membership(membership_id PK, circle_id FK → circle(circle_id),
-           person_id FK → person(person_id), joined_on, status, dropped_on,
-           UK (circle_id, person_id))
-
-share(share_id PK, circle_id FK → circle(circle_id), share_no,
-      current_membership_id FK → membership(membership_id), holder_since,
-      UK (circle_id, share_no))
-
-share_transfer(transfer_id PK, share_id FK → share(share_id),
-               from_membership_id FK → membership(membership_id),
-               to_membership_id FK → membership(membership_id),
-               transferred_on, reason, approved_by_id FK → person(person_id))
-
-turn(turn_id PK, circle_id FK → circle(circle_id),
-     turn_no, original_share_id FK → share(share_id),
-     current_share_id FK → share(share_id), UK (circle_id, turn_no))
-
-turn_swap(swap_id PK, circle_id FK → circle(circle_id),
-          turn_a_id FK → turn(turn_id), turn_b_id FK → turn(turn_id),
-          swapped_on, reason, agreed_by_id FK → person(person_id))
-
-round(round_id PK, circle_id FK → circle(circle_id),
-      turn_id FK,UK → turn(turn_id), round_no, due_date, pot_amount, status,
-      UK (circle_id, round_no))
-
-contribution(contribution_id PK, round_id FK → round(round_id),
-             share_id FK → share(share_id),
-             responsible_membership_id FK → membership(membership_id),
-             amount_due, UK (round_id, share_id))
-
-guarantee(guarantee_id PK, guarantor_person_id FK → person(person_id),
-          membership_id FK → membership(membership_id),
-          started_on, ended_on, status, note)
-
-payment(payment_id PK, contribution_id FK → contribution(contribution_id),
-        amount, paid_on, method, paid_by_person_id FK → person(person_id),
-        guarantee_id FK → guarantee(guarantee_id), receipt_no UK, note)
-
-penalty(penalty_id PK, contribution_id FK → contribution(contribution_id),
-        amount, reason, imposed_on, waived, waived_reason)
-
-payout(payout_id PK, round_id FK,UK → round(round_id), amount, paid_on,
-       method, received_by_person_id FK → person(person_id), note)
-
-audit_event(event_id PK, happened_at, actor_person_id FK → person(person_id),
-            action, entity, entity_id, details)
-```
+| # | Relation | Key | Attributes and references |
+|---|----------|-----|---------------------------|
+| 1 | **person** | `person_id` PK | `full_name`, `phone` UK, `national_id` UK, `email`, `joined_on` |
+| 2 | **circle** | `circle_id` PK | `name` UK, `monthly_contribution`, `penalty_per_late_day`, `start_date`, `status`, `organizer_id` FK → person, `notes` |
+| 3 | **membership** | `membership_id` PK | `circle_id` FK → circle, `person_id` FK → person, `joined_on`, `status`, `dropped_on`, UK (`circle_id`, `person_id`) |
+| 4 | **share** | `share_id` PK | `circle_id` FK → circle, `share_no`, `current_membership_id` FK → membership, `holder_since`, UK (`circle_id`, `share_no`) |
+| 5 | **share_transfer** | `transfer_id` PK | `share_id` FK → share, `from_membership_id` FK → membership, `to_membership_id` FK → membership, `transferred_on`, `reason`, `approved_by_id` FK → person |
+| 6 | **turn** | `turn_id` PK | `circle_id` FK → circle, `turn_no`, `original_share_id` FK → share, `current_share_id` FK → share, UK (`circle_id`, `turn_no`) |
+| 7 | **turn_swap** | `swap_id` PK | `circle_id` FK → circle, `turn_a_id` FK → turn, `turn_b_id` FK → turn, `swapped_on`, `reason`, `agreed_by_id` FK → person |
+| 8 | **round** | `round_id` PK | `circle_id` FK → circle, `turn_id` FK,UK → turn, `round_no`, `due_date`, `pot_amount`, `status`, UK (`circle_id`, `round_no`) |
+| 9 | **contribution** | `contribution_id` PK | `round_id` FK → round, `share_id` FK → share, `responsible_membership_id` FK → membership, `amount_due`, UK (`round_id`, `share_id`) |
+| 10 | **guarantee** | `guarantee_id` PK | `guarantor_person_id` FK → person, `membership_id` FK → membership, `started_on`, `ended_on`, `status`, `note` |
+| 11 | **payment** | `payment_id` PK | `contribution_id` FK → contribution, `amount`, `paid_on`, `method`, `paid_by_person_id` FK → person, `guarantee_id` FK → guarantee, `receipt_no` UK, `note` |
+| 12 | **penalty** | `penalty_id` PK | `contribution_id` FK → contribution, `amount`, `reason`, `imposed_on`, `waived`, `waived_reason` |
+| 13 | **payout** | `payout_id` PK | `round_id` FK,UK → round, `amount`, `paid_on`, `method`, `received_by_person_id` FK → person, `note` |
+| 14 | **audit_event** | `event_id` PK | `happened_at`, `actor_person_id` FK → person, `action`, `entity`, `entity_id`, `details` |
 
 ## 2. Keys at a glance
 

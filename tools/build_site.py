@@ -26,8 +26,6 @@ NAV = [
     ("queries", "Queries", "queries.html"),
     ("problems", "Problems", "problems.html"),
     ("app", "Ledger app", "app.html"),
-    ("features", "Features", "features.html"),
-    ("library", "Library", "library.html"),
     ("about", "About", "about.html"),
 ]
 
@@ -41,8 +39,8 @@ DOC_PAGE = {
 }
 
 MERMAID_RE = re.compile(r'<pre><code class="language-mermaid">.*?</code></pre>', re.S)
-MERMAID_SCRIPTS = ('<script src="assets/js/vendor/mermaid.min.js"></script>\n'
-                   '  <script src="assets/js/mermaid-init.js"></script>')
+MERMAID_SCRIPTS = ('<script defer src="assets/js/vendor/mermaid.min.js"></script>\n'
+                   '  <script defer src="assets/js/mermaid-init.js"></script>')
 
 
 def nav_html(active):

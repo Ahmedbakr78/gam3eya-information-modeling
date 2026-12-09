@@ -76,3 +76,7 @@
   </details>
 </section>
 <div id="modal-root"></div>
+<script>
+  /* Embedded mode (?embed=1): the homepage frame shows the app without the site chrome. */
+  if (/[?&]embed=1/.test(location.search)) document.body.classList.add('is-embed');
+</script>

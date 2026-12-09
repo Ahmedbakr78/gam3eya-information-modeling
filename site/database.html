@@ -53,8 +53,6 @@
         <a href="queries.html">Queries</a>
         <a href="problems.html">Problems</a>
         <a href="app.html">Ledger app</a>
-        <a href="features.html">Features</a>
-        <a href="library.html">Library</a>
         <a href="about.html">About</a>
       </nav>
 
@@ -422,58 +420,105 @@ Read a line as: <strong>left entity (left marker) -- right entity (right marker)
 All 14 relations are in third normal form; the proof is in <a href="database.html"><code>05-normalization.md</code></a>.</p>
 </blockquote>
 <h3 id="1-relations">1. Relations</h3>
-<pre><code>person(person_id PK, full_name, phone UK, national_id UK, email, joined_on)
-
-circle(circle_id PK, name UK, monthly_contribution, penalty_per_late_day,
-       start_date, status, organizer_id FK → person(person_id), notes)
-
-membership(membership_id PK, circle_id FK → circle(circle_id),
-           person_id FK → person(person_id), joined_on, status, dropped_on,
-           UK (circle_id, person_id))
-
-share(share_id PK, circle_id FK → circle(circle_id), share_no,
-      current_membership_id FK → membership(membership_id), holder_since,
-      UK (circle_id, share_no))
-
-share_transfer(transfer_id PK, share_id FK → share(share_id),
-               from_membership_id FK → membership(membership_id),
-               to_membership_id FK → membership(membership_id),
-               transferred_on, reason, approved_by_id FK → person(person_id))
-
-turn(turn_id PK, circle_id FK → circle(circle_id),
-     turn_no, original_share_id FK → share(share_id),
-     current_share_id FK → share(share_id), UK (circle_id, turn_no))
-
-turn_swap(swap_id PK, circle_id FK → circle(circle_id),
-          turn_a_id FK → turn(turn_id), turn_b_id FK → turn(turn_id),
-          swapped_on, reason, agreed_by_id FK → person(person_id))
-
-round(round_id PK, circle_id FK → circle(circle_id),
-      turn_id FK,UK → turn(turn_id), round_no, due_date, pot_amount, status,
-      UK (circle_id, round_no))
-
-contribution(contribution_id PK, round_id FK → round(round_id),
-             share_id FK → share(share_id),
-             responsible_membership_id FK → membership(membership_id),
-             amount_due, UK (round_id, share_id))
-
-guarantee(guarantee_id PK, guarantor_person_id FK → person(person_id),
-          membership_id FK → membership(membership_id),
-          started_on, ended_on, status, note)
-
-payment(payment_id PK, contribution_id FK → contribution(contribution_id),
-        amount, paid_on, method, paid_by_person_id FK → person(person_id),
-        guarantee_id FK → guarantee(guarantee_id), receipt_no UK, note)
-
-penalty(penalty_id PK, contribution_id FK → contribution(contribution_id),
-        amount, reason, imposed_on, waived, waived_reason)
-
-payout(payout_id PK, round_id FK,UK → round(round_id), amount, paid_on,
-       method, received_by_person_id FK → person(person_id), note)
-
-audit_event(event_id PK, happened_at, actor_person_id FK → person(person_id),
-            action, entity, entity_id, details)
-</code></pre>
+<blockquote>
+<p><code>PK</code> = primary key · <code>UK</code> = unique (candidate) key · <code>FK →</code> = foreign key and its target relation.</p>
+</blockquote>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>Relation</th>
+<th>Key</th>
+<th>Attributes and references</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td><strong>person</strong></td>
+<td><code>person_id</code> PK</td>
+<td><code>full_name</code>, <code>phone</code> UK, <code>national_id</code> UK, <code>email</code>, <code>joined_on</code></td>
+</tr>
+<tr>
+<td>2</td>
+<td><strong>circle</strong></td>
+<td><code>circle_id</code> PK</td>
+<td><code>name</code> UK, <code>monthly_contribution</code>, <code>penalty_per_late_day</code>, <code>start_date</code>, <code>status</code>, <code>organizer_id</code> FK → person, <code>notes</code></td>
+</tr>
+<tr>
+<td>3</td>
+<td><strong>membership</strong></td>
+<td><code>membership_id</code> PK</td>
+<td><code>circle_id</code> FK → circle, <code>person_id</code> FK → person, <code>joined_on</code>, <code>status</code>, <code>dropped_on</code>, UK (<code>circle_id</code>, <code>person_id</code>)</td>
+</tr>
+<tr>
+<td>4</td>
+<td><strong>share</strong></td>
+<td><code>share_id</code> PK</td>
+<td><code>circle_id</code> FK → circle, <code>share_no</code>, <code>current_membership_id</code> FK → membership, <code>holder_since</code>, UK (<code>circle_id</code>, <code>share_no</code>)</td>
+</tr>
+<tr>
+<td>5</td>
+<td><strong>share_transfer</strong></td>
+<td><code>transfer_id</code> PK</td>
+<td><code>share_id</code> FK → share, <code>from_membership_id</code> FK → membership, <code>to_membership_id</code> FK → membership, <code>transferred_on</code>, <code>reason</code>, <code>approved_by_id</code> FK → person</td>
+</tr>
+<tr>
+<td>6</td>
+<td><strong>turn</strong></td>
+<td><code>turn_id</code> PK</td>
+<td><code>circle_id</code> FK → circle, <code>turn_no</code>, <code>original_share_id</code> FK → share, <code>current_share_id</code> FK → share, UK (<code>circle_id</code>, <code>turn_no</code>)</td>
+</tr>
+<tr>
+<td>7</td>
+<td><strong>turn_swap</strong></td>
+<td><code>swap_id</code> PK</td>
+<td><code>circle_id</code> FK → circle, <code>turn_a_id</code> FK → turn, <code>turn_b_id</code> FK → turn, <code>swapped_on</code>, <code>reason</code>, <code>agreed_by_id</code> FK → person</td>
+</tr>
+<tr>
+<td>8</td>
+<td><strong>round</strong></td>
+<td><code>round_id</code> PK</td>
+<td><code>circle_id</code> FK → circle, <code>turn_id</code> FK,UK → turn, <code>round_no</code>, <code>due_date</code>, <code>pot_amount</code>, <code>status</code>, UK (<code>circle_id</code>, <code>round_no</code>)</td>
+</tr>
+<tr>
+<td>9</td>
+<td><strong>contribution</strong></td>
+<td><code>contribution_id</code> PK</td>
+<td><code>round_id</code> FK → round, <code>share_id</code> FK → share, <code>responsible_membership_id</code> FK → membership, <code>amount_due</code>, UK (<code>round_id</code>, <code>share_id</code>)</td>
+</tr>
+<tr>
+<td>10</td>
+<td><strong>guarantee</strong></td>
+<td><code>guarantee_id</code> PK</td>
+<td><code>guarantor_person_id</code> FK → person, <code>membership_id</code> FK → membership, <code>started_on</code>, <code>ended_on</code>, <code>status</code>, <code>note</code></td>
+</tr>
+<tr>
+<td>11</td>
+<td><strong>payment</strong></td>
+<td><code>payment_id</code> PK</td>
+<td><code>contribution_id</code> FK → contribution, <code>amount</code>, <code>paid_on</code>, <code>method</code>, <code>paid_by_person_id</code> FK → person, <code>guarantee_id</code> FK → guarantee, <code>receipt_no</code> UK, <code>note</code></td>
+</tr>
+<tr>
+<td>12</td>
+<td><strong>penalty</strong></td>
+<td><code>penalty_id</code> PK</td>
+<td><code>contribution_id</code> FK → contribution, <code>amount</code>, <code>reason</code>, <code>imposed_on</code>, <code>waived</code>, <code>waived_reason</code></td>
+</tr>
+<tr>
+<td>13</td>
+<td><strong>payout</strong></td>
+<td><code>payout_id</code> PK</td>
+<td><code>round_id</code> FK,UK → round, <code>amount</code>, <code>paid_on</code>, <code>method</code>, <code>received_by_person_id</code> FK → person, <code>note</code></td>
+</tr>
+<tr>
+<td>14</td>
+<td><strong>audit_event</strong></td>
+<td><code>event_id</code> PK</td>
+<td><code>happened_at</code>, <code>actor_person_id</code> FK → person, <code>action</code>, <code>entity</code>, <code>entity_id</code>, <code>details</code></td>
+</tr>
+</tbody>
+</table>
 <h3 id="2-keys-at-a-glance">2. Keys at a glance</h3>
 <table>
 <thead>
@@ -1125,7 +1170,7 @@ payout(payout_id, round_id, amount, paid_on, method, received_by_person_id, note
 
   <div class="toast-stack" id="toast-stack" aria-live="polite"></div>
   <script src="assets/js/site.js"></script>
-  <script src="assets/js/vendor/mermaid.min.js"></script>
-  <script src="assets/js/mermaid-init.js"></script>
+  <script defer src="assets/js/vendor/mermaid.min.js"></script>
+  <script defer src="assets/js/mermaid-init.js"></script>
 </body>
 </html>

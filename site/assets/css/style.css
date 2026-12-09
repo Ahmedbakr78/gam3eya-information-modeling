@@ -925,3 +925,17 @@ details.panel[open] > summary h3::after { content: " −"; }
 .app-notice div { flex: 1; min-width: 180px; }
 .app-notice b { display: block; font-size: 12.5px; }
 .app-notice span { color: var(--muted); font-size: 11.5px; }
+
+/* ---------- embedded app: the homepage live frame ---------- */
+body.is-embed .site-header,
+body.is-embed .site-footer,
+body.is-embed .app-intro,
+body.is-embed .app-page > .flex.mb-2 { display: none; }
+body.is-embed .app-page { padding-top: 12px; }
+.app-frame { border: 1px solid var(--border); border-radius: var(--radius-lg); overflow: hidden; background: var(--surface); box-shadow: var(--shadow-lg); }
+.app-frame-bar { display: flex; align-items: center; gap: 10px; padding: 10px 14px; border-bottom: 1px solid var(--border); background: var(--surface-2); }
+.app-frame-bar .dots { display: flex; gap: 5px; }
+.app-frame-bar .dots i { display: block; width: 9px; height: 9px; border-radius: 50%; background: var(--border-strong); }
+.app-frame-bar .title { font-size: 12px; color: var(--faint); font-weight: 600; letter-spacing: .02em; margin-right: auto; }
+.app-frame iframe { display: block; width: 100%; height: 680px; border: 0; background: var(--bg); }
+@media (max-width: 720px) { .app-frame iframe { height: 540px; } }
