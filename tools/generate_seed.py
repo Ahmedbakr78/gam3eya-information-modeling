@@ -445,6 +445,11 @@ LAST_NAMES = [
     "Shahin", "El-Masry", "Zaki", "Hamdy", "Yassin", "Sultan", "Fathy",
     "Naguib", "Rizk",
 ]
+MIDDLE_NAMES = [
+    "Mohamed", "Ahmed", "Mahmoud", "Ibrahim", "Mostafa", "Hassan", "Tarek",
+    "Said", "Abdel-Fattah", "Farid", "Nabil", "Kamal", "Hany", "Sherif",
+    "Amr", "Osman", "Youssef", "Rashad", "Fouad", "Gamal",
+]
 
 _used_names = {p[1] for p in persons}
 _next_person = len(persons) + 1
@@ -474,8 +479,14 @@ population = [p[0] for p in persons]
 def new_person():
     global _next_person
     name = None
-    for _ in range(1000):
-        candidate = _rng.choice(FIRST_NAMES) + " " + _rng.choice(LAST_NAMES)
+    for attempt in range(1000):
+        first = _rng.choice(FIRST_NAMES)
+        last = _rng.choice(LAST_NAMES)
+        # A middle name is added only when the simple first+last space is
+        # used up, so most names stay short and a few are naturally longer.
+        candidate = first + " " + last
+        if attempt > 40 or candidate in _used_names:
+            candidate = first + " " + _rng.choice(MIDDLE_NAMES) + " " + last
         if candidate not in _used_names:
             name = candidate
             break
@@ -535,7 +546,7 @@ EXTRA_WORDS = [
     "El-Rawda", "El-Anwar", "El-Falah", "El-Nagah", "El-Omran", "El-Mizan",
     "El-Salam El-Gedida", "El-Kheir El-Gedida",
 ]
-for _gen in range(4):
+for _gen in range(20):
     for _i, _word in enumerate(EXTRA_WORDS):
         _k = _gen * len(EXTRA_WORDS) + _i
         PLANS.append((

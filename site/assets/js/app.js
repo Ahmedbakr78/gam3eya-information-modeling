@@ -590,6 +590,11 @@
       return sum(D.contribByRound.get(r.round_id) || [], function (x) { return D.balances.get(x.contribution_id).paid; });
     });
     var collectionRate = closedPot ? Math.round(closedCollected / closedPot * 100) : 100;
+    var circlePayments = state.payment.filter(function (p) { return paymentCircle(p) === c.circle_id; });
+    var onTimeCount = circlePayments.filter(function (p) { var b = D.balances.get(p.contribution_id); return b && p.paid_on <= b.dueDate; }).length;
+    var onTimeRate = circlePayments.length ? Math.round(onTimeCount / circlePayments.length * 100) : 100;
+    var guaranteeCover = sum(state.guarantee.filter(function (g) { return D.idx.membership.get(g.membership_id).circle_id === c.circle_id; }),
+      function (g) { return (D.guaranteeExposure.get(g.guarantee_id) || {}).covered || 0; });
 
     var html = '<div class="stack">';
 
@@ -607,6 +612,8 @@
       kpi('Outstanding', money(outstanding), 'contributions + penalties') +
       kpi('Pot paid out', money(potPaid), state.payout.length + ' payouts in total') +
       kpi('Organizer shortfall', money(shortfall), 'covered on closed rounds', shortfall > 0 ? 'is-danger' : '') +
+      kpi('On-time rate', onTimeRate + '%', onTimeCount + ' of ' + circlePayments.length + ' payments') +
+      kpi('Guarantor cover', money(guaranteeCover), 'paid by guarantors') +
       '</div>';
 
     // --- current round + turn order ---
@@ -688,6 +695,62 @@
     html += '<div class="two-col">' +
       panel('How people paid', methodDonut) +
       panel('Posted penalties by round', penaltyChart) +
+      '</div>';
+
+    // --- cash flow over time: money in vs pots out ---
+    var payMonths = new Map();
+    circlePayments.forEach(function (p) {
+      var k = p.paid_on.slice(0, 7);
+      payMonths.set(k, (payMonths.get(k) || 0) + p.amount);
+    });
+    var payoutMonths = new Map();
+    state.payout.filter(function (p) { return D.idx.round.get(p.round_id).circle_id === c.circle_id; }).forEach(function (p) {
+      var k = p.paid_on.slice(0, 7);
+      payoutMonths.set(k, (payoutMonths.get(k) || 0) + p.amount);
+    });
+    var monthKeys = Array.from(new Set(Array.from(payMonths.keys()).concat(Array.from(payoutMonths.keys())))).sort().slice(-12);
+    var flowChart = monthKeys.length ? lineChart(monthKeys.map(function (k) { return k.slice(2); }), [
+      { name: 'Collected', color: 'var(--accent)', values: monthKeys.map(function (k) { return Math.round(payMonths.get(k) || 0); }), area: true },
+      { name: 'Pots paid', color: 'var(--gold)', values: monthKeys.map(function (k) { return Math.round(payoutMonths.get(k) || 0); }) }
+    ], { aria: 'Money collected and pots paid per month', fmt: function (v) { return money(v); } }) : emptyState('No payments yet', '');
+
+    // --- arrears ageing ---
+    var ageBuckets = [0, 0, 0, 0, 0];
+    Array.from(D.balances.values()).filter(function (b) { return b.circle.circle_id === c.circle_id && b.balance > 0; }).forEach(function (b) {
+      var late = prefs.asOf > b.dueDate ? dayDiff(b.dueDate, prefs.asOf) : 0;
+      var i = late <= 0 ? 0 : late <= 30 ? 1 : late <= 60 ? 2 : late <= 90 ? 3 : 4;
+      ageBuckets[i] += b.balance;
+    });
+    var ageLabels = ['Not due', '1-30 days', '31-60 days', '61-90 days', '90+ days'];
+    var ageColors = ['var(--ok)', 'var(--gold)', 'var(--orange)', 'var(--danger)', 'var(--plum)'];
+    var ageing = hbars(ageLabels.map(function (label, i) {
+      return { label: label, value: ageBuckets[i], display: money(ageBuckets[i]), color: ageColors[i] };
+    }));
+
+    // --- collection quality: gauge + the numbers behind it ---
+    var totalDue = sum(Array.from(D.balances.values()).filter(function (b) { return b.circle.circle_id === c.circle_id; }), function (b) { return b.due + b.penalties; });
+    var totalPaid = sum(Array.from(D.balances.values()).filter(function (b) { return b.circle.circle_id === c.circle_id; }), function (b) { return b.paid; });
+    var qualityPct = totalDue ? Math.round(totalPaid / totalDue * 100) : 100;
+    var quality = '<div class="donut-wrap">' + gauge(qualityPct, { label: 'collected' }) +
+      '<div class="donut-legend">' +
+      '<span class="legend-item">Assessed <b>' + money(totalDue) + '</b></span>' +
+      '<span class="legend-item">Collected <b>' + money(totalPaid) + '</b></span>' +
+      '<span class="legend-item">Outstanding <b>' + money(totalDue - totalPaid) + '</b></span>' +
+      '<span class="legend-item">On time <b>' + onTimeRate + '%</b></span>' +
+      '</div></div>';
+
+    // --- database snapshot: every table, live ---
+    var snapshot = hbars(TABLES.map(function (t) {
+      return { label: t.replace(/_/g, ' '), value: state[t].length, display: num(state[t].length) };
+    }).sort(function (a, b) { return b.value - a.value; }));
+
+    html += '<div class="two-col">' +
+      panel('Cash flow -- last 12 months', flowChart) +
+      panel('Arrears ageing', ageing) +
+      '</div>';
+    html += '<div class="two-col">' +
+      panel('Collection quality', quality) +
+      panel('Database snapshot -- ' + num(dbRows) + ' rows', snapshot) +
       '</div>';
 
     // --- top debtors + insights ---
@@ -1110,7 +1173,7 @@
       ]) +
       featureGroup('Reading & proof', [
         ['9 views', 'Dashboard, members, rounds, payments, penalties, guarantees, statements, proofs, settings.'],
-        ['Live dashboard', 'KPIs, donuts, trends, circle health and plain-language insights.'],
+        ['Live dashboard', 'KPIs, donuts, cash flow, arrears ageing, a collection gauge, a table snapshot, circle health and plain-language insights.'],
         ['Statements', 'Round by round, with payments and a running balance.'],
         ['Q1-Q4 proofs', 'The four required queries, recomputed from the same rows as the SQL.'],
         ['Search & filters', 'Members, payments and methods.'],

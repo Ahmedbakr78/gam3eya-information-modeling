@@ -18,6 +18,31 @@ Brand identity: the app and the repository get a logo.
 - Every page (and `site/_layout.html`, the single source) now declares the icon set -- `.ico`, `.svg`, `apple-touch-icon` -- and the manifest.
 - The README title carries the logo mark.
 
+## [1.6.0] - 2026-12-10
+
+A hundred thousand rows, and a dashboard that shows them.
+
+### Added
+
+- **100,327-row sample book** -- 422 circles, 2,010 people, 3,800 shares/turns/rounds, 36,166 contributions, 36,276 payments, 5,755 penalties, 3,776 payouts, 144 guarantees, 105 transfers, 142 swaps and 253 audit events.
+- **Cash-flow line chart** -- money collected vs pots paid, last 12 months.
+- **Arrears ageing** -- outstanding balance bucketed by days past due (not due, 1-30, 31-60, 61-90, 90+).
+- **Collection quality** -- a gauge with assessed, collected, outstanding and on-time rate.
+- **Database snapshot** -- every table's live row count as a bar list.
+- **Two more KPIs** -- on-time payment rate and guarantor cover.
+
+### Changed
+
+- The wider book now uses middle names when a first+last combination is taken, instead of placeholder names like "Member 1274".
+- Every count in the README, the solution document, the query results and the homepage was resynced with the new book.
+
+### Verified
+
+- The 100,327-row sample loads into the browser database in ~1.1 s; the 17-panel dashboard renders in ~43 ms.
+- Lighthouse on the app: Accessibility 100, Best Practices 100, SEO 100.
+- No horizontal overflow on any of the nine views at 320 px; all twelve queries and six integrity checks still pass.
+- The app still performs every write against the real database: a share transfer moved the holder, a guarantee and a payout were inserted, the next round created 12 contributions, and CSV export produced 98 rows.
+
 ## [1.5.0] - 2026-12-09
 
 The app becomes a complete ledger, and its feature list moves inside it.
