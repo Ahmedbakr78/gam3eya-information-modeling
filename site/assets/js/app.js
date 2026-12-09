@@ -539,7 +539,8 @@
       kpi('Collected this round', money(currentCollected), current ? 'round ' + current.round_no + ' · ' + currentPaid + '/' + currentContribs.length + ' paid' : '--', currentCollected < (current ? current.pot_amount : 0) ? 'is-danger' : '') +
       kpi('Outstanding', money(outstanding), 'contributions + penalties') +
       kpi('Pot paid out', money(potPaid), state.payout.length + ' payouts in total') +
-      kpi('Organizer shortfall', money(shortfall), 'covered on closed rounds', shortfall > 0 ? 'is-danger' : '');
+      kpi('Organizer shortfall', money(shortfall), 'covered on closed rounds', shortfall > 0 ? 'is-danger' : '') +
+      '</div>';
 
     // current round + turn order
     var roundList = current ? (D.contribByRound.get(current.round_id) || []).map(function (x) { return D.balances.get(x.contribution_id); })
