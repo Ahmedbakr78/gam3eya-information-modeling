@@ -1,0 +1,212 @@
+<!doctype html>
+<html lang="en" data-theme="auto">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="light dark">
+  <title>Features · Gam'eya Model</title>
+  <meta name="description" content="The complete feature list of the Gam'eya modeling project and its web app.">
+  <meta name="theme-color" content="#0e7c6b">
+  <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="assets/css/style.css">
+  <script>
+    /* Set the theme before first paint so there is no flash. */
+    (function () {
+      try {
+        var t = localStorage.getItem('gam3eya.theme') || 'auto';
+        document.documentElement.dataset.theme = t;
+      } catch (e) { /* private mode */ }
+    })();
+  </script>
+</head>
+<body data-page="features">
+  <a class="skip-link" href="#main">Skip to content</a>
+  <div class="read-progress" id="read-progress" aria-hidden="true"></div>
+
+  <header class="site-header" id="site-header">
+    <div class="header-inner">
+      <a class="brand" href="index.html" aria-label="Gam'eya Model home">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 40 40" width="34" height="34" fill="none">
+            <circle cx="20" cy="20" r="15.5" stroke="currentColor" stroke-width="2.2"/>
+            <circle cx="20" cy="20" r="6.5" fill="currentColor"/>
+            <circle cx="20" cy="7.2" r="2.3" fill="currentColor"/>
+            <circle cx="29" cy="11.8" r="2.3" fill="currentColor"/>
+            <circle cx="31.1" cy="22.3" r="2.3" fill="currentColor"/>
+            <circle cx="24.5" cy="31" r="2.3" fill="currentColor"/>
+            <circle cx="14.2" cy="30.4" r="2.3" fill="currentColor"/>
+            <circle cx="8.6" cy="22.5" r="2.3" fill="currentColor"/>
+            <circle cx="10.7" cy="12" r="2.3" fill="currentColor"/>
+          </svg>
+        </span>
+        <span class="brand-text">Gam'eya <span class="brand-sub">Model</span></span>
+      </a>
+
+      <nav class="site-nav" id="site-nav" aria-label="Main">
+                <a href="index.html">Home</a>
+        <a href="model.html">Model</a>
+        <a href="database.html">Database</a>
+        <a href="queries.html">Queries</a>
+        <a href="problems.html">Problems</a>
+        <a href="app.html">Demo app</a>
+        <a href="features.html" aria-current="page">Features</a>
+        <a href="about.html">About</a>
+      </nav>
+
+      <div class="header-actions">
+        <button class="icon-btn theme-btn" id="theme-toggle" type="button" aria-label="Switch colour theme" title="Switch colour theme (T)">
+          <svg class="i i-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.6M12 18.9v2.6M2.5 12h2.6M18.9 12h2.6M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M18.7 5.3l-1.8 1.8M7.1 16.9l-1.8 1.8"/></svg>
+          <svg class="i i-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.2 14.5A8.5 8.5 0 0 1 9.5 3.8a8.5 8.5 0 1 0 10.7 10.7Z"/></svg>
+        </button>
+        <button class="icon-btn menu-btn" id="menu-toggle" type="button" aria-label="Open menu" aria-controls="site-nav" aria-expanded="false">
+          <svg class="i i-menu" viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 6.5h17M3.5 12h17M3.5 17.5h17"/></svg>
+          <svg class="i i-close" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 5 14 14M19 5 5 19"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="doc-hero">
+  <div class="doc-hero-inner">
+    <span class="eyebrow">Feature list</span>
+    <h1>Everything in the box.</h1>
+    <p>Every feature below is implemented in this repository -- no roadmap, no "coming soon". Grouped by where you meet it: the model, the database, the app, the site and the workflow.</p>
+    <div class="doc-actions">
+      <a class="btn btn-primary" href="app.html">Try the app</a>
+      <a class="btn btn-secondary" href="database.html">See the schema</a>
+    </div>
+  </div>
+</section>
+
+<div class="doc-body">
+  <div class="prose">
+    <div class="feature-group">
+      <h2>1 · The model</h2>
+      <div class="feature-list">
+        <div class="feature-item"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><div><b>14 entity classes</b><span>Person, circle, membership, share, transfer, turn, swap, round, contribution, guarantee, payment, penalty, payout, audit event.</span></div></div>
+        <div class="feature-item"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><div><b>Roles as relationships</b><span>One person can be member, organizer and guarantor without duplication.</span></div></div>
+        <div class="feature-item"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><div><b>Shares are first-class</b><span>A member can hold two shares, with two turns and two contributions per round.</span></div></div>
+        <div class="feature-item"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><div><b>Turn swaps with history</b><span>Agreed order and live order side by side; every swap is an immutable event.</span></div></div>
+        <div class="feature-item"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><div><b>Temporal responsibility</b><span>A contribution knows the membership that owed it at the time, not just today's share holder.</span></div></div>
+        <div class="feature-item"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><div><b>Dropout &amp; replacement</b><span>Share transfers keep the leaver's arrears with the leaver and move future rounds to the replacement.</span></div></div>
+        <div class="feature-item"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><div><b>Guarantees with a period</b><span>A guarantor backs a named membership; a payment can cite the guarantee it was made under.</span></div></div>
+        <div class="feature-item"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><div><b>Penalties as entities</b><span>Multiple penalties per contribution, waived only with a written reason.</span></div></div>
+        <div class="feature-item"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><div><b>Partial &amp; third-party payments</b><span>One contribution, many payments, different payers, one receipt each.</span></div></div>
+        <div class="feature-item"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><div><b>Fixed-pot commitment</b><span>The pot is a promise; the organizer's shortfall is measured, not hidden.</span></div></div>
+        <div class="feature-item"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><div><b>Documented assumptions</b><span>12 client questions with assumed answers and 14 explicit assumptions.</span></div></div>
+        <div class="feature-item"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><div><b>Design decision log</b><span>14 decisions, each with the rejected alternative and the reason.</span></div></div>
+      </div>
+    </div>
+
+    <div class="feature-group">
+      <h2>2 · The database</h2>
+      <div class="feature-list">
+        <div class="feature-item"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><div><b>3NF, proved</b><span>Two raw forms normalized step by step plus a 3NF audit of all 14 relations.</span></div></div>
+        <div class="feature-item"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><div><b>Primary, candidate &amp; foreign keys</b><span>Surrogate keys backed by natural ones; every FK has a documented referential action.</span></div></div>
+        <div class="feature-item"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><div><b>Declarative constraints</b><span>NOT NULL, UNIQUE, CHECK on enumerations, positive amounts, date formats and cross-column consistency.</span></div></div>
+        <div class="feature-item"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><div><b>7 triggers</b><span>Same-circle checks, transfer holder check, automatic late penalty, guarantee payment check, transfer application.</span></div></div>
+        <div class="feature-item"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><div><b>5 reporting views</b><span>Contribution balances, member-circle balances, live turn order, pot funding and guarantee exposure.</span></div></div>
+        <div class="feature-item"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><div><b>409 seeded rows</b><span>15 people, 2 circles, 18 shares, 144 contributions, 133 payments, 13 penalties, 14 payouts, 9 audit events.</span></div></div>
+        <div class="feature-item"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><div><b>Awkward cases included</b><span>Two shares, two swaps, a dropout, a replacement, partial payments, a guarantor cover, a waived penalty, a penalty-only debt and a fully-paid older circle.</span></div></div>
+        <div class="feature-item"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><div><b>12 proof queries</b><span>The four required questions plus pot funding, guarantee exposure, transfer trail, statement, multi-share, penalty ledger, integrity checks and current round.</span></div></div>
+        <div class="feature-item"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><div><b>Saved evidence</b><span>Query output, row counts, schema dump and foreign-key check committed under sql/outputs/.</span></div></div>
+        <div class="feature-item"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><div><b>Six integrity checks</b><span>All must return zero; all do, after swaps and a transfer.</span></div></div>
+        <div class="feature-item"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><div><b>One-command rebuild</b><span><span class="mono">tools/run_all.sh</span> rebuilds the database, checks FKs, reruns queries and refreshes outputs.</span></div></div>
+        <div class="feature-item"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><div><b>Deterministic seed generator</b><span>The messy story is regenerated from one Python source of truth, not hand-edited SQL.</span></div></div>
+      </div>
+    </div>
+
+    <div class="feature-group">
+      <h2>3 · The demo app</h2>
+      <div class="feature-list">
+        <div class="feature-item"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><div><b>9 views</b><span>Dashboard, members, rounds &amp; turns, payments, penalties, guarantees, statements, proofs, account.</span></div></div>
+        <div class="feature-item"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><div><b>Two circles</b><span>Switch between the active 12-share circle and the completed 6-share circle.</span></div></div>
+        <div class="feature-item"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><div><b>Record a payment</b><span>Member → obligation → amount, with a receipt number; late payments post a penalty automatically.</span></div></div>
+        <div class="feature-item"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><div><b>Swap turns</b><span>Exchange two turns; the swap is logged and the live order updates instantly.</span></div></div>
+        <div class="feature-item"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><div><b>Waive a penalty</b><span>With a mandatory reason, kept in the penalty row.</span></div></div>
+        <div class="feature-item"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><div><b>Member statements</b><span>Round-by-round ledger with running balance, payments and printable view.</span></div></div>
+        <div class="feature-item"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><div><b>Proofs tab</b><span>Q1-Q4 recomputed in the browser from the same rows as the SQL.</span></div></div>
+        <div class="feature-item"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><div><b>Search &amp; filters</b><span>Member search, status filter, payment search and method filter.</span></div></div>
+        <div class="feature-item"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><div><b>KPI dashboard</b><span>Shares, pot, collected this round, outstanding, pot paid, organizer shortfall, collection bars and top debtors.</span></div></div>
+        <div class="feature-item"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><div><b>Light / dark / auto</b><span>Shared with the website and remembered across pages.</span></div></div>
+        <div class="feature-item"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><div><b>Five accents</b><span>Teal, indigo, amber, rose or green -- tuned separately for light and dark.</span></div></div>
+        <div class="feature-item"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><div><b>Density &amp; motion controls</b><span>Comfortable or compact tables; instant (no motion) by default.</span></div></div>
+        <div class="feature-item"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><div><b>As-of date</b><span>Change the reporting date and every overdue calculation follows.</span></div></div>
+        <div class="feature-item"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><div><b>Export / import / reset</b><span>JSON backup of every edited row, restore, or return to the seed.</span></div></div>
+        <div class="feature-item"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><div><b>Local-first</b><span>localStorage only; there is no server and nothing leaves the device.</span></div></div>
+        <div class="feature-item"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><div><b>Keyboard shortcuts</b><span>T theme, P payment, S swap, Esc close.</span></div></div>
+        <div class="feature-item"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><div><b>Instant updates</b><span>No page reloads, no spinners, no entrance animations.</span></div></div>
+        <div class="feature-item"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><div><b>Mobile-first</b><span>Sidebar becomes a horizontal tab strip; tables scroll with no visible scrollbar.</span></div></div>
+      </div>
+    </div>
+
+    <div class="feature-group">
+      <h2>4 · The website</h2>
+      <div class="feature-list">
+        <div class="feature-item"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><div><b>8 pages</b><span>Home, model, database, queries, problems, demo app, features, about.</span></div></div>
+        <div class="feature-item"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><div><b>Generated from the docs</b><span>One build script renders the Markdown deliverables, so the site cannot drift from the documents.</span></div></div>
+        <div class="feature-item"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><div><b>Light &amp; dark</b><span>System-aware, toggleable, remembered, flash-free on load.</span></div></div>
+        <div class="feature-item"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><div><b>No visible scrollbars</b><span>Every scroll container stays scrollable with a hidden bar, as requested.</span></div></div>
+        <div class="feature-item"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><div><b>Zero runtime dependencies</b><span>No framework, no CDN, no tracker, no external font -- it works offline from a folder.</span></div></div>
+        <div class="feature-item"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><div><b>Custom SVG diagrams</b><span>The core E-R diagram is hand-drawn and theme-aware; the Mermaid source stays in the docs for GitHub.</span></div></div>
+        <div class="feature-item"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><div><b>Reading progress</b><span>A 2px accent bar, because the scrollbar is hidden.</span></div></div>
+        <div class="feature-item"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><div><b>Copy code buttons</b><span>One click on every prose code block.</span></div></div>
+        <div class="feature-item"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><div><b>Print styles</b><span>Statements and documents print cleanly without the shell.</span></div></div>
+        <div class="feature-item"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><div><b>Accessible by default</b><span>Skip link, visible focus, aria labels, reduced-motion support, semantic headings.</span></div></div>
+      </div>
+    </div>
+
+    <div class="feature-group">
+      <h2>5 · The workflow</h2>
+      <div class="feature-list">
+        <div class="feature-item"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><div><b>Reproducible build</b><span>Seed generator → SQLite → views → queries → saved output, all scripted.</span></div></div>
+        <div class="feature-item"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><div><b>Web data exporter</b><span>The app's JSON is exported from the database, so the demo and the SQL cannot disagree.</span></div></div>
+        <div class="feature-item"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><div><b>Problems log</b><span>10 entries with cause, fix and lesson; 3 deliberately unresolved.</span></div></div>
+        <div class="feature-item"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><div><b>README, license, contributing, changelog</b><span>The repository is documented like a small product, not a folder of files.</span></div></div>
+        <div class="feature-item"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><div><b>One author, one style</b><span>Names are clear, SQL is commented, and every file says what it is.</span></div></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <div class="footer-brand">
+        <span class="brand-text">Gam'eya <span class="brand-sub">Model</span></span>
+        <p>An information-modeling study of rotating savings circles: 14 relations in 3NF, 12 proof queries and an interactive ledger.</p>
+      </div>
+      <div class="footer-col">
+        <h3>Project</h3>
+        <a href="model.html">Solution document</a>
+        <a href="database.html">Database design</a>
+        <a href="queries.html">Query results</a>
+        <a href="problems.html">Problems faced</a>
+      </div>
+      <div class="footer-col">
+        <h3>Explore</h3>
+        <a href="app.html">Demo app</a>
+        <a href="features.html">Feature list</a>
+        <a href="about.html">About &amp; credits</a>
+        <a href="https://github.com/Ahmedbakr78" target="_blank" rel="noopener">GitHub</a>
+      </div>
+      <div class="footer-col">
+        <h3>Built with</h3>
+        <span>SQLite 3 · vanilla HTML/CSS/JS</span>
+        <span>No frameworks, no trackers</span>
+        <span class="footer-badge">3NF · tested</span>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span>© 2026 Ahmed Abobakr · Information Modeling project</span>
+      <span>Light &amp; dark · mobile-first · no visible scrollbars</span>
+    </div>
+  </footer>
+
+  <div class="toast-stack" id="toast-stack" aria-live="polite"></div>
+  <script src="assets/js/site.js"></script>
+  
+</body>
+</html>

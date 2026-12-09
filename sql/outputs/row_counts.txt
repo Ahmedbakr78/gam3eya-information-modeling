@@ -1,0 +1,15 @@
+table|rows
+person|15
+circle|2
+membership|18
+share|18
+share_transfer|1
+turn|18
+turn_swap|2
+round|18
+contribution|144
+guarantee|4
+payment|133
+penalty|13
+payout|14
+audit_event|9

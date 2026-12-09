@@ -1,0 +1,27 @@
+# Gam'eya Model -- common tasks
+# Usage: make db | make site | make app-data | make all | make serve | make clean
+
+PY ?= python3
+DB ?= gam3eya.db
+
+.PHONY: all db site app-data serve check clean
+
+all: db site
+
+db:            ## rebuild the database, run the checks and refresh sql/outputs/
+	./tools/run_all.sh $(DB)
+
+site:          ## rebuild site/*.html from the docs and src fragments
+	$(PY) tools/build_site.py
+
+app-data: db   ## refresh the demo app's exported rows from the database
+	$(PY) tools/export_demo_data.py
+
+serve:         ## serve the website at http://localhost:8000
+	$(PY) -m http.server 8000 --directory site
+
+check:         ## verify links and anchors in the built site and docs
+	$(PY) tools/check_links.py
+
+clean:
+	rm -f $(DB) $(DB)-journal $(DB)-wal

@@ -1,0 +1,20 @@
+# Build artefacts -- never committed
+*.db
+*.db-journal
+*.db-wal
+*.sqlite
+*.sqlite3
+node_modules/
+__pycache__/
+*.pyc
+
+# Editor / OS noise
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.swp
+*~
+
+# Local site preview
+site/.cache/

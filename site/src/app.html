@@ -1,0 +1,62 @@
+<section class="app-page">
+  <div class="app-intro">
+    <div>
+      <span class="eyebrow">Interactive ledger</span>
+      <h1>The book, alive.</h1>
+      <p>This is the organizer's ledger running on the same 409 rows as the SQLite database. Record a payment, swap two turns, waive a penalty -- every rule from <span class="mono">01_schema.sql</span> is mirrored here, and every edit stays in your browser.</p>
+    </div>
+    <div class="flex gap-1 wrap">
+      <a class="btn btn-secondary" href="queries.html">SQL proofs</a>
+      <a class="btn btn-secondary" href="database.html">Schema</a>
+    </div>
+  </div>
+
+  <div class="flex gap-1 wrap mb-2">
+    <span class="chip chip-accent">9 views</span>
+    <span class="chip">409 seeded rows</span>
+    <span class="chip">light &amp; dark</span>
+    <span class="chip">mobile-first</span>
+    <span class="chip">no server · offline</span>
+    <span class="chip">localStorage</span>
+  </div>
+
+  <div class="app-shell">
+    <aside class="app-sidebar" aria-label="App controls">
+      <div class="app-circle">
+        <label for="circle-select">Circle</label>
+        <select class="select" id="circle-select"></select>
+      </div>
+      <nav class="app-tabs" id="app-tabs" role="tablist" aria-label="App sections"></nav>
+      <div class="app-side-foot">
+        <span><span class="dot-live"></span><span id="save-state">Saved locally</span></span>
+        <span>Demo data · nothing leaves this device</span>
+        <button class="btn btn-ghost btn-sm" data-action="reset-app" type="button">Reset demo data</button>
+      </div>
+    </aside>
+
+    <section class="app-main">
+      <div class="app-toolbar">
+        <h2 id="view-title">Dashboard</h2>
+        <div class="toolbar-actions" id="toolbar-actions"></div>
+      </div>
+      <div id="view-root"></div>
+    </section>
+  </div>
+
+  <noscript><p class="chip chip-danger mt-2">The demo app needs JavaScript. The documentation pages work without it.</p></noscript>
+
+  <details class="panel mt-3">
+    <summary class="panel-head" style="cursor:pointer"><h3>What can I do here?</h3></summary>
+    <div class="panel-body">
+      <div class="feature-list">
+        <div class="feature-item"><span>1</span><div><b>Record a payment</b><span>Pick a member and an obligation; late payments post a penalty exactly like the trigger.</span></div></div>
+        <div class="feature-item"><span>2</span><div><b>Swap turns</b><span>Exchange two turns; the swap log keeps the history and the live order updates instantly.</span></div></div>
+        <div class="feature-item"><span>3</span><div><b>Waive a penalty</b><span>A waiver always needs a written reason.</span></div></div>
+        <div class="feature-item"><span>4</span><div><b>Open a statement</b><span>Every round, payment, penalty and running balance for one member.</span></div></div>
+        <div class="feature-item"><span>5</span><div><b>Change the as-of date</b><span>Account &amp; settings → reporting date changes what counts as overdue.</span></div></div>
+        <div class="feature-item"><span>6</span><div><b>Back up or reset</b><span>Export the edited rows as JSON, import them again, or restore the seed.</span></div></div>
+      </div>
+    </div>
+  </details>
+</section>
+<div id="modal-root"></div>

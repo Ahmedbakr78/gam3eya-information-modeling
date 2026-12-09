@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="en" data-theme="auto">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="light dark">
+  <title>{{TITLE}} · Gam'eya Model</title>
+  <meta name="description" content="{{DESCRIPTION}}">
+  <meta name="theme-color" content="#0e7c6b">
+  <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="assets/css/style.css">
+  <script>
+    /* Set the theme before first paint so there is no flash. */
+    (function () {
+      try {
+        var t = localStorage.getItem('gam3eya.theme') || 'auto';
+        document.documentElement.dataset.theme = t;
+      } catch (e) { /* private mode */ }
+    })();
+  </script>
+</head>
+<body data-page="{{PAGE}}">
+  <a class="skip-link" href="#main">Skip to content</a>
+  <div class="read-progress" id="read-progress" aria-hidden="true"></div>
+
+  <header class="site-header" id="site-header">
+    <div class="header-inner">
+      <a class="brand" href="index.html" aria-label="Gam'eya Model home">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 40 40" width="34" height="34" fill="none">
+            <circle cx="20" cy="20" r="15.5" stroke="currentColor" stroke-width="2.2"/>
+            <circle cx="20" cy="20" r="6.5" fill="currentColor"/>
+            <circle cx="20" cy="7.2" r="2.3" fill="currentColor"/>
+            <circle cx="29" cy="11.8" r="2.3" fill="currentColor"/>
+            <circle cx="31.1" cy="22.3" r="2.3" fill="currentColor"/>
+            <circle cx="24.5" cy="31" r="2.3" fill="currentColor"/>
+            <circle cx="14.2" cy="30.4" r="2.3" fill="currentColor"/>
+            <circle cx="8.6" cy="22.5" r="2.3" fill="currentColor"/>
+            <circle cx="10.7" cy="12" r="2.3" fill="currentColor"/>
+          </svg>
+        </span>
+        <span class="brand-text">Gam'eya <span class="brand-sub">Model</span></span>
+      </a>
+
+      <nav class="site-nav" id="site-nav" aria-label="Main">
+        {{NAV}}
+      </nav>
+
+      <div class="header-actions">
+        <button class="icon-btn theme-btn" id="theme-toggle" type="button" aria-label="Switch colour theme" title="Switch colour theme (T)">
+          <svg class="i i-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.6M12 18.9v2.6M2.5 12h2.6M18.9 12h2.6M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M18.7 5.3l-1.8 1.8M7.1 16.9l-1.8 1.8"/></svg>
+          <svg class="i i-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.2 14.5A8.5 8.5 0 0 1 9.5 3.8a8.5 8.5 0 1 0 10.7 10.7Z"/></svg>
+        </button>
+        <button class="icon-btn menu-btn" id="menu-toggle" type="button" aria-label="Open menu" aria-controls="site-nav" aria-expanded="false">
+          <svg class="i i-menu" viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 6.5h17M3.5 12h17M3.5 17.5h17"/></svg>
+          <svg class="i i-close" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 5 14 14M19 5 5 19"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main id="main">
+    {{CONTENT}}
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <div class="footer-brand">
+        <span class="brand-text">Gam'eya <span class="brand-sub">Model</span></span>
+        <p>An information-modeling study of rotating savings circles: 14 relations in 3NF, 12 proof queries and an interactive ledger.</p>
+      </div>
+      <div class="footer-col">
+        <h3>Project</h3>
+        <a href="model.html">Solution document</a>
+        <a href="database.html">Database design</a>
+        <a href="queries.html">Query results</a>
+        <a href="problems.html">Problems faced</a>
+      </div>
+      <div class="footer-col">
+        <h3>Explore</h3>
+        <a href="app.html">Demo app</a>
+        <a href="features.html">Feature list</a>
+        <a href="about.html">About &amp; credits</a>
+        <a href="https://github.com/Ahmedbakr78" target="_blank" rel="noopener">GitHub</a>
+      </div>
+      <div class="footer-col">
+        <h3>Built with</h3>
+        <span>SQLite 3 · vanilla HTML/CSS/JS</span>
+        <span>No frameworks, no trackers</span>
+        <span class="footer-badge">3NF · tested</span>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span>© {{YEAR}} Ahmed Abobakr · Information Modeling project</span>
+      <span>Light &amp; dark · mobile-first · no visible scrollbars</span>
+    </div>
+  </footer>
+
+  <div class="toast-stack" id="toast-stack" aria-live="polite"></div>
+  <script src="assets/js/site.js"></script>
+  {{SCRIPTS}}
+</body>
+</html>

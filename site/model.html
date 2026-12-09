@@ -1,0 +1,603 @@
+<!doctype html>
+<html lang="en" data-theme="auto">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="light dark">
+  <title>Solution document · Gam'eya Model</title>
+  <meta name="description" content="The gam'eya story, client questions, assumptions, entity identities, relationships and design decisions.">
+  <meta name="theme-color" content="#0e7c6b">
+  <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="assets/css/style.css">
+  <script>
+    /* Set the theme before first paint so there is no flash. */
+    (function () {
+      try {
+        var t = localStorage.getItem('gam3eya.theme') || 'auto';
+        document.documentElement.dataset.theme = t;
+      } catch (e) { /* private mode */ }
+    })();
+  </script>
+</head>
+<body data-page="model">
+  <a class="skip-link" href="#main">Skip to content</a>
+  <div class="read-progress" id="read-progress" aria-hidden="true"></div>
+
+  <header class="site-header" id="site-header">
+    <div class="header-inner">
+      <a class="brand" href="index.html" aria-label="Gam'eya Model home">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 40 40" width="34" height="34" fill="none">
+            <circle cx="20" cy="20" r="15.5" stroke="currentColor" stroke-width="2.2"/>
+            <circle cx="20" cy="20" r="6.5" fill="currentColor"/>
+            <circle cx="20" cy="7.2" r="2.3" fill="currentColor"/>
+            <circle cx="29" cy="11.8" r="2.3" fill="currentColor"/>
+            <circle cx="31.1" cy="22.3" r="2.3" fill="currentColor"/>
+            <circle cx="24.5" cy="31" r="2.3" fill="currentColor"/>
+            <circle cx="14.2" cy="30.4" r="2.3" fill="currentColor"/>
+            <circle cx="8.6" cy="22.5" r="2.3" fill="currentColor"/>
+            <circle cx="10.7" cy="12" r="2.3" fill="currentColor"/>
+          </svg>
+        </span>
+        <span class="brand-text">Gam'eya <span class="brand-sub">Model</span></span>
+      </a>
+
+      <nav class="site-nav" id="site-nav" aria-label="Main">
+                <a href="index.html">Home</a>
+        <a href="model.html" aria-current="page">Model</a>
+        <a href="database.html">Database</a>
+        <a href="queries.html">Queries</a>
+        <a href="problems.html">Problems</a>
+        <a href="app.html">Demo app</a>
+        <a href="features.html">Features</a>
+        <a href="about.html">About</a>
+      </nav>
+
+      <div class="header-actions">
+        <button class="icon-btn theme-btn" id="theme-toggle" type="button" aria-label="Switch colour theme" title="Switch colour theme (T)">
+          <svg class="i i-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.6M12 18.9v2.6M2.5 12h2.6M18.9 12h2.6M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M18.7 5.3l-1.8 1.8M7.1 16.9l-1.8 1.8"/></svg>
+          <svg class="i i-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.2 14.5A8.5 8.5 0 0 1 9.5 3.8a8.5 8.5 0 1 0 10.7 10.7Z"/></svg>
+        </button>
+        <button class="icon-btn menu-btn" id="menu-toggle" type="button" aria-label="Open menu" aria-controls="site-nav" aria-expanded="false">
+          <svg class="i i-menu" viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 6.5h17M3.5 12h17M3.5 17.5h17"/></svg>
+          <svg class="i i-close" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 5 14 14M19 5 5 19"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main id="main">
+    <header class="doc-hero"><div class="doc-hero-inner"><span class="eyebrow">Deliverable 01 · Solution document</span><h1>Solution document</h1><p>The business problem, the questions we would ask the client, every entity and relationship, and the decisions behind them.</p><div class="doc-actions"><a class="btn btn-secondary" href="database.html">Database design</a><a class="btn btn-ghost" href="app.html">Open the app</a></div></div></header><div class="doc-body"><article class="prose"><div class="toc">
+<ul>
+<li><a href="#1-the-business-problem-in-our-own-words">1. The business problem, in our own words</a></li>
+<li><a href="#2-scope">2. Scope</a></li>
+<li><a href="#3-client-interview-12-questions-and-the-answers-we-assumed">3. Client interview -- 12 questions and the answers we assumed</a></li>
+<li><a href="#4-assumptions">4. Assumptions</a></li>
+<li><a href="#5-entity-classes-definition-and-identity">5. Entity classes -- definition and identity</a><ul>
+<li><a href="#what-is-deliberately-not-an-entity">What is deliberately not an entity</a></li>
+</ul>
+</li>
+<li><a href="#6-relationships-each-as-two-sentences">6. Relationships, each as two sentences</a></li>
+<li><a href="#7-design-decisions-and-the-alternatives-we-rejected">7. Design decisions and the alternatives we rejected</a></li>
+<li><a href="#8-the-difficult-cases-in-the-story-and-how-the-model-handles-them">8. The difficult cases in the story, and how the model handles them</a></li>
+<li><a href="#9-delivered-artefacts">9. Delivered artefacts</a></li>
+</ul>
+</div>
+<h2 id="solution-document-gameya-rotating-savings-circle">Solution Document -- Gam'eya (Rotating Savings Circle)</h2>
+<blockquote>
+<p>Information Modeling project · Gam'eya business problem
+Team members: Ahmed Abobakr and the team
+Database: SQLite 3 · 14 relations in 3NF · 18 turns · 144 contributions · 133 payments
+Demo site: <a href="index.html"><code>site/</code></a> · SQL: <a href="https://github.com/Ahmedbakr78/gam3eya-information-modeling/blob/main/sql/01_schema.sql"><code>sql/</code></a></p>
+</blockquote>
+<hr />
+<h3 id="1-the-business-problem-in-our-own-words">1. The business problem, in our own words</h3>
+<p>A <strong>gam'eya</strong> (جمعية) is the rotating savings circle many Egyptian families use instead of a bank. Twelve people agree to pay <strong>1,000 EGP every month</strong>; each month one of them takes the whole pot (<strong>12,000 EGP</strong>). After twelve months everybody has paid 12,000 and everybody has received 12,000 -- the circle is fair <em>if the book is fair</em>.</p>
+<p>In practice the book is a notebook, and the notebook is the problem:</p>
+<ul>
+<li><strong>Turn order changes.</strong> Two members swap turns ("I need the money before my wedding"), and the notebook may record the swap twice, once, or not at all.</li>
+<li><strong>One member can hold two shares.</strong> They pay twice every month and receive two pots, but the notebook still lists them once, so the numbers never add up.</li>
+<li><strong>People drop out mid-cycle.</strong> Someone takes the pot and disappears, or simply stops paying. A replacement joins, but who pays the old arrears? The notebook usually does not say.</li>
+<li><strong>Payments are late and partial.</strong> A member pays 600 today and 400 next week, or a guarantor pays for them. Each event needs a traceable receipt.</li>
+<li><strong>Penalties are ad hoc.</strong> The organizer applies them from memory, sometimes waives them, and nobody can audit the decision.</li>
+<li><strong>The organizer carries the risk.</strong> She pays the pot on the agreed date even when the month's collection is short, and covers the difference from her own money.</li>
+</ul>
+<p>The client is the <strong>organizer</strong>. She wants one fair, auditable record that answers, at any moment: <em>who paid, who owes, who took the pot, whose turn is next, and what did the swaps do to the order?</em> She also wants automatic statements for every member instead of arguments over a notebook.</p>
+<h3 id="2-scope">2. Scope</h3>
+<p><strong>In scope:</strong> circles, people and their roles (member, organizer, guarantor), shares, turns and swaps, monthly rounds, contributions, payments (including partial and guarantor payments), penalties (posted and waived), payouts, dropouts and replacements, and an audit trail of changes.</p>
+<p><strong>Out of scope (for this project):</strong> real-money transfer or bank integration, interest or profit calculations, mobile notifications, authentication of users, and legal enforcement of guarantees. The model records the agreements; it does not execute them.</p>
+<h3 id="3-client-interview-12-questions-and-the-answers-we-assumed">3. Client interview -- 12 questions and the answers we assumed</h3>
+<p>The client was not available during the project, so question 13 onwards of the interview is simulated: each question is followed by the answer we assumed, and the assumption is marked. Every assumption is also listed in section 4.</p>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>Question we would ask</th>
+<th>Assumed answer (used in the model)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>How many shares does a circle have, and can the amount change?</td>
+<td><strong>Assumed:</strong> 12 shares × 1,000 EGP is the standard, but the model stores the number of shares as data, not as a constant. A circle has one fixed monthly contribution.</td>
+</tr>
+<tr>
+<td>2</td>
+<td>Can one person hold more than one share?</td>
+<td><strong>Assumed:</strong> yes. Karim holds shares 11 and 12, pays twice per month and may receive two pots. A share is therefore a separate entity from the member.</td>
+</tr>
+<tr>
+<td>3</td>
+<td>What exactly changes hands when someone drops out?</td>
+<td><strong>Assumed:</strong> the share itself -- its turn, its future contributions and its future payout. The leaver keeps responsibility for the rounds they already owed.</td>
+</tr>
+<tr>
+<td>4</td>
+<td>Who owes a contribution: the person who held the share when the round started, or the current holder?</td>
+<td><strong>Assumed:</strong> the membership registered at the time. Old arrears stay with the leaver; future rounds move with the share. We model this with <code>contribution.responsible_membership_id</code>.</td>
+</tr>
+<tr>
+<td>5</td>
+<td>Can turn order change after the circle starts?</td>
+<td><strong>Assumed:</strong> yes, if both members and the organizer agree. Every swap must be recorded with date, reason and who agreed -- history is never deleted.</td>
+</tr>
+<tr>
+<td>6</td>
+<td>Is the pot always the same amount?</td>
+<td><strong>Assumed:</strong> yes. The organizer hands over the full 12,000 EGP on the agreed date even if collection that month is short; the shortfall is her risk (query 5 measures it).</td>
+</tr>
+<tr>
+<td>7</td>
+<td>How are penalties calculated?</td>
+<td><strong>Assumed:</strong> 10 EGP per late day, capped at 300 EGP per contribution. The organizer may waive a penalty only with a written reason.</td>
+</tr>
+<tr>
+<td>8</td>
+<td>Can a contribution be paid in several instalments?</td>
+<td><strong>Assumed:</strong> yes, and each instalment gets a receipt number. A contribution is settled when the sum of its payments reaches the amount due.</td>
+</tr>
+<tr>
+<td>9</td>
+<td>What does a guarantor do?</td>
+<td><strong>Assumed:</strong> a guarantor promises to cover a named member. They may pay all or part of a late amount; their payment is recorded against the same contribution with method <code>guarantor</code>.</td>
+</tr>
+<tr>
+<td>10</td>
+<td>Can the same person be in two circles at once?</td>
+<td><strong>Assumed:</strong> yes. Ahmed is in both sample circles, and Sanaa organizes one circle while being a member of another.</td>
+</tr>
+<tr>
+<td>11</td>
+<td>Is the organizer also a member of her own circle?</td>
+<td><strong>Assumed:</strong> not necessarily. Organizer is a role (a foreign key on the circle), membership is separate. She could hold a share too, but our sample does not need it.</td>
+</tr>
+<tr>
+<td>12</td>
+<td>What must the book prove?</td>
+<td><strong>Assumed:</strong> every payment (who paid, how much, when, receipt), every penalty and waiver, every swap, every transfer, every payout, and who changed what. That is the audit trail and the statements the model must produce.</td>
+</tr>
+</tbody>
+</table>
+<blockquote>
+<p>Rule of the project: <em>before modeling, write at least 10 questions and say what you assumed where the answer is unknown.</em> Answers 1-12 above are the assumptions; the questions are genuine.</p>
+</blockquote>
+<h3 id="4-assumptions">4. Assumptions</h3>
+<ol>
+<li><strong>One circle = one currency (EGP) and one fixed monthly contribution.</strong> Multi-currency is out of scope.</li>
+<li><strong>A share is the rotating unit</strong>, not a person. A member with two shares has two contributions per round and can receive two pots.</li>
+<li><strong>A person joins a given circle at most once.</strong> <code>UNIQUE (circle_id, person_id)</code> on membership. Re-entry after dropping out is modeled as a share transfer to a new membership, not as rejoining.</li>
+<li><strong>Responsibility follows the membership registered for the round.</strong> A share transfer does not move old arrears.</li>
+<li><strong>A transfer happens between rounds.</strong> The transfer date is the first day of the next round in our data (2026-08-01, round 5).</li>
+<li><strong>The payout is fixed</strong> (shares × monthly contribution). A shortfall is the organizer's risk, not a reduction for the recipient.</li>
+<li><strong>The pot belongs to the turn, not the share.</strong> A swap moves the <em>turn</em> (the right to a month), so the share that sits on turn 2 receives round 2's pot.</li>
+<li><strong>Swaps are applied in order and kept forever.</strong> <code>turn.current_share_id</code> is the live order; <code>turn_swap</code> is the immutable history.</li>
+<li><strong>Penalty rule:</strong> 10 EGP/day, cap 300, per contribution, only once per contribution, waived only with a reason. A penalty is a charge, not a payment.</li>
+<li><strong>A guarantor is a person, not a company</strong>, and a guarantee has a period. A guarantee may be called (the guarantor is asked to pay) and is released when settled.</li>
+<li><strong>Penalties are separate from principal.</strong> A member can have paid the whole contribution and still owe a penalty; the two are never merged in the model.</li>
+<li><strong>Money is stored as REAL</strong> for readability in this teaching database. A production system should use integer piasters (see design decision D11).</li>
+<li><strong>The organizer records facts; the database enforces consistency.</strong> Penalty posting is automatic (trigger), but waiving is a human decision with a reason.</li>
+<li><strong>Dates are ISO-8601 text</strong> (<code>YYYY-MM-DD</code>) because SQLite has no DATE type; a CHECK constraint enforces the format.</li>
+</ol>
+<h3 id="5-entity-classes-definition-and-identity">5. Entity classes -- definition and identity</h3>
+<p>For every entity class: <em>what makes something an instance</em> and <em>what makes one instance different from another</em>. <code>person_id</code> etc. are surrogate keys; natural keys are listed too.</p>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>Entity</th>
+<th>What makes something an instance</th>
+<th>What makes one instance different from another</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td><strong>person</strong></td>
+<td>Any human the book knows about, whether they are a member, the organizer or a guarantor in some circle.</td>
+<td><code>person_id</code>; naturally the 14-digit <code>national_id</code> (or <code>phone</code> when no ID was collected). Two people with the same name are different people.</td>
+</tr>
+<tr>
+<td>2</td>
+<td><strong>circle</strong></td>
+<td>One gam'eya arrangement with its own monthly contribution, start date and organizer.</td>
+<td><code>circle_id</code>; naturally the unique circle name. Two circles with the same amount are still different circles.</td>
+</tr>
+<tr>
+<td>3</td>
+<td><strong>membership</strong></td>
+<td>One person's participation in one circle for a period, with a status (active, dropped, completed).</td>
+<td><code>membership_id</code>; naturally (<code>circle_id</code>, <code>person_id</code>). The same person in two circles is two memberships.</td>
+</tr>
+<tr>
+<td>4</td>
+<td><strong>share</strong></td>
+<td>A rotating unit of a circle: one contribution per round and one turn in the payout order.</td>
+<td><code>share_id</code>; naturally (<code>circle_id</code>, <code>share_no</code>). Two shares differ by number, and the holder of a share can change over time.</td>
+</tr>
+<tr>
+<td>5</td>
+<td><strong>share_transfer</strong></td>
+<td>An event: a share moved from one membership to another on a date, with a reason and an approver.</td>
+<td><code>transfer_id</code>; naturally the share + from + to + date. It is history, never edited.</td>
+</tr>
+<tr>
+<td>6</td>
+<td><strong>turn</strong></td>
+<td>One position in a circle's payout order (turn 1 goes first).</td>
+<td><code>turn_id</code>; naturally (<code>circle_id</code>, <code>turn_no</code>). Two turns in a circle differ by their number; each turn has an agreed share and a live share.</td>
+</tr>
+<tr>
+<td>7</td>
+<td><strong>turn_swap</strong></td>
+<td>An event: two turns exchanged on a date, agreed by the people involved.</td>
+<td><code>swap_id</code>; naturally the unordered turn pair + date. The same pair can swap back later, which is a new instance.</td>
+</tr>
+<tr>
+<td>8</td>
+<td><strong>round</strong></td>
+<td>One monthly collection-and-payout period of one circle.</td>
+<td><code>round_id</code>; naturally (<code>circle_id</code>, <code>round_no</code>). It is also unique per turn: one round pays one turn.</td>
+</tr>
+<tr>
+<td>9</td>
+<td><strong>contribution</strong></td>
+<td>The obligation of one share in one round: an amount due and the membership responsible for it.</td>
+<td><code>contribution_id</code>; naturally (<code>round_id</code>, <code>share_id</code>). The responsible membership is a fact of the contribution, not of the share today.</td>
+</tr>
+<tr>
+<td>10</td>
+<td><strong>guarantee</strong></td>
+<td>A period during which one person promises to cover one membership.</td>
+<td><code>guarantee_id</code>; naturally guarantor + membership + start date. A member may have several guarantors over time.</td>
+</tr>
+<tr>
+<td>11</td>
+<td><strong>payment</strong></td>
+<td>Money actually received against one contribution, with a method, a payer and a receipt.</td>
+<td><code>payment_id</code>; naturally <code>receipt_no</code>. Two payments of 1,000 are different because they have different receipts/dates.</td>
+</tr>
+<tr>
+<td>12</td>
+<td><strong>penalty</strong></td>
+<td>A charge on one contribution for a reason (normally lateness), posted or waived.</td>
+<td><code>penalty_id</code>; naturally contribution + reason + date. The same contribution can be charged more than once in principle.</td>
+</tr>
+<tr>
+<td>13</td>
+<td><strong>payout</strong></td>
+<td>The pot handed over for one round.</td>
+<td><code>payout_id</code>; naturally <code>round_id</code> -- a round is paid out at most once.</td>
+</tr>
+<tr>
+<td>14</td>
+<td><strong>audit_event</strong></td>
+<td>A recorded change or action: who did what to which entity and when.</td>
+<td><code>event_id</code>; there is no natural key -- an event is identified by its time + actor + action + target (kept as attributes).</td>
+</tr>
+</tbody>
+</table>
+<h4 id="what-is-deliberately-not-an-entity">What is deliberately <em>not</em> an entity</h4>
+<ul>
+<li><strong>Turn order</strong> is not an entity: it is the state <code>turn.current_share_id</code> plus the <code>turn_swap</code> history. A table "current_order" would duplicate the turns.</li>
+<li><strong>Balance / paid status</strong> is not stored: it is derived from contributions, payments and penalties (views <code>v_contribution_balance</code>, <code>v_member_circle_balance</code>). Storing it would create update anomalies.</li>
+<li><strong>Organizer</strong> and <strong>guarantor</strong> are not separate person tables: they are roles -- a foreign key (<code>circle.organizer_id</code>) and a relationship (<code>guarantee</code>). One person can be a member in one circle, guarantor in another and organizer of a third.</li>
+<li><strong>The notebook</strong> is not an entity. It is the unnormalized source form we digitize (see normalization document).</li>
+</ul>
+<h3 id="6-relationships-each-as-two-sentences">6. Relationships, each as two sentences</h3>
+<p>Notation: the first sentence gives the minimum/maximum for the left side looking right; the second gives the right side looking left. <code>1</code> = exactly one, <code>0..1</code> = may, <code>1..N</code> = one or more.</p>
+<p><strong>R1. Circle -- Organizer (Person).</strong>
+A circle must have exactly one organizer, and a person may organize zero, one or more circles.
+Every circle has exactly one organizer, while every person is organizer of at most many circles.</p>
+<p><strong>R2. Circle -- Membership -- Person.</strong>
+A circle must have one or more memberships (a circle with no members cannot run), and each membership belongs to exactly one circle; a person may have zero, one or more memberships (in different circles), and each membership belongs to exactly one person.</p>
+<p><strong>R3. Membership -- Share (held by).</strong>
+A membership may hold zero, one or more shares (zero after transferring the last one), while every share is held by exactly one membership at any moment.</p>
+<p><strong>R4. Share -- Share transfer -- Membership.</strong>
+A share may have zero, one or more transfers, and each transfer moves exactly one share; a membership may be the sender or receiver in zero, one or more transfers, and each transfer has exactly one sender and exactly one receiver.</p>
+<p><strong>R5. Circle -- Turn.</strong>
+A circle must have one or more turns (12 in our sample), and every turn belongs to exactly one circle.</p>
+<p><strong>R6. Turn -- Share (agreed and live).</strong>
+Every turn must point to exactly one agreed share and exactly one live share, and a share may sit on zero, one or more turns over the history (in our data each share sits on exactly one turn). The two pointers may differ after a swap.</p>
+<p><strong>R7. Turn -- Turn swap -- Turn.</strong>
+A turn may be involved in zero, one or more swaps, and every swap involves exactly two turns; the two turns of a swap must be different and must belong to the same circle.</p>
+<p><strong>R8. Circle -- Round.</strong>
+A circle must have one or more rounds (12 in our sample), and every round belongs to exactly one circle.</p>
+<p><strong>R9. Round -- Turn.</strong>
+Every round must be scheduled for exactly one turn, and every turn has at most one round in the cycle (exactly one once the schedule is complete); <code>round.turn_id</code> is UNIQUE.</p>
+<p><strong>R10. Round -- Contribution.</strong>
+A round must collect one or more contributions (one per share), and every contribution belongs to exactly one round.</p>
+<p><strong>R11. Share -- Contribution.</strong>
+A share must owe one or more contributions over the life of the circle, and every contribution is owed by exactly one share; a share owes at most one contribution per round (<code>UNIQUE (round_id, share_id)</code>).</p>
+<p><strong>R12. Membership -- Contribution (responsible for).</strong>
+A membership may be responsible for zero, one or more contributions, and every contribution is the responsibility of exactly one membership -- the one registered when the round opened.</p>
+<p><strong>R13. Membership -- Guarantee -- Person.</strong>
+A membership may be backed by zero, one or more guarantees over time, and every guarantee backs exactly one membership; a person may guarantee zero, one or more memberships, and every guarantee has exactly one guarantor.</p>
+<p><strong>R14. Contribution -- Payment.</strong>
+A contribution may be settled by zero, one or more payments, and every payment settles exactly one contribution.</p>
+<p><strong>R15. Person -- Payment (payer).</strong>
+A person may pay zero, one or more payments (as member or as guarantor), and every payment has exactly one payer.</p>
+<p><strong>R16. Guarantee -- Payment (covered under).</strong>
+A guarantee may cover zero, one or more payments, and a payment may optionally be covered by at most one guarantee; if it is, that guarantee must back the owing membership.</p>
+<p><strong>R17. Contribution -- Penalty.</strong>
+A contribution may be charged zero, one or more penalties, and every penalty is charged on exactly one contribution.</p>
+<p><strong>R18. Round -- Payout.</strong>
+A round may have zero or one payout (a future round has none yet), and every payout belongs to exactly one round.</p>
+<p><strong>R19. Person -- Payout (received by).</strong>
+A person may receive zero, one or more payouts, and every payout is received by exactly one person.</p>
+<p><strong>R20. Person -- Audit event (actor).</strong>
+A person may perform zero, one or more audited actions, and every audit event is performed by exactly one person.</p>
+<h3 id="7-design-decisions-and-the-alternatives-we-rejected">7. Design decisions and the alternatives we rejected</h3>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>Decision</th>
+<th>Alternative rejected</th>
+<th>Why</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>D1</td>
+<td><strong>One <code>person</code> table for members, organizers and guarantors</strong>, with roles as relationships.</td>
+<td>Separate <code>member</code>, <code>organizer</code>, <code>guarantor</code> tables.</td>
+<td>The same human plays several roles (Sanaa organizes circle 1, is a member of circle 2, and guarantees Hana). Separate tables would duplicate identity and allow the same person twice.</td>
+</tr>
+<tr>
+<td>D2</td>
+<td><strong><code>share</code> is a full entity.</strong></td>
+<td><code>share_count</code> column on membership.</td>
+<td>Share count cannot carry a turn, a payout or a contribution per share. With 2 shares, Karim has 2 turns and 2 contributions per round; a count column would force repeating groups.</td>
+</tr>
+<tr>
+<td>D3</td>
+<td><strong><code>turn</code> entity plus immutable <code>turn_swap</code> log.</strong></td>
+<td>A single <code>round.recipient_id</code> updated when the order changes.</td>
+<td>Updating the order destroys history and makes "who agreed to this?" unanswerable. The log keeps both the agreed and live order.</td>
+</tr>
+<tr>
+<td>D4</td>
+<td><strong><code>contribution.responsible_membership_id</code>.</strong></td>
+<td>Derive responsibility from today's share holder or from transfer dates.</td>
+<td>The share holder today is not the person who owed yesterday's round: Hana kept 4 rounds and Dina took 5. Deriving from dates assumes every transfer is effective on a round boundary and that arrears move -- both false.</td>
+</tr>
+<tr>
+<td>D5</td>
+<td><strong><code>payment</code> as its own entity</strong> (many per contribution).</td>
+<td><code>paid_amount</code> / <code>is_paid</code> columns on contribution.</td>
+<td>Partial payments, guarantor payers, receipt numbers and payment methods are all lost with a flag. Several people can pay the same contribution.</td>
+</tr>
+<tr>
+<td>D6</td>
+<td><strong><code>penalty</code> as its own entity.</strong></td>
+<td><code>penalty_amount</code> column on contribution.</td>
+<td>A penalty can be waived later, needs a reason, and a contribution may be charged more than once. A column cannot hold that history.</td>
+</tr>
+<tr>
+<td>D7</td>
+<td><strong><code>guarantee</code> as an M:N relationship with a period.</strong></td>
+<td><code>guarantor_id</code> column on membership.</td>
+<td>One guarantor per member is too restrictive, and a guarantee is released or called over time.</td>
+</tr>
+<tr>
+<td>D8</td>
+<td><strong>Pot fixed per round; payout recorded separately.</strong></td>
+<td>Pot = actual collection of the month.</td>
+<td>The client's rule is that the recipient gets the full pot on time; the organizer carries the shortfall. Query 5 exposes the shortfall instead of hiding it.</td>
+</tr>
+<tr>
+<td>D9</td>
+<td><strong><code>payout.received_by_person_id</code> recorded explicitly.</strong></td>
+<td>Derive the receiver from the round's turn.</td>
+<td>The money may be physically collected by someone else (a spouse, a guarantor). The stored receiver is checked against the turn holder by query 11.</td>
+</tr>
+<tr>
+<td>D10</td>
+<td><strong>Contribution status is derived, never stored.</strong></td>
+<td><code>status</code> column updated by the application.</td>
+<td>A stored status is a second copy of the truth (paid / partial / late) and drifts. The views compute it consistently from payments and dates.</td>
+</tr>
+<tr>
+<td>D11</td>
+<td><strong>Money as REAL.</strong></td>
+<td>INTEGER piasters.</td>
+<td>Chosen for readability in a teaching project; REAL cannot represent 0.10 exactly. The production alternative is integer piasters and is listed as a limitation in the problems log.</td>
+</tr>
+<tr>
+<td>D12</td>
+<td><strong>SQLite 3.</strong></td>
+<td>MySQL / PostgreSQL.</td>
+<td>The project must run with one command on any machine, with no server, user or password. The SQL is standard; the portability notes list the few SQLite-specific pieces (<code>TEXT</code> dates, <code>PRAGMA</code>). The model itself is DBMS-independent.</td>
+</tr>
+<tr>
+<td>D13</td>
+<td><strong>Dates as ISO text with CHECK.</strong></td>
+<td>A separate date table or Julian numbers.</td>
+<td>SQLite has no DATE type. ISO text sorts and compares correctly; <code>CHECK (x = date(x))</code> rejects impossible formats. A date dimension table adds joins with no benefit at this scale.</td>
+</tr>
+<tr>
+<td>D14</td>
+<td><strong>Penalty posted by trigger, waiver by human.</strong></td>
+<td>Fully manual penalties.</td>
+<td>The rule (days × rate, cap 300) is mechanical and should not depend on the organizer remembering. Waiving is a judgment call, so it is manual, requires a reason and is audited.</td>
+</tr>
+</tbody>
+</table>
+<h3 id="8-the-difficult-cases-in-the-story-and-how-the-model-handles-them">8. The difficult cases in the story, and how the model handles them</h3>
+<table>
+<thead>
+<tr>
+<th>Story case</th>
+<th>Where it lives in the model</th>
+<th>Proof</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>One member holds two shares</td>
+<td>Two <code>share</code> rows for one membership; two contributions per round</td>
+<td>Query 9</td>
+</tr>
+<tr>
+<td>Turn swap</td>
+<td><code>turn.original_share_id</code> vs <code>current_share_id</code> + <code>turn_swap</code></td>
+<td>Query 3</td>
+</tr>
+<tr>
+<td>Dropout and replacement</td>
+<td><code>share_transfer</code> + membership status + responsible membership on contributions</td>
+<td>Query 7</td>
+</tr>
+<tr>
+<td>Guarantor covers a late payer</td>
+<td><code>payment.paid_by_person_id</code> = guarantor, <code>method='guarantor'</code>, <code>guarantee_id</code></td>
+<td>Queries 6 and 10</td>
+</tr>
+<tr>
+<td>Partial payment</td>
+<td>Several <code>payment</code> rows for one contribution</td>
+<td>Query 8 (Fatma in the data, Tarek in the statement)</td>
+</tr>
+<tr>
+<td>Waived penalty</td>
+<td><code>penalty.waived = 1</code> + <code>waived_reason</code></td>
+<td>Query 10</td>
+</tr>
+<tr>
+<td>Member received pot but still owes</td>
+<td>Pot per person vs outstanding balance</td>
+<td>Query 1</td>
+</tr>
+<tr>
+<td>Organizer covers a short month</td>
+<td><code>v_pot_round</code>: collected - paid out</td>
+<td>Query 5</td>
+</tr>
+<tr>
+<td>Late payment after the pot was received</td>
+<td>Tarek: pot in round 2, arrears in rounds 7-9</td>
+<td>Queries 1 and 8</td>
+</tr>
+<tr>
+<td>Penalty owed after contribution fully paid</td>
+<td>Penalty is separate from principal</td>
+<td>Query 2 (Mahmoud: 30 EGP)</td>
+</tr>
+</tbody>
+</table>
+<h3 id="9-delivered-artefacts">9. Delivered artefacts</h3>
+<table>
+<thead>
+<tr>
+<th>Deliverable</th>
+<th>File</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Solution document (this file)</td>
+<td><code>docs/01-solution-document.md</code></td>
+</tr>
+<tr>
+<td>Conceptual E-R diagram</td>
+<td><code>docs/03-er-diagram.md</code> (Mermaid) + <code>site/</code> (rendered)</td>
+</tr>
+<tr>
+<td>Logical relational model</td>
+<td><code>docs/04-logical-model.md</code></td>
+</tr>
+<tr>
+<td>Normalization (UNF → 3NF)</td>
+<td><code>docs/05-normalization.md</code></td>
+</tr>
+<tr>
+<td>Problems faced log</td>
+<td><code>docs/06-problems-faced.md</code></td>
+</tr>
+<tr>
+<td>DDL</td>
+<td><code>sql/01_schema.sql</code></td>
+</tr>
+<tr>
+<td>Views</td>
+<td><code>sql/03_views.sql</code></td>
+</tr>
+<tr>
+<td>Sample data</td>
+<td><code>sql/02_seed.sql</code> (generated by <code>tools/generate_seed.py</code>)</td>
+</tr>
+<tr>
+<td>Queries + saved results</td>
+<td><code>sql/04_queries.sql</code>, <code>sql/outputs/queries_output.txt</code></td>
+</tr>
+<tr>
+<td>One-command proof</td>
+<td><code>tools/run_all.sh</code></td>
+</tr>
+<tr>
+<td>Demo web app (light/dark, mobile)</td>
+<td><code>site/index.html</code>, <code>site/app.html</code></td>
+</tr>
+</tbody>
+</table></article></div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <div class="footer-brand">
+        <span class="brand-text">Gam'eya <span class="brand-sub">Model</span></span>
+        <p>An information-modeling study of rotating savings circles: 14 relations in 3NF, 12 proof queries and an interactive ledger.</p>
+      </div>
+      <div class="footer-col">
+        <h3>Project</h3>
+        <a href="model.html">Solution document</a>
+        <a href="database.html">Database design</a>
+        <a href="queries.html">Query results</a>
+        <a href="problems.html">Problems faced</a>
+      </div>
+      <div class="footer-col">
+        <h3>Explore</h3>
+        <a href="app.html">Demo app</a>
+        <a href="features.html">Feature list</a>
+        <a href="about.html">About &amp; credits</a>
+        <a href="https://github.com/Ahmedbakr78" target="_blank" rel="noopener">GitHub</a>
+      </div>
+      <div class="footer-col">
+        <h3>Built with</h3>
+        <span>SQLite 3 · vanilla HTML/CSS/JS</span>
+        <span>No frameworks, no trackers</span>
+        <span class="footer-badge">3NF · tested</span>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span>© 2026 Ahmed Abobakr · Information Modeling project</span>
+      <span>Light &amp; dark · mobile-first · no visible scrollbars</span>
+    </div>
+  </footer>
+
+  <div class="toast-stack" id="toast-stack" aria-live="polite"></div>
+  <script src="assets/js/site.js"></script>
+  
+</body>
+</html>

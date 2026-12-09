@@ -1,0 +1,69 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 320" role="img" aria-labelledby="t d">
+  <title id="t">Gam'eya Model</title>
+  <desc id="d">A banner for the Gam'eya information-modeling project: 14 relations in 3NF, 12 proof queries, 409 seeded rows, and a ring of twelve shares around a 12,000 EGP pot.</desc>
+  <defs>
+    <radialGradient id="glowTeal" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#0e7c6b" stop-opacity=".55"/>
+      <stop offset="100%" stop-color="#0e7c6b" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="glowGold" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#f0b429" stop-opacity=".28"/>
+      <stop offset="100%" stop-color="#f0b429" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="line" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#2dd4bf"/>
+      <stop offset="100%" stop-color="#f0b429"/>
+    </linearGradient>
+  </defs>
+
+  <rect width="1200" height="320" fill="#0a0e13"/>
+  <ellipse cx="960" cy="160" rx="300" ry="230" fill="url(#glowTeal)"/>
+  <ellipse cx="120" cy="300" rx="280" ry="180" fill="url(#glowGold)"/>
+
+  <!-- dotted texture -->
+  <g fill="#2dd4bf" opacity=".12">
+    <circle cx="40" cy="40" r="1.6"/><circle cx="80" cy="40" r="1.6"/><circle cx="120" cy="40" r="1.6"/><circle cx="160" cy="40" r="1.6"/>
+    <circle cx="40" cy="80" r="1.6"/><circle cx="80" cy="80" r="1.6"/><circle cx="120" cy="80" r="1.6"/>
+    <circle cx="40" cy="120" r="1.6"/><circle cx="80" cy="120" r="1.6"/>
+  </g>
+
+  <!-- text block -->
+  <text x="64" y="78" font-family="ui-monospace, SFMono-Regular, Consolas, monospace" font-size="13" letter-spacing="3" fill="#2dd4bf">INFORMATION MODELING · GAM'EYA</text>
+  <text x="64" y="150" font-family="Iowan Old Style, Palatino Linotype, Georgia, serif" font-size="62" font-weight="600" letter-spacing="-1.5" fill="#e9eef4">Gam'eya Model</text>
+  <text x="64" y="188" font-family="Inter, Segoe UI, system-ui, sans-serif" font-size="18" fill="#9aa7b6">Rotating savings circles, finally on the record.</text>
+
+  <!-- chips -->
+  <g font-family="Inter, Segoe UI, system-ui, sans-serif" font-size="12.5" font-weight="600">
+    <rect x="64" y="218" width="104" height="30" rx="15" fill="#2dd4bf" fill-opacity=".12" stroke="#2dd4bf" stroke-opacity=".35"/>
+    <text x="116" y="237" text-anchor="middle" fill="#2dd4bf">14 relations</text>
+    <rect x="180" y="218" width="94" height="30" rx="15" fill="#f0b429" fill-opacity=".1" stroke="#f0b429" stroke-opacity=".3"/>
+    <text x="227" y="237" text-anchor="middle" fill="#f0b429">12 queries</text>
+    <rect x="286" y="218" width="88" height="30" rx="15" fill="#e9eef4" fill-opacity=".06" stroke="#e9eef4" stroke-opacity=".18"/>
+    <text x="330" y="237" text-anchor="middle" fill="#c4cedb">409 rows</text>
+    <rect x="386" y="218" width="66" height="30" rx="15" fill="#e9eef4" fill-opacity=".06" stroke="#e9eef4" stroke-opacity=".18"/>
+    <text x="419" y="237" text-anchor="middle" fill="#c4cedb">3NF</text>
+  </g>
+
+  <!-- the ring -->
+  <circle cx="940" cy="160" r="130" fill="none" stroke="#2dd4bf" stroke-opacity=".18" stroke-dasharray="3 7"/>
+  <circle cx="940" cy="160" r="78" fill="#0f141b" stroke="#243244"/>
+  <text x="940" y="154" text-anchor="middle" font-family="Iowan Old Style, Palatino Linotype, Georgia, serif" font-size="30" fill="#2dd4bf">12,000</text>
+  <text x="940" y="174" text-anchor="middle" font-family="Inter, Segoe UI, system-ui, sans-serif" font-size="10.5" letter-spacing="2" fill="#8492a6">EGP POT</text>
+
+  <g>
+    <circle cx="1045" cy="160" r="9" fill="#2dd4bf"/>
+    <circle cx="1030.9" cy="212.5" r="9" fill="#2dd4bf"/>
+    <circle cx="992.5" cy="250.9" r="9" fill="#f0b429"/>
+    <circle cx="940" cy="265" r="9" fill="#f0b429"/>
+    <circle cx="887.5" cy="250.9" r="9" fill="#f0b429"/>
+    <circle cx="849.1" cy="212.5" r="9" fill="#2dd4bf"/>
+    <circle cx="835" cy="160" r="9" fill="#2dd4bf"/>
+    <circle cx="849.1" cy="107.5" r="9" fill="#2dd4bf"/>
+    <circle cx="887.5" cy="69.1" r="9" fill="#f0b429"/>
+    <circle cx="940" cy="55" r="9" fill="#f0b429"/>
+    <circle cx="992.5" cy="69.1" r="9" fill="#f0b429"/>
+    <circle cx="1030.9" cy="107.5" r="9" fill="#2dd4bf"/>
+  </g>
+
+  <rect x="64" y="284" width="170" height="3" rx="1.5" fill="url(#line)"/>
+</svg>

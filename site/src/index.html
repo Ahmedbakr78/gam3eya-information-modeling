@@ -1,0 +1,259 @@
+<section class="hero">
+  <div class="hero-inner">
+    <div>
+      <span class="eyebrow">Information Modeling · Gam'eya</span>
+      <h1>The Gam'eya,<br>finally <em>on the record.</em></h1>
+      <p class="hero-lead">Twelve people, one pot a month, and a notebook that never adds up. We modeled the whole circle -- shares, swaps, dropouts, guarantors, penalties -- as 14 relations in 3NF, proved it with 12 SQL queries, and rebuilt the book as an interactive app.</p>
+      <div class="hero-actions">
+        <a class="btn btn-primary" href="model.html">Explore the model</a>
+        <a class="btn btn-secondary" href="app.html">Open the demo app</a>
+      </div>
+      <div class="hero-meta">
+        <span class="chip chip-accent">3NF</span>
+        <span class="chip">14 relations</span>
+        <span class="chip">12 proof queries</span>
+        <span class="chip">0 FK violations</span>
+        <span class="chip">SQLite</span>
+      </div>
+    </div>
+
+    <div class="hero-panel">
+      <div class="hero-ring" aria-label="Round 9: four of twelve shares paid">
+        <span class="ring-dot is-paid" style="left:93%;top:50%">1</span>
+        <span class="ring-dot is-paid" style="left:87.2%;top:71.5%">2</span>
+        <span class="ring-dot is-late" style="left:71.5%;top:87.2%">3</span>
+        <span class="ring-dot is-late" style="left:50%;top:93%">4</span>
+        <span class="ring-dot is-late" style="left:28.5%;top:87.2%">5</span>
+        <span class="ring-dot is-late" style="left:12.8%;top:71.5%">6</span>
+        <span class="ring-dot is-paid" style="left:7%;top:50%">7</span>
+        <span class="ring-dot is-paid" style="left:12.8%;top:28.5%">8</span>
+        <span class="ring-dot is-late" style="left:28.5%;top:12.8%">9</span>
+        <span class="ring-dot is-late" style="left:50%;top:7%">10</span>
+        <span class="ring-dot is-late" style="left:71.5%;top:12.8%">11</span>
+        <span class="ring-dot is-paid" style="left:87.2%;top:28.5%">12</span>
+        <div class="ring-core">
+          <div class="big">12,000</div>
+          <div class="small">EGP pot · 12 shares</div>
+        </div>
+      </div>
+      <p class="center muted" style="font-size:12.5px;margin-top:14px">Round 9 · 4 of 12 shares paid · 2 turn swaps · 1 replacement</p>
+    </div>
+  </div>
+</section>
+
+<div class="stat-strip">
+  <div class="stat-strip-inner">
+    <div class="stat"><b>14</b><span>relations</span></div>
+    <div class="stat"><b>18</b><span>shares</span></div>
+    <div class="stat"><b>144</b><span>contributions</span></div>
+    <div class="stat"><b>133</b><span>payments</span></div>
+    <div class="stat"><b>13</b><span>penalties</span></div>
+    <div class="stat"><b>12</b><span>proof queries</span></div>
+  </div>
+</div>
+
+<section class="section">
+  <div class="container">
+    <div class="split">
+      <div>
+        <span class="eyebrow">The problem</span>
+        <h2>A fair circle needs a fair book.</h2>
+        <p>In a gam'eya everybody pays the same and everybody takes the same pot -- but only if the record is right. The organizer's notebook is not a database: it has no keys, no history and no constraints.</p>
+        <ul class="pain-list">
+          <li>
+            <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z"/><path d="M12 9v4M12 17h.01"/></svg>
+            <div><b>Swaps are remembered twice -- or not at all.</b> Two members exchange turns and the notebook becomes a guess.</div>
+          </li>
+          <li>
+            <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z"/><path d="M12 9v4M12 17h.01"/></svg>
+            <div><b>One member, two shares.</b> They pay twice and take two pots, but the list has them once.</div>
+          </li>
+          <li>
+            <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z"/><path d="M12 9v4M12 17h.01"/></svg>
+            <div><b>Dropouts take the pot and leave.</b> A replacement joins, and nobody knows who owes the old rounds.</div>
+          </li>
+          <li>
+            <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z"/><path d="M12 9v4M12 17h.01"/></svg>
+            <div><b>The organizer pays the pot anyway.</b> When a month is short, she covers it from her own money -- invisibly.</div>
+          </li>
+        </ul>
+      </div>
+
+      <div class="mock" aria-hidden="true">
+        <div class="mock-bar"><span class="mock-dot"></span><span class="mock-dot"></span><span class="mock-dot"></span><span class="mock-title">gam3eya.db · Gam'eya El-Nour · round 9</span></div>
+        <div class="mock-body">
+          <div class="mock-kpis">
+            <div class="mock-kpi"><b>EGP 14,460</b><span>outstanding</span></div>
+            <div class="mock-kpi"><b>EGP 5,100</b><span>covered by organizer</span></div>
+            <div class="mock-kpi"><b>2</b><span>turn swaps</span></div>
+          </div>
+          <div class="mock-row"><span class="avatar">TN</span><span class="grow"><b>Tarek Nabil</b><span>pot received · 3 rounds behind</span></span><span class="amount">2,790</span></div>
+          <div class="mock-row"><span class="avatar">KH</span><span class="grow"><b>Khaled Hassan</b><span>4 late · 2 overdue</span></span><span class="amount">2,340</span></div>
+          <div class="mock-row"><span class="avatar">YA</span><span class="grow"><b>Youssef Adel</b><span>guarantor covered round 7</span></span><span class="amount">2,300</span></div>
+          <div class="mock-bars">
+            <i style="height:100%"></i><i style="height:100%"></i><i style="height:100%"></i><i class="is-short" style="height:96%"></i><i style="height:100%"></i><i class="is-short" style="height:92%"></i><i class="is-short" style="height:95%"></i><i class="is-short" style="height:75%"></i><i class="is-short" style="height:33%"></i><i style="height:4%"></i><i style="height:4%"></i><i style="height:4%"></i>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section" style="background:var(--bg-elev);border-block:1px solid var(--border)">
+  <div class="container">
+    <div class="section-head">
+      <span class="eyebrow">What the model answers</span>
+      <h2>Every question the notebook could not.</h2>
+      <p>Six problems, six parts of the model -- each one backed by a query that returns a real answer on real sample data.</p>
+    </div>
+    <div class="grid grid-3">
+      <article class="card feature-card">
+        <span class="feature-icon"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg></span>
+        <h3>People &amp; roles</h3>
+        <p>One person can be a member, an organizer and a guarantor -- in the same circle or in three different ones. Roles are relationships, not separate people.</p>
+        <span class="feature-tag">person · membership · guarantee</span>
+      </article>
+      <article class="card feature-card">
+        <span class="feature-icon"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="8" cy="8" r="6"/><path d="M18.1 10.4a6 6 0 1 1-7.7 7.7"/></svg></span>
+        <h3>Shares that rotate</h3>
+        <p>A share is the rotating unit: one contribution per round and one turn in the payout order. A member holding two shares really holds two of them.</p>
+        <span class="feature-tag">share · contribution</span>
+      </article>
+      <article class="card feature-card">
+        <span class="feature-icon"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 16H3M7 16l4 4M7 16l4-4M17 8h4M17 8l-4-4M17 8l-4 4"/></svg></span>
+        <h3>Turns &amp; swaps</h3>
+        <p>The agreed order and the live order are stored side by side, and every swap is an immutable event with a date, a reason and who agreed.</p>
+        <span class="feature-tag">turn · turn_swap</span>
+      </article>
+      <article class="card feature-card">
+        <span class="feature-icon"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 7V5a2 2 0 0 0-2-2H5a2 2 0 0 0 0 4h14a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5"/><path d="M16 12h.01"/></svg></span>
+        <h3>The money trail</h3>
+        <p>Contributions are obligations, payments are money. One can be split into many payments, paid by a guarantor, or left partially unpaid -- all without losing a receipt.</p>
+        <span class="feature-tag">payment · penalty · payout</span>
+      </article>
+      <article class="card feature-card">
+        <span class="feature-icon"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z"/><path d="m9 12 2 2 4-4"/></svg></span>
+        <h3>Guarantees &amp; dropouts</h3>
+        <p>A guarantor backs a named membership, not a vague promise. A dropout transfers the share -- the leaver keeps old arrears, the replacement takes future rounds.</p>
+        <span class="feature-tag">guarantee · share_transfer</span>
+      </article>
+      <article class="card feature-card">
+        <span class="feature-icon"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"/><path d="M14 2v6h6M16 13H8M16 17H8M10 9H8"/></svg></span>
+        <h3>Statements &amp; proofs</h3>
+        <p>Views answer the four required questions and eight more. Every number in the app can be traced to a row, a payment or a penalty.</p>
+        <span class="feature-tag">v_contribution_balance · 12 queries</span>
+      </article>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container">
+    <div class="section-head">
+      <span class="eyebrow">Conceptual E-R</span>
+      <h2>The shape of the circle.</h2>
+      <p>Fourteen entities, grouped around the rotation. Highlighted boxes are the core of the model; the full attribute-level diagram is on the database page.</p>
+    </div>
+    <div class="diagram-wrap">{{ER_SVG}}</div>
+    <div class="flex gap-1 wrap mt-2">
+      <a class="btn btn-secondary" href="database.html">Full database design</a>
+      <a class="btn btn-ghost" href="model.html">Design decisions</a>
+    </div>
+  </div>
+</section>
+
+<section class="section" style="background:var(--bg-elev);border-block:1px solid var(--border)">
+  <div class="container">
+    <div class="section-head">
+      <span class="eyebrow">Proof, not vibes</span>
+      <h2>What the queries found.</h2>
+      <p>Run against the seeded database on 2026-12-09. The full output of all twelve queries is saved in the repository.</p>
+    </div>
+    <div class="grid grid-3">
+      <article class="card feature-card">
+        <span class="feature-icon"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg></span>
+        <h3>7 members took the pot and still owe</h3>
+        <p>EGP 10,250 outstanding from people who already received a payout. Tarek is the worst: pot in round 2, still EGP 2,790 short.</p>
+        <span class="feature-tag">Query 1</span>
+      </article>
+      <article class="card feature-card">
+        <span class="feature-icon"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 7V5a2 2 0 0 0-2-2H5a2 2 0 0 0 0 4h14a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5"/><path d="M16 12h.01"/></svg></span>
+        <h3>EGP 5,100 covered by the organizer</h3>
+        <p>Four closed rounds collected less than the fixed pot. The organizer paid the difference out of her own money -- the notebook never showed it.</p>
+        <span class="feature-tag">Query 5</span>
+      </article>
+      <article class="card feature-card">
+        <span class="feature-icon"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg></span>
+        <h3>0 integrity violations</h3>
+        <p>Six cross-checks pass after two swaps and one share transfer: payout receiver, circle consistency, duplicate shares, overpayment, round uniqueness.</p>
+        <span class="feature-tag">Query 11</span>
+      </article>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container">
+    <div class="split">
+      <div class="mock" aria-hidden="true">
+        <div class="mock-bar"><span class="mock-dot"></span><span class="mock-dot"></span><span class="mock-dot"></span><span class="mock-title">Gam'eya Ledger · Dashboard</span></div>
+        <div class="mock-body">
+          <div class="flex gap-1 wrap" style="font-size:11px">
+            <span class="chip chip-accent">Dashboard</span><span class="chip">Members</span><span class="chip">Rounds</span><span class="chip">Payments</span><span class="chip">Proofs</span>
+          </div>
+          <div class="mock-kpis">
+            <div class="mock-kpi"><b>12</b><span>shares</span></div>
+            <div class="mock-kpi"><b>8</b><span>rounds paid</span></div>
+            <div class="mock-kpi"><b>4</b><span>swaps / transfers</span></div>
+          </div>
+          <div class="mock-row"><span class="avatar">DH</span><span class="grow"><b>Round 9 · collection</b><span>4 of 12 shares paid</span></span><span class="amount">4,000</span></div>
+          <div class="mock-row"><span class="avatar">TN</span><span class="grow"><b>Turn order</b><span>2 swaps applied · live</span></span><span class="amount">#2</span></div>
+          <div class="mock-row"><span class="avatar">SM</span><span class="grow"><b>Penalty #2</b><span>Nourhan · waived with reason</span></span><span class="amount">150</span></div>
+          <div class="mock-bars"><i style="height:100%"></i><i style="height:100%"></i><i style="height:100%"></i><i class="is-short" style="height:96%"></i><i style="height:100%"></i><i class="is-short" style="height:92%"></i><i class="is-short" style="height:95%"></i><i class="is-short" style="height:75%"></i><i class="is-short" style="height:33%"></i><i style="height:4%"></i><i style="height:4%"></i><i style="height:4%"></i></div>
+        </div>
+      </div>
+      <div>
+        <span class="eyebrow">The demo app</span>
+        <h2>Nine views. One circle. No reload.</h2>
+        <p>The app runs on the same 409 rows as the database and mirrors its rules in the browser: a late payment posts a penalty, a swap rewrites the live order, a waiver needs a reason.</p>
+        <ul class="pain-list" style="margin-bottom:22px">
+          <li><svg class="i" viewBox="0 0 24 24" style="color:var(--accent)" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><div><b>Dashboard, members, rounds &amp; turns, payments, penalties, guarantees, statements, proofs, account.</b></div></li>
+          <li><svg class="i" viewBox="0 0 24 24" style="color:var(--accent)" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><div><b>Light, dark or auto -- plus five accents, compact density and an as-of date.</b></div></li>
+          <li><svg class="i" viewBox="0 0 24 24" style="color:var(--accent)" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><div><b>Mobile-first, no visible scrollbars, keyboard shortcuts, export / import / reset.</b></div></li>
+        </ul>
+        <a class="btn btn-primary" href="app.html">Launch the ledger</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section" style="background:var(--bg-elev);border-block:1px solid var(--border)">
+  <div class="container">
+    <div class="section-head">
+      <span class="eyebrow">Inside the box</span>
+      <h2>Everything the brief asks for.</h2>
+      <p>Four deliverables, plus the extras that made the model stronger.</p>
+    </div>
+    <div class="grid grid-4">
+      <a class="card feature-card" href="model.html"><span class="feature-icon">01</span><h3>Solution document</h3><p>Story, 12 client questions, 14 assumptions, entity identities, 20 relationships as two sentences, 14 design decisions with rejected alternatives.</p><span class="feature-tag">Read →</span></a>
+      <a class="card feature-card" href="database.html"><span class="feature-icon">02</span><h3>Database design</h3><p>Conceptual E-R, logical model in 3NF, two full UNF → 3NF walkthroughs, runnable DDL with keys, checks and triggers.</p><span class="feature-tag">Read →</span></a>
+      <a class="card feature-card" href="problems.html"><span class="feature-icon">03</span><h3>Problems faced</h3><p>Ten real problems from the build -- including three that are deliberately left unsolved with an explanation.</p><span class="feature-tag">Read →</span></a>
+      <a class="card feature-card" href="queries.html"><span class="feature-icon">04</span><h3>Data &amp; queries</h3><p>409 seeded rows with awkward cases, 12 queries with saved output, and six integrity checks that all return zero.</p><span class="feature-tag">Read →</span></a>
+    </div>
+  </div>
+</section>
+
+<section class="section-tight">
+  <div class="container">
+    <div class="card" style="padding:clamp(24px,4vw,44px);display:flex;flex-wrap:wrap;align-items:center;gap:20px;justify-content:space-between">
+      <div>
+        <h2 class="display" style="font-size:clamp(24px,3vw,34px)">Read the model, or break it yourself.</h2>
+        <p class="muted" style="margin-top:6px">The database rebuilds with one command; the app resets with one click.</p>
+      </div>
+      <div class="flex gap-1 wrap">
+        <a class="btn btn-primary" href="app.html">Open the app</a>
+        <a class="btn btn-secondary" href="features.html">All features</a>
+      </div>
+    </div>
+  </div>
+</section>

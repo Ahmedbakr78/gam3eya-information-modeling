@@ -1,0 +1,38 @@
+# Changelog
+
+All notable changes to this project are documented here.
+Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versioning on [SemVer](https://semver.org/).
+
+## [1.0.0] - 2026-12-09
+
+First complete release: the information-modeling deliverables, the database, the proof pack and the web app.
+
+### Added
+
+- **Model** -- 14 entity classes for the gam'eya domain: people and roles, circles, memberships, shares, transfers, turns, swaps, rounds, contributions, guarantees, payments, penalties, payouts and audit events.
+- **Solution document** -- problem statement, 12 client questions with assumed answers, 14 assumptions, identity of every entity, 20 relationships written as two sentences, 14 design decisions with rejected alternatives, difficult-case table.
+- **Database** -- SQLite DDL with primary, candidate and foreign keys, `CHECK` constraints, referential actions, 7 triggers (same-circle checks, transfer application, automatic late penalty, guarantee payment check) and 5 reporting views.
+- **Normalization** -- two raw forms (the notebook page and the turn/swap sheet) taken from UNF to 3NF step by step, plus a 3NF audit of all 14 relations.
+- **Sample data** -- 409 rows across 14 tables: 15 people, 2 circles, 18 shares and turns, 18 rounds, 144 contributions, 133 payments, 13 penalties, 14 payouts, generated deterministically by `tools/generate_seed.py`.
+- **Queries** -- 12 queries, including the 4 required ones (pot received but not fully paid, total owed per member per circle, turn order after swaps, late payments per member) and 8 extras (pot funding, guarantee exposure, transfer trail, member statement, multi-share holders, penalty ledger + accrual, integrity checks, current round).
+- **Proof pack** -- saved query output, schema dump, row counts and foreign-key check in `sql/outputs/`.
+- **Web app** -- interactive ledger with 9 views, real business rules in the browser (automatic penalty, swaps, waivers), light/dark/auto themes, five accents, density and motion settings, as-of date, export/import/reset, statements and Q1-Q4 proofs.
+- **Website** -- 8 pages generated from the Markdown deliverables, custom SVG E-R diagram, reading progress, copy buttons, print styles, no visible scrollbars, mobile-first, zero runtime dependencies.
+- **Repository** -- README, MIT license, contributing guide, this changelog, GitHub topics and a tagged release.
+
+### Fixed (during development, documented in `docs/06-problems-faced.md`)
+
+- Round/turn circle mismatch that aborted a multi-row insert and cascaded into three foreign-key errors.
+- Original turn holder showing the replacement after a share transfer.
+- Share 12 assigned to the wrong member.
+- CLI parameter `2026-12-09` evaluated as the integer `2005`.
+- Late-payment classification mixing principal and penalties.
+- Penalty accrual charged on penalties.
+- `acquired_on` renamed to `holder_since` to match what the trigger stores.
+
+### Known limitations
+
+- Money is stored as `REAL` (production: integer piasters).
+- Guarantee exposure does not filter by the guarantee period.
+- Payout receiver vs turn holder is checked by a query, not by a constraint.
+- Single-user demo without authentication.

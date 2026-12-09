@@ -1,0 +1,110 @@
+# Logical Relational Model (3NF)
+
+> Notation: `relation(attribute PK, attribute FK → target(attribute), ...)`.
+> `PK` = primary key, `FK` = foreign key, `UK` = unique (candidate key).
+> All 14 relations are in third normal form; the proof is in [`05-normalization.md`](05-normalization.md).
+
+## 1. Relations
+
+```
+person(person_id PK, full_name, phone UK, national_id UK, email, joined_on)
+
+circle(circle_id PK, name UK, monthly_contribution, penalty_per_late_day,
+       start_date, status, organizer_id FK → person(person_id), notes)
+
+membership(membership_id PK, circle_id FK → circle(circle_id),
+           person_id FK → person(person_id), joined_on, status, dropped_on,
+           UK (circle_id, person_id))
+
+share(share_id PK, circle_id FK → circle(circle_id), share_no,
+      current_membership_id FK → membership(membership_id), holder_since,
+      UK (circle_id, share_no))
+
+share_transfer(transfer_id PK, share_id FK → share(share_id),
+               from_membership_id FK → membership(membership_id),
+               to_membership_id FK → membership(membership_id),
+               transferred_on, reason, approved_by_id FK → person(person_id))
+
+turn(turn_id PK, circle_id FK → circle(circle_id),
+     turn_no, original_share_id FK → share(share_id),
+     current_share_id FK → share(share_id), UK (circle_id, turn_no))
+
+turn_swap(swap_id PK, circle_id FK → circle(circle_id),
+          turn_a_id FK → turn(turn_id), turn_b_id FK → turn(turn_id),
+          swapped_on, reason, agreed_by_id FK → person(person_id))
+
+round(round_id PK, circle_id FK → circle(circle_id),
+      turn_id FK,UK → turn(turn_id), round_no, due_date, pot_amount, status,
+      UK (circle_id, round_no))
+
+contribution(contribution_id PK, round_id FK → round(round_id),
+             share_id FK → share(share_id),
+             responsible_membership_id FK → membership(membership_id),
+             amount_due, UK (round_id, share_id))
+
+guarantee(guarantee_id PK, guarantor_person_id FK → person(person_id),
+          membership_id FK → membership(membership_id),
+          started_on, ended_on, status, note)
+
+payment(payment_id PK, contribution_id FK → contribution(contribution_id),
+        amount, paid_on, method, paid_by_person_id FK → person(person_id),
+        guarantee_id FK → guarantee(guarantee_id), receipt_no UK, note)
+
+penalty(penalty_id PK, contribution_id FK → contribution(contribution_id),
+        amount, reason, imposed_on, waived, waived_reason)
+
+payout(payout_id PK, round_id FK,UK → round(round_id), amount, paid_on,
+       method, received_by_person_id FK → person(person_id), note)
+
+audit_event(event_id PK, happened_at, actor_person_id FK → person(person_id),
+            action, entity, entity_id, details)
+```
+
+## 2. Keys at a glance
+
+| Relation | Primary key | Candidate / unique keys | Foreign keys |
+|----------|-------------|-------------------------|--------------|
+| person | person_id | phone, national_id | -- |
+| circle | circle_id | name | organizer_id → person |
+| membership | membership_id | (circle_id, person_id) | circle_id → circle; person_id → person |
+| share | share_id | (circle_id, share_no) | circle_id → circle; current_membership_id → membership |
+| share_transfer | transfer_id | -- | share_id → share; from/to_membership_id → membership; approved_by_id → person |
+| turn | turn_id | (circle_id, turn_no) | circle_id → circle; original/current_share_id → share |
+| turn_swap | swap_id | -- | circle_id → circle; turn_a/b_id → turn; agreed_by_id → person |
+| round | round_id | (circle_id, round_no), turn_id | circle_id → circle; turn_id → turn |
+| contribution | contribution_id | (round_id, share_id) | round_id → round; share_id → share; responsible_membership_id → membership |
+| guarantee | guarantee_id | -- | guarantor_person_id → person; membership_id → membership |
+| payment | payment_id | receipt_no | contribution_id → contribution; paid_by_person_id → person; guarantee_id → guarantee |
+| penalty | penalty_id | -- | contribution_id → contribution |
+| payout | payout_id | round_id | round_id → round; received_by_person_id → person |
+| audit_event | event_id | -- | actor_person_id → person |
+
+## 3. Why these keys
+
+- **Surrogate keys** (`*_id`) are stable even when a name changes or a receipt is renumbered, and they keep the foreign keys short. Every surrogate key is backed by a natural candidate key where one exists (phone/national ID for a person, circle name, share number within a circle, receipt number for a payment).
+- **`round.turn_id` is both UNIQUE and a foreign key**: one round pays one turn, one turn is paid by one round. This is the 1:1 relationship of the schedule.
+- **`contribution` has two "owners"**: the share (which unit owes) and the membership (who owes). They are different facts -- after a transfer the share is held by Dina but rounds 1-4 are still owed by Hana -- so both are kept, with a trigger that they belong to the same circle.
+- **`payment.guarantee_id` is nullable**: a normal payment is not covered by any guarantee; a guarantor payment must be covered by a guarantee for the owing membership (enforced by trigger `trg_guarantee_payment_valid`).
+- **`payout.round_id` is UNIQUE**: a round can be paid out once. `received_by_person_id` is not derived because the physical receiver can differ from the turn holder; query 11 checks the two agree in our data.
+
+## 4. Referential actions
+
+| Foreign key | ON DELETE | ON UPDATE | Reason |
+|-------------|-----------|-----------|--------|
+| membership → circle | CASCADE | CASCADE | A membership cannot exist without its circle. |
+| share → circle | CASCADE | CASCADE | Same. |
+| contribution → round | CASCADE | CASCADE | A contribution is a child of its round. |
+| payment → contribution | CASCADE | CASCADE | Payments are meaningless without the obligation. |
+| penalty → contribution | CASCADE | CASCADE | Same. |
+| membership → person | RESTRICT | CASCADE | Deleting a person with memberships must be refused, not silently deleted. |
+| circle → organizer | RESTRICT | CASCADE | The organizer must be a real person. |
+| share_transfer → share | CASCADE | CASCADE | History of a deleted share goes too (shares are never deleted in practice). |
+| payment.guarantee_id → guarantee | SET NULL | CASCADE | If a guarantee record is removed, the payment still exists but is no longer attributed to it. |
+| payout → round | RESTRICT | CASCADE | A paid round must not disappear. |
+
+## 5. Physical layer
+
+- Engine: SQLite 3 (file `gam3eya.db`). See `sql/01_schema.sql`.
+- Secondary indexes on all high-traffic foreign keys: `membership(person_id)`, `membership(circle_id)`, `share(current_membership_id)`, `share_transfer(share_id)`, `contribution(round_id)`, `contribution(responsible_membership_id)`, `payment(contribution_id)`, `penalty(contribution_id)`.
+- Constraints implemented in DDL: `NOT NULL`, `UNIQUE`, `CHECK` (enumerations, positive amounts, date formats, consistency of status/dropped_on and waived/waived_reason) and `FOREIGN KEY`.
+- Business rules that a CHECK cannot express are enforced with triggers: same-circle checks, transfer holder check, automatic late penalty, guarantee payment check. See `sql/01_schema.sql` lines 240-380.

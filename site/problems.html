@@ -1,0 +1,216 @@
+<!doctype html>
+<html lang="en" data-theme="auto">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="light dark">
+  <title>Problems faced · Gam'eya Model</title>
+  <meta name="description" content="Ten real problems from the build: cause, fix and lesson -- including three unsolved.">
+  <meta name="theme-color" content="#0e7c6b">
+  <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="assets/css/style.css">
+  <script>
+    /* Set the theme before first paint so there is no flash. */
+    (function () {
+      try {
+        var t = localStorage.getItem('gam3eya.theme') || 'auto';
+        document.documentElement.dataset.theme = t;
+      } catch (e) { /* private mode */ }
+    })();
+  </script>
+</head>
+<body data-page="problems">
+  <a class="skip-link" href="#main">Skip to content</a>
+  <div class="read-progress" id="read-progress" aria-hidden="true"></div>
+
+  <header class="site-header" id="site-header">
+    <div class="header-inner">
+      <a class="brand" href="index.html" aria-label="Gam'eya Model home">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 40 40" width="34" height="34" fill="none">
+            <circle cx="20" cy="20" r="15.5" stroke="currentColor" stroke-width="2.2"/>
+            <circle cx="20" cy="20" r="6.5" fill="currentColor"/>
+            <circle cx="20" cy="7.2" r="2.3" fill="currentColor"/>
+            <circle cx="29" cy="11.8" r="2.3" fill="currentColor"/>
+            <circle cx="31.1" cy="22.3" r="2.3" fill="currentColor"/>
+            <circle cx="24.5" cy="31" r="2.3" fill="currentColor"/>
+            <circle cx="14.2" cy="30.4" r="2.3" fill="currentColor"/>
+            <circle cx="8.6" cy="22.5" r="2.3" fill="currentColor"/>
+            <circle cx="10.7" cy="12" r="2.3" fill="currentColor"/>
+          </svg>
+        </span>
+        <span class="brand-text">Gam'eya <span class="brand-sub">Model</span></span>
+      </a>
+
+      <nav class="site-nav" id="site-nav" aria-label="Main">
+                <a href="index.html">Home</a>
+        <a href="model.html">Model</a>
+        <a href="database.html">Database</a>
+        <a href="queries.html">Queries</a>
+        <a href="problems.html" aria-current="page">Problems</a>
+        <a href="app.html">Demo app</a>
+        <a href="features.html">Features</a>
+        <a href="about.html">About</a>
+      </nav>
+
+      <div class="header-actions">
+        <button class="icon-btn theme-btn" id="theme-toggle" type="button" aria-label="Switch colour theme" title="Switch colour theme (T)">
+          <svg class="i i-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.6M12 18.9v2.6M2.5 12h2.6M18.9 12h2.6M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M18.7 5.3l-1.8 1.8M7.1 16.9l-1.8 1.8"/></svg>
+          <svg class="i i-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.2 14.5A8.5 8.5 0 0 1 9.5 3.8a8.5 8.5 0 1 0 10.7 10.7Z"/></svg>
+        </button>
+        <button class="icon-btn menu-btn" id="menu-toggle" type="button" aria-label="Open menu" aria-controls="site-nav" aria-expanded="false">
+          <svg class="i i-menu" viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 6.5h17M3.5 12h17M3.5 17.5h17"/></svg>
+          <svg class="i i-close" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 5 14 14M19 5 5 19"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main id="main">
+    <header class="doc-hero"><div class="doc-hero-inner"><span class="eyebrow">Deliverable 03 · Problems faced</span><h1>Problems faced</h1><p>What went wrong, why, how we fixed it and what we learned -- with the unsolved ones explained instead of hidden.</p><div class="doc-actions"><a class="btn btn-secondary" href="model.html">The model</a><a class="btn btn-ghost" href="features.html">Feature list</a></div></div></header><div class="doc-body"><article class="prose"><div class="toc">
+<ul>
+<li><a href="#p1-a-trigger-rejected-one-row-and-the-error-appeared-three-tables-later">P1. A trigger rejected one row and the error appeared three tables later</a></li>
+<li><a href="#p2-the-original-holder-of-a-transferred-share-showed-the-new-holder">P2. The "original holder" of a transferred share showed the new holder</a></li>
+<li><a href="#p3-karims-second-share-silently-belonged-to-dina">P3. Karim's second share silently belonged to Dina</a></li>
+<li><a href="#p4-a-cli-parameter-silently-became-the-number-2005">P4. A CLI parameter silently became the number 2005</a></li>
+<li><a href="#p5-paid-late-members-were-reported-as-overdue">P5. "Paid late" members were reported as "overdue"</a></li>
+<li><a href="#p6-penalty-accrual-charged-penalties-on-penalties">P6. Penalty accrual charged penalties on penalties</a></li>
+<li><a href="#p7-the-schema-could-not-stop-acquired_on-from-lying">P7. The schema could not stop acquired_on from lying</a></li>
+<li><a href="#p8-payout-receiver-vs-turn-holder-checked-by-a-query-not-by-the-database-partly-unsolved">P8. Payout receiver vs turn holder -- checked by a query, not by the database (partly unsolved)</a></li>
+<li><a href="#p9-guarantee-exposure-can-overstate-unsolved">P9. Guarantee exposure can overstate (unsolved)</a></li>
+<li><a href="#p10-money-as-real-is-not-exact-unsolved">P10. Money as REAL is not exact (unsolved)</a></li>
+</ul>
+</div>
+<h2 id="problems-faced-a-real-log">Problems Faced -- a real log</h2>
+<blockquote>
+<p>Every entry happened while building this project. Format: <strong>what went wrong → why → how we fixed it → what we learned</strong>.
+Unsolved problems are kept at the end with an explanation of why they are open.</p>
+</blockquote>
+<hr />
+<h3 id="p1-a-trigger-rejected-one-row-and-the-error-appeared-three-tables-later">P1. A trigger rejected one row and the error appeared three tables later</h3>
+<p><strong>What went wrong.</strong> Loading <code>02_seed.sql</code> failed with:</p>
+<pre><code>Error near line 108: round: turn belongs to another circle
+Error near line 128: FOREIGN KEY constraint failed
+Error near line 280: FOREIGN KEY constraint failed
+Error near line 422: FOREIGN KEY constraint failed
+</code></pre>
+<p>The last error was at the payout insert, hundreds of lines after the real mistake.</p>
+<p><strong>Why.</strong> The round rows for the second circle were generated with the tuple order <code>(turn_id, round_no)</code> swapped: <code>(rid, 2, n, 12+n, ...)</code> instead of <code>(rid, 2, 12+n, n, ...)</code>. The trigger <code>trg_round_turn_same_circle</code> correctly aborted the <strong>whole multi-row INSERT</strong> (SQLite statements are atomic). With no rounds, every contribution, payment and payout that referenced them failed its foreign key. Only the first message pointed at the truth; the rest were dominoes.</p>
+<p><strong>How we fixed it.</strong> Corrected the tuple order in <code>tools/generate_seed.py</code>, regenerated the seed, rebuilt. <code>PRAGMA foreign_key_check</code> then returned nothing.</p>
+<p><strong>What we learned.</strong> (1) A multi-row INSERT is all-or-nothing; one bad row discards the whole statement. (2) The first error is the real one, later errors are usually consequences. (3) Loading with foreign keys ON and a trigger that names the offending table saves hours compared to loading with FKs OFF and debugging wrong data later.</p>
+<hr />
+<h3 id="p2-the-original-holder-of-a-transferred-share-showed-the-new-holder">P2. The "original holder" of a transferred share showed the new holder</h3>
+<p><strong>What went wrong.</strong> In <code>v_turn_order</code>, turn 10 displayed:</p>
+<pre><code>10  share 10  Dina Rashad  agreed share 10  original holder: Dina Rashad
+</code></pre>
+<p>But the agreed order was made when <strong>Hana</strong> held share 10.</p>
+<p><strong>Why.</strong> The view joined the original share to <code>share.current_membership_id</code> -- the <em>current</em> holder. After the transfer, that is Dina. The original fact had been overwritten by the transfer trigger; current state cannot answer a historical question.</p>
+<p><strong>How we fixed it.</strong> Reconstruct the agreed holder from history:</p>
+<pre><code class="language-sql">JOIN membership om ON om.membership_id = COALESCE(
+    (SELECT st.from_membership_id FROM share_transfer st
+      WHERE st.share_id = os.share_id
+      ORDER BY st.transferred_on, st.transfer_id LIMIT 1),
+    os.current_membership_id)
+</code></pre>
+<p>Turn 10 now shows Hana as original holder and Dina as current holder.</p>
+<p><strong>What we learned.</strong> If a row is updated, the old value must live somewhere else (a transfer log, an audit log) or it is gone. Any view that mixes "today" with "at the time" must say which one it means.</p>
+<hr />
+<h3 id="p3-karims-second-share-silently-belonged-to-dina">P3. Karim's second share silently belonged to Dina</h3>
+<p><strong>What went wrong.</strong> Query 9 (who holds more than one share) returned nobody, and the turn order showed Dina holding shares 10 and 12. The story says Karim holds two shares.</p>
+<p><strong>Why.</strong> Share 12 was seeded with <code>current_membership_id = 12</code>, and membership 12 is Dina -- a copy-paste consequence of using the share number as the membership number. Nothing in the database forbade it: Dina legitimately holds share 10 (after the transfer) and could hold another. The error was in the <em>data</em>, not the schema.</p>
+<p><strong>How we fixed it.</strong> Introduced an explicit <code>share_holder</code> map in the generator (<code>share_holder[12] = 11</code>), fixed the responsible membership of Karim's contributions and the payer of his payments, rebuilt, and verified with query 9 (<code>Karim Fouad | 2 shares | 11, 12</code>).</p>
+<p><strong>What we learned.</strong> Generating rows from a single implicit convention ("share number = membership number") is dangerous the moment the convention is not true. One explicit map, plus a query that checks the expected business fact, is better than eyeballing.</p>
+<hr />
+<h3 id="p4-a-cli-parameter-silently-became-the-number-2005">P4. A CLI parameter silently became the number 2005</h3>
+<p><strong>What went wrong.</strong> Query 4 returned only one member. Most overdue contributions were classified as <code>pending</code>.</p>
+<p><strong>Why.</strong> The queries file started with:</p>
+<pre><code>.param set :as_of 2026-12-09
+</code></pre>
+<p>The sqlite3 CLI evaluates a parameter value as an <strong>SQL expression</strong> when it can. <code>2026-12-09</code> is arithmetic: <code>2026 - 12 - 9 = 2005</code>. Every comparison <code>:as_of &gt; due_date</code> compared the integer 2005 with a date string and was false. No error, no warning.</p>
+<p><strong>How we fixed it.</strong></p>
+<pre><code>.param set :as_of date('2026-12-09')
+</code></pre>
+<p>and a check <code>SELECT :as_of, typeof(:as_of)</code> (text, <code>2026-12-09</code>). Query 4 then classified all 10 members with late/overdue items.</p>
+<p><strong>What we learned.</strong> Never trust implicit type conversion, especially in a CLI convenience feature. Check <code>typeof()</code> of every parameter once, and keep a small query whose output visibly depends on it.</p>
+<hr />
+<h3 id="p5-paid-late-members-were-reported-as-overdue">P5. "Paid late" members were reported as "overdue"</h3>
+<p><strong>What went wrong.</strong> Query 4 showed Khaled with 0 late-but-paid contributions, although he had paid four contributions after their due date.</p>
+<p><strong>Why.</strong> The classifier looked at <code>balance</code>, which is <code>amount_due + penalties - payments</code>. A member who paid the full 1,000 but still owed a 120 penalty had <code>balance &gt; 0</code>, so he fell into the "overdue" branch even though the contribution itself was paid. Principal and penalty were mixed into one number.</p>
+<p><strong>How we fixed it.</strong> Classify on principal (<code>amount_paid &gt;= amount_due</code>) and report penalties separately:</p>
+<pre><code class="language-sql">WHEN b.amount_paid &gt;= b.amount_due AND b.last_paid_on &gt; b.due_date THEN 'paid_late'
+WHEN b.amount_paid &gt;= b.amount_due THEN 'paid_on_time'
+WHEN b.amount_paid &gt; 0 AND :as_of &gt; b.due_date THEN 'partial_overdue'
+...
+</code></pre>
+<p>Khaled now has 4 late-but-paid and 2 overdue.</p>
+<p><strong>What we learned.</strong> A "balance" is a convenience, not a definition. When a question mentions <em>payment</em> or <em>lateness</em>, answer it with the payment amounts, and keep penalties as a separate measure. The same trap appears in query 1 (fully paid <em>including</em> penalties is a stricter, documented choice).</p>
+<hr />
+<h3 id="p6-penalty-accrual-charged-penalties-on-penalties">P6. Penalty accrual charged penalties on penalties</h3>
+<p><strong>What went wrong.</strong> Part B of query 10 showed Dina accruing a 300 EGP penalty for round 8 even though her round-8 contribution was fully paid -- she only had an unpaid 60 EGP penalty.</p>
+<p><strong>Why.</strong> The query filtered on <code>balance &gt; 0</code>. A penalty-only balance is positive, so it looked like an unpaid contribution, and days overdue were multiplied by the daily rate again.</p>
+<p><strong>How we fixed it.</strong> Restrict accrual to unpaid principal: <code>WHERE b.amount_paid &lt; b.amount_due</code>. Penalty-only rows disappear; genuine unpaid rounds remain.</p>
+<p><strong>What we learned.</strong> Every calculated charge needs an explicit <em>base</em>. "Unpaid" for the principal and "unpaid" for the penalty are two different predicates that happen to share a number.</p>
+<hr />
+<h3 id="p7-the-schema-could-not-stop-acquired_on-from-lying">P7. The schema could not stop <code>acquired_on</code> from lying</h3>
+<p><strong>What went wrong.</strong> The <code>share.acquired_on</code> column was meant to say when a share was created, but the transfer trigger updated it to the transfer date. Two meanings shared one column.</p>
+<p><strong>Why.</strong> The trigger had to keep the holder and the "since when" together, and the column name did not express that.</p>
+<p><strong>How we fixed it.</strong> Renamed the column to <code>holder_since</code>, documented it as "when the current holder got the share", and kept the full history in <code>share_transfer</code>. No data was lost; the meaning became explicit.</p>
+<p><strong>What we learned.</strong> Column names are part of the model. If a trigger rewrites a value, the column is a <em>state</em> (holder since), not an <em>origin</em> (created on). Rename before someone writes a report on the wrong meaning.</p>
+<hr />
+<h3 id="p8-payout-receiver-vs-turn-holder-checked-by-a-query-not-by-the-database-partly-unsolved">P8. Payout receiver vs turn holder -- checked by a query, not by the database (partly unsolved)</h3>
+<p><strong>What went wrong.</strong> A payout could name a receiver who is not the holder of that round's turn, and no constraint would complain.</p>
+<p><strong>Why.</strong> The turn order is <em>history</em>: a swap applied after a payout must not rewrite who already received the money. The database stores only the live order (<code>turn.current_share_id</code>), not the order as of each payout date, so a constraint comparing payout to today's turn would reject correct historical payouts or accept wrong ones depending on the date.</p>
+<p><strong>What we did.</strong> Recorded <code>payout.received_by_person_id</code> explicitly, documented that the physical receiver may differ (a spouse can collect the cash), and added query 11 which checks today's consistency (0 violations on our data). The rule "if the receiver is not the turn holder, a reason must be in <code>payout.note</code>" is a business rule, not enforced.</p>
+<p><strong>Why it is still open.</strong> Enforcing it needs a temporal table (<code>turn_order_history</code> with valid-from/valid-to dates) or a trigger that captures the turn holder at payout time into the payout row. That is a real design extension, not a patch. We left it as a documented limitation.</p>
+<hr />
+<h3 id="p9-guarantee-exposure-can-overstate-unsolved">P9. Guarantee exposure can overstate (unsolved)</h3>
+<p><strong>What went wrong.</strong> <code>v_guarantee_exposure</code> sums the guaranteed member's <strong>whole</strong> outstanding balance, even for rounds outside the guarantee period.</p>
+<p><strong>Why.</strong> A guarantee has a period (<code>started_on</code>, <code>ended_on</code>), while contributions have their own due dates. The view joins them without a date comparison; that requires deciding whether a guarantee covers rounds <em>due</em> in the period or <em>unpaid</em> in the period.</p>
+<p><strong>What we did.</strong> Documented the limitation and kept the view useful as an upper bound. In our data the released guarantee shows 0 because that circle is fully paid, but the view would overstate in a messy circle.</p>
+<p><strong>Why it is still open.</strong> The business rule is not in the story ("does a guarantee cover a round that was due before it started but is still unpaid?"). It needs a client answer before it can be coded.</p>
+<hr />
+<h3 id="p10-money-as-real-is-not-exact-unsolved">P10. Money as REAL is not exact (unsolved)</h3>
+<p><strong>What went wrong.</strong> Amounts such as 0.10 cannot be represented exactly in binary floating point; totals can show 999.9999999999999 before formatting.</p>
+<p><strong>Why.</strong> <code>REAL</code> is an IEEE-754 double. The schema uses <code>REAL</code> for readability (<code>1000.0</code> instead of <code>100000</code>).</p>
+<p><strong>What we did.</strong> All output is formatted with <code>printf('%,.2f', ...)</code>, and the sample amounts are whole EGP so no visible error occurs. The production alternative is integer piasters (<code>amount_piastres INTEGER</code>) with formatting at the edge.</p>
+<p><strong>Why it is still open.</strong> Changing the money type touches every table, query, view and the web app; it is the right call for a real system but a large refactor for this teaching model. Documented as a known limitation in the solution document (D11).</p></article></div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <div class="footer-brand">
+        <span class="brand-text">Gam'eya <span class="brand-sub">Model</span></span>
+        <p>An information-modeling study of rotating savings circles: 14 relations in 3NF, 12 proof queries and an interactive ledger.</p>
+      </div>
+      <div class="footer-col">
+        <h3>Project</h3>
+        <a href="model.html">Solution document</a>
+        <a href="database.html">Database design</a>
+        <a href="queries.html">Query results</a>
+        <a href="problems.html">Problems faced</a>
+      </div>
+      <div class="footer-col">
+        <h3>Explore</h3>
+        <a href="app.html">Demo app</a>
+        <a href="features.html">Feature list</a>
+        <a href="about.html">About &amp; credits</a>
+        <a href="https://github.com/Ahmedbakr78" target="_blank" rel="noopener">GitHub</a>
+      </div>
+      <div class="footer-col">
+        <h3>Built with</h3>
+        <span>SQLite 3 · vanilla HTML/CSS/JS</span>
+        <span>No frameworks, no trackers</span>
+        <span class="footer-badge">3NF · tested</span>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span>© 2026 Ahmed Abobakr · Information Modeling project</span>
+      <span>Light &amp; dark · mobile-first · no visible scrollbars</span>
+    </div>
+  </footer>
+
+  <div class="toast-stack" id="toast-stack" aria-live="polite"></div>
+  <script src="assets/js/site.js"></script>
+  
+</body>
+</html>
