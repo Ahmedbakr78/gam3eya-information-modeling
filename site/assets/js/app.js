@@ -56,9 +56,18 @@
   function num(n) {
     return new Intl.NumberFormat('en-EG', { maximumFractionDigits: 2 }).format(n || 0);
   }
+  function shortNum(n) {
+    var abs = Math.abs(n || 0);
+    if (abs >= 995000) return (n / 1000000).toFixed(abs >= 10000000 ? 0 : 1) + 'M';
+    if (abs >= 1000) return (n / 1000).toFixed(abs >= 100000 ? 0 : 1) + 'k';
+    return String(Math.round(n || 0));
+  }
   function money(n) {
     var v = n || 0;
     var label = prefs && prefs.currency === 'ar' ? 'ج.م' : 'EGP';
+    if (prefs && prefs.compactMoney && Math.abs(v) >= 1000) {
+      return (v < 0 ? '-' : '') + label + ' ' + shortNum(Math.abs(v));
+    }
     return (v < 0 ? '-' : '') + label + ' ' + num(Math.abs(v));
   }
   function fmtDate(iso) {
@@ -69,7 +78,10 @@
     return d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
   }
   function dayDiff(a, b) { return Math.round((new Date(b) - new Date(a)) / 86400000); }
-  function todayIso() { return new Date().toISOString().slice(0, 10); }
+  function todayIso() {
+    var d = new Date();
+    return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+  }
   function initials(name) {
     return String(name || '?').split(/\s+/).slice(0, 2).map(function (w) { return w[0]; }).join('').toUpperCase();
   }
@@ -97,7 +109,26 @@
     clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
     coins: '<circle cx="8" cy="8" r="6"/><path d="M18.1 10.4a6 6 0 1 1-7.7 7.7"/>',
     book: '<path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V4a2 2 0 0 0-2-2H6.5A2.5 2.5 0 0 0 4 4.5Z"/><path d="M4 19.5A2.5 2.5 0 0 0 6.5 22H20v-5"/>',
-    spark: '<path d="m12 3 1.9 5.6L19.5 10l-5.6 1.9L12 17.5l-1.9-5.6L4.5 10l5.6-1.4Z"/><path d="M19 15l.8 2.4L22 18l-2.2.6L19 21l-.8-2.4L16 18l2.2-.6Z"/>'
+    spark: '<path d="m12 3 1.9 5.6L19.5 10l-5.6 1.9L12 17.5l-1.9-5.6L4.5 10l5.6-1.4Z"/><path d="M19 15l.8 2.4L22 18l-2.2.6L19 21l-.8-2.4L16 18l2.2-.6Z"/>',
+    activity: '<path d="M22 12h-4l-3 9L9 3l-3 9H2"/>',
+    filter: '<path d="M22 3H2l8 9.5V19l4 2v-8.5Z"/>',
+    sort: '<path d="M11 5h10M11 9h7M11 13h4M3 17l3 3 3-3M6 18V4"/>',
+    info: '<circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/>',
+    copy: '<rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>',
+    database: '<ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v6c0 1.7 3.6 3 8 3s8-1.3 8-3V5M4 11v6c0 1.7 3.6 3 8 3s8-1.3 8-3v-6"/>',
+    refresh: '<path d="M21 12a9 9 0 1 1-2.6-6.4M21 3v6h-6"/>',
+    eye: '<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/>',
+    key: '<circle cx="7.5" cy="15.5" r="5.5"/><path d="m11.5 11.5 9-9M17 6l3 3M14 9l3 3"/>',
+    layers: '<path d="m12 2 9 5-9 5-9-5Z"/><path d="m3 12 9 5 9-5M3 17l9 5 9-5"/>',
+    archive: '<rect x="3" y="3" width="18" height="5" rx="1"/><path d="M5 8v11a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8M10 12h4"/>',
+    zap: '<path d="M13 2 3 14h7l-1 8 10-12h-7l1-8Z"/>',
+    palette: '<path d="M12 3a9 9 0 1 0 0 18h1.5a2.5 2.5 0 0 0 0-5H12a2 2 0 0 1 0-4h5a4 4 0 0 0 4-4c0-3-4-5-9-5Z"/><circle cx="7.5" cy="10.5" r="1"/><circle cx="9.5" cy="6.5" r="1"/><circle cx="14.5" cy="6.5" r="1"/>',
+    sun: '<circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.6M12 18.9v2.6M2.5 12h2.6M18.9 12h2.6M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M18.7 5.3l-1.8 1.8M7.1 16.9l-1.8 1.8"/>',
+    moon: '<path d="M20.2 14.5A8.5 8.5 0 0 1 9.5 3.8a8.5 8.5 0 1 0 10.7 10.7Z"/>',
+    type: '<path d="M4 7V4h16v3M9 20h6M12 4v16"/>',
+    list: '<path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/>',
+    more: '<circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/>',
+    external: '<path d="M15 3h6v6M10 14 21 3M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/>'
   };
   function icon(name, cls) {
     return '<svg class="' + (cls || 'i') + '" viewBox="0 0 24 24" aria-hidden="true">' + (ICONS[name] || '') + '</svg>';
@@ -201,6 +232,7 @@
         db = new SQL.Database();
         run(APP_SQL.schema);
         run('PRAGMA foreign_keys = ON;');
+        persist();
       }
     } else {
       db = new SQL.Database();
@@ -212,17 +244,24 @@
     var stamp = document.getElementById('save-state');
     if (stamp) stamp.textContent = 'SQLite ready · ' + new Date().toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' });
     // small console handle for power users and automated checks
-    window.Gam3eyaApp = { query: query, exportDb: function () { return db.export(); } };
+    window.Gam3eyaApp = {
+      query: query, run: run, exportDb: function () { return db.export(); },
+      views: VIEWS, prefs: prefs,
+      refresh: function () { loadState(); recompute(); renderApp(); },
+      open: function (view) { if (VIEWS[view]) { prefs.view = view; renderApp(); } }
+    };
   }
 
   var prefs = Object.assign({
     view: 'dashboard',
+    startView: 'last',
     circleId: 1,
     statementMembership: 9,
     asOf: todayIso(),
     accent: 'teal',
     density: 'comfortable',
     motion: 'off',
+    contrast: 'normal',
     compactMoney: false,
     overdueHighlight: true,
     confirmActions: true,
@@ -231,6 +270,7 @@
     zebra: false,
     showCounts: true,
     stickySidebar: true,
+    pageSize: 100,
     profile: { name: 'Sanaa Abdel-Rahman', role: 'Organizer', phone: '01000000013' }
   }, loadJson(PREFS_KEY) || {});
 
@@ -240,7 +280,7 @@
     D = { idx: {}, balances: new Map(), memberBalance: new Map(), potReceived: new Map(),
           payByContribution: new Map(), penByContribution: new Map(),
           contribByRound: new Map(), contribByMembership: new Map(), shareByMembership: new Map(),
-          turns: [], guaranteeExposure: new Map() };
+          turns: [], guaranteeExposure: new Map(), circleOutstanding: new Map(), sharesByCircle: new Map() };
 
     TABLES.forEach(function (t) {
       D.idx[t] = new Map(state[t].map(function (r) { return [r[PK[t]], r]; }));
@@ -257,7 +297,8 @@
       var round = D.idx.round.get(c.round_id);
       var share = D.idx.share.get(c.share_id);
       var mem = D.idx.membership.get(c.responsible_membership_id);
-      var person = D.idx.person.get(mem.person_id);
+      if (!round || !share || !mem) return;
+      var person = D.idx.person.get(mem.person_id) || { full_name: 'Unknown', person_id: null };
       var paid = sum(pays, function (p) { return p.amount; });
       var pen = sum(pens.filter(function (p) { return !p.waived; }), function (p) { return p.amount; });
       var last = pays.reduce(function (m, p) { return !m || p.paid_on > m ? p.paid_on : m; }, null);
@@ -278,6 +319,7 @@
 
     state.payout.forEach(function (po) {
       var round = D.idx.round.get(po.round_id);
+      if (!round) return;
       var key = po.received_by_person_id + ':' + round.circle_id;
       D.potReceived.set(key, (D.potReceived.get(key) || 0) + po.amount);
     });
@@ -285,25 +327,37 @@
     state.turn.forEach(function (t) {
       var cur = D.idx.share.get(t.current_share_id);
       var org = D.idx.share.get(t.original_share_id);
+      if (!cur) return;
       var curMem = D.idx.membership.get(cur.current_membership_id);
+      if (!curMem) return;
       var orgMem = org ? D.idx.membership.get(org.current_membership_id) : null;
       // agreed holder: membership before the first transfer of that share
-      var firstTransfer = state.share_transfer.filter(function (x) { return x.share_id === org.share_id; })
-        .sort(function (a, b) { return a.transferred_on < b.transferred_on ? -1 : 1; })[0];
+      var firstTransfer = org ? state.share_transfer.filter(function (x) { return x.share_id === org.share_id; })
+        .sort(function (a, b) { return a.transferred_on < b.transferred_on ? -1 : 1; })[0] : null;
       if (firstTransfer) orgMem = D.idx.membership.get(firstTransfer.from_membership_id);
       var swaps = state.turn_swap.filter(function (s) { return s.turn_a_id === t.turn_id || s.turn_b_id === t.turn_id; });
       D.turns.push({
         turn: t, circle: D.idx.circle.get(t.circle_id), share: cur, membership: curMem,
-        person: D.idx.person.get(curMem.person_id), originalPerson: orgMem ? D.idx.person.get(orgMem.person_id) : null,
+        person: D.idx.person.get(curMem.person_id) || { full_name: 'Unknown', person_id: null },
+        originalPerson: orgMem ? D.idx.person.get(orgMem.person_id) : null,
         originalShare: org, swaps: swaps
       });
     });
 
     state.guarantee.forEach(function (g) {
-      var mem = D.idx.membership.get(g.membership_id);
       var mb = D.memberBalance.get(g.membership_id) || { outstanding: 0 };
       var covered = sum(state.payment.filter(function (p) { return p.guarantee_id === g.guarantee_id; }), function (p) { return p.amount; });
       D.guaranteeExposure.set(g.guarantee_id, { memberOutstanding: mb.outstanding, covered: covered });
+    });
+
+    state.membership.forEach(function (m) {
+      var mb = D.memberBalance.get(m.membership_id);
+      if (!mb) return;
+      D.circleOutstanding.set(m.circle_id, (D.circleOutstanding.get(m.circle_id) || 0) + mb.outstanding);
+    });
+
+    state.share.forEach(function (s) {
+      D.sharesByCircle.set(s.circle_id, (D.sharesByCircle.get(s.circle_id) || 0) + 1);
     });
   }
 
@@ -342,6 +396,8 @@
     root.dataset.motion = prefs.motion;
     root.dataset.zebra = prefs.zebra ? 'on' : 'off';
     root.dataset.sidebar = prefs.stickySidebar ? 'sticky' : 'flow';
+    root.dataset.overdue = prefs.overdueHighlight ? 'on' : 'off';
+    root.dataset.contrast = prefs.contrast || 'normal';
     var mode = window.Gam3eyaTheme ? window.Gam3eyaTheme.effective() : 'light';
     var set = (ACCENTS[prefs.accent] || ACCENTS.teal)[mode] || ACCENTS.teal.light;
     root.style.setProperty('--accent', set[0]);
@@ -350,13 +406,16 @@
   }
 
   /* ---------- shared UI pieces ---------- */
-  function kpi(label, value, sub, cls) {
-    return '<div class="kpi ' + (cls || '') + '"><span class="kpi-label">' + esc(label) + '</span>' +
+  function kpi(label, value, sub, cls, ico) {
+    return '<div class="kpi ' + (cls || '') + '">' +
+      '<div class="kpi-top"><span class="kpi-label">' + esc(label) + '</span>' +
+      (ico ? '<span class="kpi-ico" aria-hidden="true">' + icon(ico) + '</span>' : '') + '</div>' +
       '<span class="kpi-value">' + value + '</span>' +
       (sub ? '<span class="kpi-sub">' + sub + '</span>' : '') + '</div>';
   }
-  function panel(title, body, headExtra, flush) {
-    return '<section class="panel"><div class="panel-head"><h3>' + title + '</h3>' +
+  function panel(title, body, headExtra, flush, ico) {
+    return '<section class="panel"><div class="panel-head"><h3>' +
+      (ico ? icon(ico, 'i i-sm panel-ico') : '') + title + '</h3>' +
       (headExtra || '') + '</div><div class="panel-body' + (flush ? ' flush' : '') + '">' + body + '</div></section>';
   }
   function avatar(person, cls) {
@@ -366,13 +425,20 @@
     return '<div class="member-cell">' + avatar(person) + '<div><b>' + esc(person.full_name) + '</b>' +
       (sub ? '<span>' + esc(sub) + '</span>' : '') + '</div></div>';
   }
-  function badge(text, kind) {
-    return '<span class="chip ' + (kind ? 'chip-' + kind : '') + '">' + esc(text) + '</span>';
+  function badge(text, kind, ico) {
+    return '<span class="chip ' + (kind ? 'chip-' + kind : '') + '">' +
+      (ico ? icon(ico, 'i i-sm') : '') + esc(text) + '</span>';
   }
   function stateBadge(s) {
-    var map = { paid_late: ['late, paid', 'gold'], paid_on_time: ['paid', 'ok'], partial_overdue: ['partial · overdue', 'danger'], unpaid_overdue: ['overdue', 'danger'], pending: ['pending', ''] };
-    var m = map[s] || ['--', ''];
-    return badge(m[0], m[1]);
+    var map = {
+      paid_late: ['late, paid', 'gold', 'clock'],
+      paid_on_time: ['paid', 'ok', 'check'],
+      partial_overdue: ['partial · overdue', 'danger', 'coins'],
+      unpaid_overdue: ['overdue', 'danger', 'alert'],
+      pending: ['pending', '', 'clock']
+    };
+    var m = map[s] || ['--', '', null];
+    return badge(m[0], m[1], m[2]);
   }
   function emptyState(title, sub) {
     return '<div class="empty-state">' + icon('search') + '<b>' + esc(title) + '</b><span>' + esc(sub || '') + '</span></div>';
@@ -388,6 +454,7 @@
     guarantees: { title: 'Guarantees', icon: 'shield', render: viewGuarantees },
     statements: { title: 'Statements', icon: 'file', render: viewStatements },
     proofs: { title: 'Proofs (Q1-Q4)', icon: 'check', render: viewProofs },
+    activity: { title: 'Activity log', icon: 'activity', render: viewActivity },
     account: { title: 'Account & settings', icon: 'settings', render: viewAccount }
   };
 
@@ -397,48 +464,12 @@
   function sharesOfCircle() { return state.share.filter(function (s) { return s.circle_id === prefs.circleId; }); }
   function paymentCircle(p) {
     var c = D.idx.contribution.get(p.contribution_id);
-    return c ? D.idx.round.get(c.round_id).circle_id : null;
+    var r = c ? D.idx.round.get(c.round_id) : null;
+    return r ? r.circle_id : null;
   }
 
   /* Dashboard ------------------------------------------------------------- */
   /* ---------- mini charts: inline SVG, no dependencies ---------- */
-  var CHART_COLORS = {
-    accent: 'var(--accent)', ok: 'var(--ok)', gold: 'var(--gold)', danger: 'var(--danger)',
-    muted: 'var(--border-strong)', blue: '#5b7bd5', plum: '#8a5bd5', orange: '#d97b29'
-  };
-  function shortMoney(n) {
-    if (Math.abs(n) >= 1000000) return (n / 1000000).toFixed(1) + 'M';
-    if (Math.abs(n) >= 1000) return Math.round(n / 1000) + 'k';
-    return String(Math.round(n));
-  }
-  function donut(segments, opts) {
-    opts = opts || {};
-    var size = opts.size || 132, stroke = opts.stroke || 15;
-    var r = (size - stroke) / 2, c = size / 2;
-    var total = sum(segments, function (s) { return s.value; }) || 1;
-    var circ = 2 * Math.PI * r, off = 0;
-    var rings = segments.map(function (s) {
-      var dash = (s.value / total) * circ;
-      var seg = '<circle cx="' + c + '" cy="' + c + '" r="' + r + '" fill="none" stroke="' + s.color +
-        '" stroke-width="' + stroke + '" stroke-dasharray="' + dash.toFixed(2) + ' ' + (circ - dash).toFixed(2) +
-        '" stroke-dashoffset="' + (-off).toFixed(2) + '"><title>' +
-        esc(s.label + ': ' + (opts.fmt ? opts.fmt(s.value) : s.value)) + '</title></circle>';
-      off += dash;
-      return seg;
-    }).join('');
-    var mid = opts.center
-      ? '<text x="' + c + '" y="' + (c - 1) + '" text-anchor="middle" class="donut-value">' + esc(opts.center) + '</text>' +
-        (opts.centerSub ? '<text x="' + c + '" y="' + (c + 14) + '" text-anchor="middle" class="donut-sub">' + esc(opts.centerSub) + '</text>' : '')
-      : '';
-    var legend = '<ul class="legend">' + segments.map(function (s) {
-      return '<li><i style="background:' + s.color + '"></i><span>' + esc(s.label) + '</span><b>' +
-        esc(opts.fmt ? opts.fmt(s.value) : s.value) + '</b></li>';
-    }).join('') + '</ul>';
-    return '<div class="donut-wrap"><svg viewBox="0 0 ' + size + ' ' + size + '" width="' + size + '" height="' + size +
-      '" role="img" aria-label="' + esc(opts.aria || 'donut chart') + '">' +
-      '<circle cx="' + c + '" cy="' + c + '" r="' + r + '" fill="none" stroke="var(--surface-2)" stroke-width="' + stroke + '"/>' +
-      '<g transform="rotate(-90 ' + c + ' ' + c + ')">' + rings + '</g>' + mid + '</svg>' + legend + '</div>';
-  }
   function lineChart(labels, series, opts) {
     opts = opts || {};
     var w = opts.width || 460, h = opts.height || 150, pad = 8, padB = 18;
@@ -470,33 +501,6 @@
     return '<svg class="line-chart" viewBox="0 0 ' + w + ' ' + h + '" role="img" aria-label="' +
       esc(opts.aria || 'line chart') + '">' + body + ticks + '</svg>' + legend;
   }
-  function stackedBars(rows, opts) {
-    opts = opts || {};
-    var max = Math.max.apply(null, rows.map(function (r) {
-      return sum(r.parts, function (p) { return p.value; });
-    }).concat([1]));
-    var bars = rows.map(function (r) {
-      var inner = r.parts.filter(function (p) { return p.value > 0; }).map(function (p) {
-        return '<i style="width:' + (p.value / max * 100).toFixed(2) + '%;background:' + p.color + '" title="' +
-          esc(r.label + ' · ' + p.name + ': ' + (opts.fmt ? opts.fmt(p.value) : p.value)) + '"></i>';
-      }).join('');
-      return '<div class="stack-row"><span class="stack-label">' + esc(r.label) + '</span><span class="stack-track">' + inner + '</span></div>';
-    }).join('');
-    var keys = rows.length ? rows[0].parts.map(function (p) {
-      return '<span class="key"><i style="background:' + p.color + '"></i>' + esc(p.name) + '</span>';
-    }).join('') : '';
-    return '<div class="stacked">' + bars + '</div><div class="legend-inline">' + keys + '</div>';
-  }
-  function hbars(items, opts) {
-    opts = opts || {};
-    var max = Math.max.apply(null, items.map(function (i) { return i.value; }).concat([1]));
-    return '<div class="hbars">' + items.map(function (it) {
-      return '<div class="hbar"><span class="hbar-label" title="' + esc(it.label) + '">' + esc(it.label) + '</span>' +
-        '<span class="hbar-track"><i style="width:' + (it.value / max * 100).toFixed(1) + '%;background:' +
-        (it.color || 'var(--accent)') + '"></i></span>' +
-        '<b class="hbar-value">' + esc(opts.fmt ? opts.fmt(it.value) : it.value) + '</b></div>';
-    }).join('') + '</div>';
-  }
   function gauge(pct, opts) {
     opts = opts || {};
     var size = opts.size || 118, stroke = opts.stroke || 12;
@@ -511,19 +515,6 @@
       '<text x="' + c + '" y="' + (c + 1) + '" text-anchor="middle" class="donut-value">' + Math.round(p) + '%</text>' +
       '<text x="' + c + '" y="' + (c + 15) + '" text-anchor="middle" class="donut-sub">' + esc(opts.label || '') + '</text></svg>';
   }
-  function heatmap(rowLabels, colLabels, cellFn, opts) {
-    opts = opts || {};
-    var head = '<tr><th></th>' + colLabels.map(function (c) { return '<th>' + esc(c) + '</th>'; }).join('') + '</tr>';
-    var body = rowLabels.map(function (r, ri) {
-      return '<tr><th>' + esc(r) + '</th>' + colLabels.map(function (c, ci) {
-        var cell = cellFn(ri, ci);
-        return '<td><span class="hm ' + (cell.cls || '') + '" title="' + esc(cell.title) + '"></span></td>';
-      }).join('') + '</tr>';
-    }).join('');
-    return '<div class="heatmap-wrap"><table class="heatmap"><thead>' + head + '</thead><tbody>' + body + '</tbody></table></div>' +
-      (opts.legend || '');
-  }
-
   /* ---------- small chart helpers ---------- */
   function donut(segments, center, sub) {
     var total = sum(segments, function (s) { return s.value; });
@@ -576,18 +567,18 @@
     var current = rounds.filter(function (r) { return r.status === 'collecting'; })[0] ||
       rounds.filter(function (r) { return r.status === 'scheduled'; })[0] || rounds[rounds.length - 1];
     var currentContribs = current ? (D.contribByRound.get(current.round_id) || []) : [];
-    var currentPaid = currentContribs.filter(function (x) { return D.balances.get(x.contribution_id).paid > 0; }).length;
-    var currentCollected = sum(currentContribs, function (x) { return D.balances.get(x.contribution_id).paid; });
+    var currentPaid = currentContribs.filter(function (x) { return (D.balances.get(x.contribution_id) || { paid: 0 }).paid > 0; }).length;
+    var currentCollected = sum(currentContribs, function (x) { return (D.balances.get(x.contribution_id) || { paid: 0 }).paid; });
     var outstanding = sum(mems, function (m) { var b = D.memberBalance.get(m.membership_id); return b ? b.outstanding : 0; });
-    var potPaid = sum(state.payout.filter(function (p) { return D.idx.round.get(p.round_id).circle_id === c.circle_id; }), function (p) { return p.amount; });
+    var potPaid = sum(state.payout.filter(function (p) { var r = D.idx.round.get(p.round_id); return r && r.circle_id === c.circle_id; }), function (p) { return p.amount; });
     var closed = rounds.filter(function (r) { return r.status === 'closed'; });
     var shortfall = sum(closed, function (r) {
-      var collected = sum(D.contribByRound.get(r.round_id) || [], function (x) { return D.balances.get(x.contribution_id).paid; });
+      var collected = sum(D.contribByRound.get(r.round_id) || [], function (x) { return (D.balances.get(x.contribution_id) || { paid: 0 }).paid; });
       return Math.max(0, r.pot_amount - collected);
     });
     var closedPot = sum(closed, function (r) { return r.pot_amount; });
     var closedCollected = sum(closed, function (r) {
-      return sum(D.contribByRound.get(r.round_id) || [], function (x) { return D.balances.get(x.contribution_id).paid; });
+      return sum(D.contribByRound.get(r.round_id) || [], function (x) { return (D.balances.get(x.contribution_id) || { paid: 0 }).paid; });
     });
     var collectionRate = closedPot ? Math.round(closedCollected / closedPot * 100) : 100;
     var circlePayments = state.payment.filter(function (p) { return paymentCircle(p) === c.circle_id; });
@@ -602,18 +593,18 @@
     var dbRows = TABLES.reduce(function (n, t) { return n + state[t].length; }, 0);
     html += '<div class="live-strip"><span class="live-dot" aria-hidden="true"></span><b>Live</b>' +
       '<span class="muted">SQLite · ' + num(dbRows) + ' rows · ' + TABLES.length + ' tables · as of ' + fmtDate(prefs.asOf) + '</span>' +
-      '<button class="btn btn-ghost btn-sm" data-action="refresh">' + icon('clock', 'i i-sm') + ' Refresh from database</button></div>';
+      '<button class="btn btn-ghost btn-sm" data-action="refresh">' + icon('refresh', 'i i-sm') + ' Refresh from database</button></div>';
 
     // --- KPIs ---
     html += '<div class="kpi-grid">' +
-      kpi('Shares', shares.length, mems.length + ' members · ' + c.name, 'is-accent') +
-      kpi('Pot per round', money(c.monthly_contribution * shares.length), 'fixed commitment') +
-      kpi('Collected this round', money(currentCollected), current ? 'round ' + current.round_no + ' · ' + currentPaid + '/' + currentContribs.length + ' paid' : '--', currentCollected < (current ? current.pot_amount : 0) ? 'is-danger' : '') +
-      kpi('Outstanding', money(outstanding), 'contributions + penalties') +
-      kpi('Pot paid out', money(potPaid), state.payout.length + ' payouts in total') +
-      kpi('Organizer shortfall', money(shortfall), 'covered on closed rounds', shortfall > 0 ? 'is-danger' : '') +
-      kpi('On-time rate', onTimeRate + '%', onTimeCount + ' of ' + circlePayments.length + ' payments') +
-      kpi('Guarantor cover', money(guaranteeCover), 'paid by guarantors') +
+      kpi('Shares', shares.length, mems.length + ' members · ' + c.name, 'is-accent', 'layers') +
+      kpi('Pot per round', money(c.monthly_contribution * shares.length), 'fixed commitment', '', 'coins') +
+      kpi('Collected this round', money(currentCollected), current ? 'round ' + current.round_no + ' · ' + currentPaid + '/' + currentContribs.length + ' paid' : '--', currentCollected < (current ? current.pot_amount : 0) ? 'is-danger' : '', 'wallet') +
+      kpi('Outstanding', money(outstanding), 'contributions + penalties', '', 'alert') +
+      kpi('Pot paid out', money(potPaid), state.payout.length + ' payouts in total', '', 'archive') +
+      kpi('Organizer shortfall', money(shortfall), 'covered on closed rounds', shortfall > 0 ? 'is-danger' : '', 'coins') +
+      kpi('On-time rate', onTimeRate + '%', onTimeCount + ' of ' + circlePayments.length + ' payments', '', 'clock') +
+      kpi('Guarantor cover', money(guaranteeCover), 'paid by guarantors', '', 'shield') +
       '</div>';
 
     // --- current round + turn order ---
@@ -640,14 +631,14 @@
     }).join('') + '</div>';
 
     html += '<div class="two-col">' +
-      panel('Current round', currentPanel) +
-      panel('Turn order after swaps', turnList, '<button class="btn btn-secondary btn-sm" data-action="swap-open">' + icon('swap', 'i i-sm') + ' Swap turns</button>') +
+      panel('Current round', currentPanel, '', false, 'calendar') +
+      panel('Turn order after swaps', turnList, '<button class="btn btn-secondary btn-sm" data-action="swap-open">' + icon('swap', 'i i-sm') + ' Swap turns</button>', false, 'swap') +
       '</div>';
 
     // --- charts: cash flow + share status ---
     var maxPot = Math.max.apply(null, rounds.map(function (r) { return r.pot_amount; }));
     var chart = '<div class="bar-chart">' + rounds.map(function (r) {
-      var collected = sum(D.contribByRound.get(r.round_id) || [], function (x) { return D.balances.get(x.contribution_id).paid; });
+      var collected = sum(D.contribByRound.get(r.round_id) || [], function (x) { return (D.balances.get(x.contribution_id) || { paid: 0 }).paid; });
       var h = Math.max(3, Math.round(collected / maxPot * 100));
       var short = r.status !== 'scheduled' && collected < r.pot_amount;
       return '<div class="bar ' + (short ? 'is-short' : '') + '" title="Round ' + r.round_no + ': ' + money(collected) + ' of ' + money(r.pot_amount) + '">' +
@@ -669,8 +660,8 @@
     var statusDonut = donut(statusSeg, String(statusSeg.reduce(function (n, s) { return n + s.value; }, 0)), 'obligations');
 
     html += '<div class="two-col">' +
-      panel('Collection by round', chart) +
-      panel('Share status (as of ' + fmtDate(prefs.asOf) + ')', statusDonut) +
+      panel('Collection by round', chart, '', false, 'coins') +
+      panel('Share status (as of ' + fmtDate(prefs.asOf) + ')', statusDonut, '', false, 'check') +
       '</div>';
 
     // --- payment methods + penalty trend ---
@@ -693,8 +684,8 @@
     var penaltyChart = miniBars(penaltyPerRound, rounds.map(function (r) { return String(r.round_no); }), 'var(--gold)');
 
     html += '<div class="two-col">' +
-      panel('How people paid', methodDonut) +
-      panel('Posted penalties by round', penaltyChart) +
+      panel('How people paid', methodDonut, '', false, 'wallet') +
+      panel('Posted penalties by round', penaltyChart, '', false, 'alert') +
       '</div>';
 
     // --- cash flow over time: money in vs pots out ---
@@ -745,18 +736,18 @@
     }).sort(function (a, b) { return b.value - a.value; }));
 
     html += '<div class="two-col">' +
-      panel('Cash flow -- last 12 months', flowChart) +
-      panel('Arrears ageing', ageing) +
+      panel('Cash flow -- last 12 months', flowChart, '', false, 'activity') +
+      panel('Arrears ageing', ageing, '', false, 'clock') +
       '</div>';
     html += '<div class="two-col">' +
-      panel('Collection quality', quality) +
-      panel('Database snapshot -- ' + num(dbRows) + ' rows', snapshot) +
+      panel('Collection quality', quality, '', false, 'check') +
+      panel('Database snapshot -- ' + num(dbRows) + ' rows', snapshot, '', false, 'database') +
       '</div>';
 
     // --- top debtors + insights ---
     var debtors = mems.map(function (m) {
       var b = D.memberBalance.get(m.membership_id) || { outstanding: 0 };
-      return { mem: m, person: D.idx.person.get(m.person_id), out: b.outstanding };
+      return { mem: m, person: D.idx.person.get(m.person_id) || { full_name: 'Unknown', person_id: null }, out: b.outstanding };
     }).filter(function (x) { return x.out > 0; }).sort(function (a, b) { return b.out - a.out; }).slice(0, 5);
     var debtorTable = '<div class="table-wrap"><table class="data-table"><thead><tr><th>Member</th><th class="num">Outstanding</th><th><span class="visually-hidden">Actions</span></th></tr></thead><tbody>' +
       (debtors.length ? debtors.map(function (d) {
@@ -787,24 +778,21 @@
     }).join('') + '</div>';
 
     html += '<div class="two-col">' +
-      panel('Top outstanding members', debtorTable, '', true) +
-      panel('What the numbers say', insightList) +
+      panel('Top outstanding members', debtorTable, '', true, 'users') +
+      panel('What the numbers say', insightList, '', false, 'spark') +
       '</div>';
 
     // --- circle health across the whole book + upcoming rounds ---
-    var circleOutstanding = new Map();
-    state.membership.forEach(function (m) {
-      var mb = D.memberBalance.get(m.membership_id);
-      if (mb) circleOutstanding.set(m.circle_id, (circleOutstanding.get(m.circle_id) || 0) + mb.outstanding);
-    });
-    var health = state.circle.map(function (ci) { return { c: ci, out: circleOutstanding.get(ci.circle_id) || 0 }; })
+    var health = state.circle.map(function (ci) { return { c: ci, out: D.circleOutstanding.get(ci.circle_id) || 0 }; })
       .sort(function (a, b) { return b.out - a.out; });
     var healthMax = health[0] ? health[0].out : 1;
-    var healthRows = health.map(function (h) {
+    var healthShown = health.slice(0, 60);
+    var healthRows = healthShown.map(function (h) {
       return '<div class="mini-circle"><span class="mini-name" title="' + esc(h.c.name) + '">' + esc(h.c.name) + '</span>' +
         '<span class="progress"><i style="width:' + Math.round(h.out / (healthMax || 1) * 100) + '%"></i></span>' +
         '<b>' + money(h.out) + '</b></div>';
-    }).join('');
+    }).join('') + (health.length > healthShown.length
+      ? '<p class="faint" style="font-size:11.5px;padding-top:8px">Showing the 60 largest of ' + health.length + ' circles.</p>' : '');
 
     var upcoming = rounds.filter(function (r) { return r.status !== 'closed'; }).slice(0, 4);
     var upcomingList = '<div class="detail-list">' + (upcoming.length ? upcoming.map(function (r) {
@@ -814,19 +802,20 @@
     }).join('') : '<p class="faint">The circle is complete.</p>') + '</div>';
 
     html += '<div class="two-col">' +
-      panel('Circle health -- all ' + state.circle.length + ' circles', '<div class="scroll-box">' + healthRows + '</div>') +
-      panel('Upcoming rounds', upcomingList + '<p class="faint mt-2" style="font-size:11.5px">Outstanding is ordered from the largest.</p>') +
+      panel('Circle health -- all ' + state.circle.length + ' circles', '<div class="scroll-box">' + healthRows + '</div>', '', false, 'layers') +
+      panel('Upcoming rounds', upcomingList + '<p class="faint mt-2" style="font-size:11.5px">Outstanding is ordered from the largest.</p>', '', false, 'calendar') +
       '</div>';
 
     // --- latest payments + recent activity ---
     var recent = state.payment.filter(function (p) { return paymentCircle(p) === c.circle_id; })
       .sort(function (a, b) { return a.paid_on < b.paid_on ? 1 : -1; }).slice(0, 6);
-    var recentList = '<div class="detail-list">' + recent.map(function (p) {
+    var recentList = '<div class="detail-list">' + (recent.length ? recent.map(function (p) {
       var b = D.balances.get(p.contribution_id);
-      var payer = D.idx.person.get(p.paid_by_person_id);
+      if (!b) return '';
+      var payer = D.idx.person.get(p.paid_by_person_id) || { full_name: 'Unknown' };
       return '<div class="detail-row"><span class="dt">' + fmtDate(p.paid_on) + ' · ' + esc(payer.full_name) + '</span>' +
         '<span class="dd">' + money(p.amount) + ' <span class="faint">R' + b.round.round_no + '</span></span></div>';
-    }).join('') + '</div>';
+    }).join('') : '<p class="faint">No payments yet.</p>') + '</div>';
 
     var events = state.audit_event.slice().sort(function (a, b) { return a.happened_at < b.happened_at ? 1 : -1; }).slice(0, 6);
     var eventList = '<div class="detail-list">' + events.map(function (ev) {
@@ -835,29 +824,30 @@
     }).join('') + '</div>';
 
     html += '<div class="two-col">' +
-      panel('Latest payments', recentList) +
-      panel('Recent activity (audit log)', eventList) +
+      panel('Latest payments', recentList, '', false, 'wallet') +
+      panel('Recent activity (audit log)', eventList, '', false, 'activity') +
       '</div>';
 
     // --- circle facts ---
+    var organizer = D.idx.person.get(c.organizer_id);
     html += panel('Circle facts', '<div class="detail-list">' +
-      '<div class="detail-row"><span class="dt">Organizer</span><span class="dd">' + esc(D.idx.person.get(c.organizer_id).full_name) + '</span></div>' +
+      '<div class="detail-row"><span class="dt">Organizer</span><span class="dd">' + esc(organizer ? organizer.full_name : '--') + '</span></div>' +
       '<div class="detail-row"><span class="dt">Started</span><span class="dd">' + fmtDate(c.start_date) + '</span></div>' +
       '<div class="detail-row"><span class="dt">Monthly contribution</span><span class="dd">' + money(c.monthly_contribution) + '</span></div>' +
       '<div class="detail-row"><span class="dt">Penalty</span><span class="dd">' + money(c.penalty_per_late_day) + ' / day (cap 300)</span></div>' +
-      '<div class="detail-row"><span class="dt">Status</span><span class="dd">' + badge(c.status, c.status === 'active' ? 'ok' : '') + '</span></div>' +
-      '<div class="detail-row"><span class="dt">Transfers</span><span class="dd">' + state.share_transfer.filter(function (t) { return D.idx.share.get(t.share_id).circle_id === c.circle_id; }).length + '</span></div>' +
-      '</div>');
+      '<div class="detail-row"><span class="dt">Status</span><span class="dd">' + badge(c.status, c.status === 'active' ? 'ok' : '', c.status === 'active' ? 'check' : 'archive') + '</span></div>' +
+      '<div class="detail-row"><span class="dt">Transfers</span><span class="dd">' + state.share_transfer.filter(function (t) { var sh = D.idx.share.get(t.share_id); return sh && sh.circle_id === c.circle_id; }).length + '</span></div>' +
+      '</div>', '', false, 'info');
 
     return html + '</div>';
   }
 
   /* Members --------------------------------------------------------------- */
-  var memberFilter = { q: '', status: 'all' };
+  var memberFilter = { q: '', status: 'all', sort: 'outstanding' };
   function viewMembers() {
     var mems = membershipsOfCircle();
     var rows = mems.map(function (m) {
-      var person = D.idx.person.get(m.person_id);
+      var person = D.idx.person.get(m.person_id) || { full_name: 'Unknown', phone: '', person_id: null };
       var bal = D.memberBalance.get(m.membership_id) || { due: 0, paid: 0, penalties: 0, outstanding: 0 };
       var shares = D.shareByMembership.get(m.membership_id) || [];
       var pot = D.potReceived.get(m.person_id + ':' + m.circle_id) || 0;
@@ -865,20 +855,27 @@
       return { m: m, person: person, bal: bal, shares: shares, pot: pot, guarantees: guarantees };
     }).filter(function (r) {
       var q = memberFilter.q.toLowerCase();
-      var matchQ = !q || r.person.full_name.toLowerCase().indexOf(q) >= 0 || r.person.phone.indexOf(q) >= 0;
+      var matchQ = !q || r.person.full_name.toLowerCase().indexOf(q) >= 0 || String(r.person.phone || '').indexOf(q) >= 0;
       var matchS = memberFilter.status === 'all' || r.m.status === memberFilter.status;
       return matchQ && matchS;
-    }).sort(function (a, b) { return b.bal.outstanding - a.bal.outstanding; });
+    }).sort(function (a, b) {
+      if (memberFilter.sort === 'name') return a.person.full_name.localeCompare(b.person.full_name);
+      if (memberFilter.sort === 'pot') return b.pot - a.pot;
+      if (memberFilter.sort === 'paid') return b.bal.paid - a.bal.paid;
+      return b.bal.outstanding - a.bal.outstanding;
+    });
 
     var body = '<div class="toolbar-mini" style="margin-bottom:10px">' +
       '<span class="search-box">' + icon('search') + '<input class="input" id="member-search" aria-label="Search members by name or phone" placeholder="Search name or phone" value="' + esc(memberFilter.q) + '"></span>' +
       '<select class="select" id="member-status" aria-label="Filter members by status" style="max-width:160px">' +
       ['all', 'active', 'dropped', 'completed'].map(function (s) { return '<option value="' + s + '"' + (memberFilter.status === s ? ' selected' : '') + '>' + (s === 'all' ? 'All statuses' : s) + '</option>'; }).join('') +
-      '</select><span class="chip">' + rows.length + ' shown</span></div>' +
+      '</select><select class="select" id="member-sort" aria-label="Sort members" style="max-width:170px">' +
+      [['outstanding', 'Most owed'], ['name', 'Name A-Z'], ['pot', 'Pot received'], ['paid', 'Most paid']].map(function (s) { return '<option value="' + s[0] + '"' + (memberFilter.sort === s[0] ? ' selected' : '') + '>' + s[1] + '</option>'; }).join('') +
+      '</select><span class="chip">' + icon('users', 'i i-sm') + rows.length + ' shown</span></div>' +
       '<div class="table-wrap"><table class="data-table"><thead><tr><th>Member</th><th>Status</th><th class="num">Shares</th><th class="num">Due</th><th class="num">Paid</th><th class="num">Penalties</th><th class="num">Outstanding</th><th class="num">Pot received</th><th><span class="visually-hidden">Actions</span></th></tr></thead><tbody>' +
       (rows.length ? rows.map(function (r) {
         return '<tr><td>' + memberCell(r.person, r.person.phone) + '</td>' +
-          '<td>' + badge(r.m.status, r.m.status === 'active' ? 'ok' : r.m.status === 'dropped' ? 'danger' : '') + '</td>' +
+          '<td>' + badge(r.m.status, r.m.status === 'active' ? 'ok' : r.m.status === 'dropped' ? 'danger' : '', r.m.status === 'active' ? 'check' : r.m.status === 'dropped' ? 'x' : 'archive') + '</td>' +
           '<td class="num">' + r.shares.length + '</td>' +
           '<td class="num">' + money(r.bal.due) + '</td>' +
           '<td class="num">' + money(r.bal.paid) + '</td>' +
@@ -889,7 +886,7 @@
       }).join('') : '<tr><td colspan="9" class="empty">No member matches that filter.</td></tr>') +
       '</tbody></table></div>';
 
-    return panel('All members of ' + esc(circle().name), body, '<span class="chip">' + membershipsOfCircle().length + ' memberships</span>', true);
+    return panel('All members of ' + esc(circle().name), body, '<span class="chip">' + icon('users', 'i i-sm') + membershipsOfCircle().length + ' memberships</span>', true, 'users');
   }
 
   /* Rounds & turns -------------------------------------------------------- */
@@ -899,11 +896,11 @@
 
     var roundRows = rounds.map(function (r) {
       var contribs = D.contribByRound.get(r.round_id) || [];
-      var collected = sum(contribs, function (x) { return D.balances.get(x.contribution_id).paid; });
-      var paidCount = contribs.filter(function (x) { return D.balances.get(x.contribution_id).paid > 0; }).length;
+      var collected = sum(contribs, function (x) { return (D.balances.get(x.contribution_id) || { paid: 0 }).paid; });
+      var paidCount = contribs.filter(function (x) { return (D.balances.get(x.contribution_id) || { paid: 0 }).paid > 0; }).length;
       var po = state.payout.filter(function (p) { return p.round_id === r.round_id; })[0];
       var turn = D.idx.turn.get(r.turn_id);
-      var holder = D.turns.filter(function (t) { return t.turn.turn_id === turn.turn_id; })[0];
+      var holder = turn ? D.turns.filter(function (t) { return t.turn.turn_id === turn.turn_id; })[0] : null;
       return '<tr><td><b>' + r.round_no + '</b></td><td>' + fmtDate(r.due_date) + '</td>' +
         '<td>' + (holder ? memberCell(holder.person, 'turn ' + holder.turn.turn_no + ' · share ' + holder.share.share_no) : '--') + '</td>' +
         '<td class="num">' + money(collected) + '</td>' +
@@ -929,88 +926,108 @@
     }).join('') || '<p class="faint">No swaps yet.</p>';
 
     return '<div class="stack">' +
-      panel('Rounds', '<div class="table-wrap"><table class="data-table"><thead><tr><th>#</th><th>Due</th><th>Recipient (turn)</th><th class="num">Collected</th><th class="num">Paid shares</th><th class="num">Pot</th><th class="num">Pot paid</th><th class="num">Funding</th><th>Status</th></tr></thead><tbody>' + roundRows + '</tbody></table></div>', '', true) +
+      panel('Rounds', '<div class="table-wrap"><table class="data-table"><thead><tr><th>#</th><th>Due</th><th>Recipient (turn)</th><th class="num">Collected</th><th class="num">Paid shares</th><th class="num">Pot</th><th class="num">Pot paid</th><th class="num">Funding</th><th>Status</th></tr></thead><tbody>' + roundRows + '</tbody></table></div>', '', true, 'calendar') +
       '<div class="two-col">' +
-      panel('Turn order (live)', turnList, '<button class="btn btn-secondary btn-sm" data-action="swap-open">' + icon('swap', 'i i-sm') + ' Swap</button>') +
-      panel('Swap history', '<div class="detail-list">' + swapHistory + '</div>') +
+      panel('Turn order (live)', turnList, '<button class="btn btn-secondary btn-sm" data-action="swap-open">' + icon('swap', 'i i-sm') + ' Swap</button>', false, 'swap') +
+      panel('Swap history', '<div class="detail-list">' + swapHistory + '</div>', '', false, 'activity') +
       '</div>' +
       '</div>';
   }
 
   /* Payments ------------------------------------------------------------- */
-  var payFilter = { q: '', method: 'all' };
+  var payFilter = { q: '', method: 'all', limit: prefs.pageSize || 100 };
   function viewPayments() {
-    var rows = state.payment.filter(function (p) { return paymentCircle(p) === prefs.circleId; })
+    var all = state.payment.filter(function (p) { return paymentCircle(p) === prefs.circleId; })
       .map(function (p) {
-        var c = D.idx.contribution.get(p.contribution_id);
         var b = D.balances.get(p.contribution_id);
-        return { p: p, b: b, payer: D.idx.person.get(p.paid_by_person_id) };
+        return { p: p, b: b, payer: D.idx.person.get(p.paid_by_person_id) || { full_name: 'Unknown', person_id: null } };
       }).filter(function (r) {
         var q = payFilter.q.toLowerCase();
-        var matchQ = !q || r.payer.full_name.toLowerCase().indexOf(q) >= 0 || r.p.receipt_no.toLowerCase().indexOf(q) >= 0 || r.b.person.full_name.toLowerCase().indexOf(q) >= 0;
-        return matchQ && (payFilter.method === 'all' || r.p.method === payFilter.method);
+        var matchQ = !q || r.payer.full_name.toLowerCase().indexOf(q) >= 0 ||
+          String(r.p.receipt_no || '').toLowerCase().indexOf(q) >= 0 ||
+          (r.b && r.b.person.full_name.toLowerCase().indexOf(q) >= 0);
+        return r.b && matchQ && (payFilter.method === 'all' || r.p.method === payFilter.method);
       }).sort(function (a, b) { return a.p.paid_on < b.p.paid_on ? 1 : -1; });
 
-    var total = sum(rows, function (r) { return r.p.amount; });
+    var total = sum(all, function (r) { return r.p.amount; });
+    var rows = all.slice(0, payFilter.limit);
     var body = '<div class="toolbar-mini" style="margin-bottom:10px">' +
       '<span class="search-box">' + icon('search') + '<input class="input" id="pay-search" aria-label="Search payments by member or receipt" placeholder="Search member or receipt" value="' + esc(payFilter.q) + '"></span>' +
       '<select class="select" id="pay-method" aria-label="Filter payments by method" style="max-width:170px">' + ['all', 'cash', 'bank_transfer', 'wallet', 'guarantor'].map(function (m) { return '<option value="' + m + '"' + (payFilter.method === m ? ' selected' : '') + '>' + (m === 'all' ? 'All methods' : m.replace('_', ' ')) + '</option>'; }).join('') + '</select>' +
-      '<span class="chip">' + rows.length + ' payments · ' + money(total) + '</span></div>' +
+      '<span class="chip">' + icon('wallet', 'i i-sm') + all.length + ' payments · ' + money(total) + '</span></div>' +
       '<div class="table-wrap"><table class="data-table"><thead><tr><th>Receipt</th><th>Paid by</th><th>For</th><th>Round</th><th class="num">Amount</th><th>Date</th><th>Method</th><th>State</th></tr></thead><tbody>' +
       (rows.length ? rows.map(function (r) {
         return '<tr><td class="mono">' + esc(r.p.receipt_no) + '</td>' +
           '<td>' + memberCell(r.payer, r.p.method === 'guarantor' ? 'guarantor payment' : '') + '</td>' +
-          '<td>' + esc(r.b.person.full_name) + '<br><span class="faint" style="font-size:11px">share ' + r.b.share.share_no + '</span></td>' +
+          '<td>' + esc(r.b.person.full_name) + '<span class="cell-sub">share ' + r.b.share.share_no + '</span></td>' +
           '<td>' + r.b.round.round_no + '</td>' +
           '<td class="num"><b>' + money(r.p.amount) + '</b></td>' +
           '<td>' + fmtDate(r.p.paid_on) + '</td>' +
-          '<td>' + badge(r.p.method.replace('_', ' '), r.p.method === 'guarantor' ? 'gold' : '') + '</td>' +
-          '<td>' + (r.p.paid_on > r.b.dueDate ? badge('late', 'danger') : badge('on time', 'ok')) + '</td></tr>';
+          '<td>' + badge(r.p.method.replace('_', ' '), r.p.method === 'guarantor' ? 'gold' : '', r.p.method === 'guarantor' ? 'shield' : 'wallet') + '</td>' +
+          '<td>' + (r.p.paid_on > r.b.dueDate ? badge('late', 'danger', 'clock') : badge('on time', 'ok', 'check')) + '</td></tr>';
       }).join('') : '<tr><td colspan="8" class="empty">No payments match.</td></tr>') +
-      '</tbody></table></div>';
+      '</tbody></table></div>' +
+      (all.length > rows.length ? '<div class="flex items-center gap-1 mt-2"><span class="faint" style="font-size:12px">Showing ' + rows.length + ' of ' + all.length + '</span><button class="btn btn-secondary btn-sm" data-action="pay-more">' + icon('plus', 'i i-sm') + ' Show ' + Math.min(prefs.pageSize, all.length - rows.length) + ' more</button></div>' : '');
 
-    return panel('Payment ledger', body, '<button class="btn btn-primary btn-sm" data-action="payment-open">' + icon('plus', 'i i-sm') + ' Record payment</button>', true);
+    return panel('Payment ledger', body, '<button class="btn btn-primary btn-sm" data-action="payment-open">' + icon('plus', 'i i-sm') + ' Record payment</button>', true, 'wallet');
   }
 
   /* Penalties ------------------------------------------------------------- */
+  var penFilter = { q: '', state: 'all', limit: prefs.pageSize || 100 };
   function viewPenalties() {
-    var rows = state.penalty.filter(function (p) {
+    var all = state.penalty.filter(function (p) {
       var c = D.idx.contribution.get(p.contribution_id);
-      return c && D.idx.round.get(c.round_id).circle_id === prefs.circleId;
+      var r = c ? D.idx.round.get(c.round_id) : null;
+      return r && r.circle_id === prefs.circleId;
+    }).filter(function (p) {
+      var b = D.balances.get(p.contribution_id);
+      var q = penFilter.q.toLowerCase();
+      var matchQ = !q || (b && b.person.full_name.toLowerCase().indexOf(q) >= 0) || String(p.reason || '').toLowerCase().indexOf(q) >= 0;
+      var matchS = penFilter.state === 'all' || (penFilter.state === 'waived' ? p.waived : !p.waived);
+      return b && matchQ && matchS;
     }).sort(function (a, b) { return b.penalty_id - a.penalty_id; });
 
-    var posted = sum(rows.filter(function (r) { return !r.waived; }), function (r) { return r.amount; });
-    var waived = sum(rows.filter(function (r) { return r.waived; }), function (r) { return r.amount; });
+    var posted = sum(all.filter(function (r) { return !r.waived; }), function (r) { return r.amount; });
+    var waived = sum(all.filter(function (r) { return r.waived; }), function (r) { return r.amount; });
+    var rows = all.slice(0, penFilter.limit);
 
     var body = '<div class="kpi-grid" style="margin-bottom:14px">' +
-      kpi('Posted', money(posted), rows.filter(function (r) { return !r.waived; }).length + ' penalties') +
-      kpi('Waived', money(waived), rows.filter(function (r) { return r.waived; }).length + ' penalty') +
-      kpi('Rule', '10 EGP/day', 'cap 300 · per contribution') +
+      kpi('Posted', money(posted), all.filter(function (r) { return !r.waived; }).length + ' penalties', '', 'alert') +
+      kpi('Waived', money(waived), all.filter(function (r) { return r.waived; }).length + ' penalties', '', 'check') +
+      kpi('Rule', money(circle().penalty_per_late_day) + '/day', 'cap 300 · per contribution', '', 'clock') +
       '</div>' +
+      '<div class="toolbar-mini" style="margin-bottom:10px">' +
+      '<span class="search-box">' + icon('search') + '<input class="input" id="pen-search" aria-label="Search penalties by member or reason" placeholder="Search member or reason" value="' + esc(penFilter.q) + '"></span>' +
+      '<select class="select" id="pen-state" aria-label="Filter penalties" style="max-width:150px">' +
+      [['all', 'All'], ['posted', 'Posted'], ['waived', 'Waived']].map(function (s) { return '<option value="' + s[0] + '"' + (penFilter.state === s[0] ? ' selected' : '') + '>' + s[1] + '</option>'; }).join('') +
+      '</select><span class="chip">' + icon('alert', 'i i-sm') + all.length + ' penalties</span></div>' +
       '<div class="table-wrap"><table class="data-table"><thead><tr><th>#</th><th>Member</th><th>Round</th><th class="num">Amount</th><th>Reason</th><th>Imposed</th><th>State</th><th><span class="visually-hidden">Actions</span></th></tr></thead><tbody>' +
-      rows.map(function (p) {
+      (rows.length ? rows.map(function (p) {
         var b = D.balances.get(p.contribution_id);
         return '<tr><td>' + p.penalty_id + '</td><td>' + memberCell(b.person) + '</td><td>' + b.round.round_no + '</td>' +
           '<td class="num"><b>' + money(p.amount) + '</b></td><td>' + esc(p.reason) + '</td><td>' + fmtDate(p.imposed_on) + '</td>' +
-          '<td>' + (p.waived ? badge('waived', 'gold') : badge('posted', 'danger')) + (p.waived && p.waived_reason ? '<br><span class="faint" style="font-size:11px">' + esc(p.waived_reason) + '</span>' : '') + '</td>' +
-          '<td class="num">' + (!p.waived ? '<button class="btn btn-ghost btn-sm" data-action="waive-open" data-penalty="' + p.penalty_id + '">Waive</button>' : '') + '</td></tr>';
-      }).join('') + '</tbody></table></div>';
-    return panel('Penalty ledger', body, '', true);
+          '<td>' + (p.waived ? badge('waived', 'gold', 'check') : badge('posted', 'danger', 'alert')) + (p.waived && p.waived_reason ? '<span class="cell-sub">' + esc(p.waived_reason) + '</span>' : '') + '</td>' +
+          '<td class="num">' + (!p.waived ? '<button class="btn btn-ghost btn-sm" data-action="waive-open" data-penalty="' + p.penalty_id + '">' + icon('check', 'i i-sm') + ' Waive</button>' : '') + '</td></tr>';
+      }).join('') : '<tr><td colspan="8" class="empty">No penalties match.</td></tr>') + '</tbody></table></div>' +
+      (all.length > rows.length ? '<div class="flex items-center gap-1 mt-2"><span class="faint" style="font-size:12px">Showing ' + rows.length + ' of ' + all.length + '</span><button class="btn btn-secondary btn-sm" data-action="pen-more">' + icon('plus', 'i i-sm') + ' Show ' + Math.min(prefs.pageSize, all.length - rows.length) + ' more</button></div>' : '');
+    return panel('Penalty ledger', body, '', true, 'alert');
   }
 
   /* Guarantees ------------------------------------------------------------ */
+  var guarFilter = { status: 'all' };
   function viewGuarantees() {
-    var rows = state.guarantee.filter(function (g) {
+    var all = state.guarantee.filter(function (g) {
       var m = D.idx.membership.get(g.membership_id);
-      return m.circle_id === prefs.circleId;
+      return m && m.circle_id === prefs.circleId;
     });
+    var rows = all.filter(function (g) { return guarFilter.status === 'all' || g.status === guarFilter.status; });
     var cards = rows.map(function (g) {
-      var guarantor = D.idx.person.get(g.guarantor_person_id);
+      var guarantor = D.idx.person.get(g.guarantor_person_id) || { full_name: 'Unknown' };
       var mem = D.idx.membership.get(g.membership_id);
-      var member = D.idx.person.get(mem.person_id);
+      var member = D.idx.person.get(mem.person_id) || { full_name: 'Unknown' };
       var exp = D.guaranteeExposure.get(g.guarantee_id) || { memberOutstanding: 0, covered: 0 };
       var pct = exp.memberOutstanding + exp.covered > 0 ? Math.round(exp.covered / (exp.covered + exp.memberOutstanding) * 100) : 100;
-      return '<div class="panel"><div class="panel-head"><h3>' + esc(guarantor.full_name) + ' → ' + esc(member.full_name) + '</h3>' +
+      return '<div class="panel"><div class="panel-head"><h3>' + icon('shield', 'i i-sm panel-ico') + esc(guarantor.full_name) + ' → ' + esc(member.full_name) + '</h3>' +
         badge(g.status, g.status === 'active' ? 'ok' : g.status === 'called' ? 'danger' : '') + '</div>' +
         '<div class="panel-body"><div class="detail-list">' +
         '<div class="detail-row"><span class="dt">Guaranteed membership</span><span class="dd">#' + g.membership_id + ' · ' + esc(member.full_name) + '</span></div>' +
@@ -1020,7 +1037,11 @@
         '</div><div class="progress mt-2"><i style="width:' + pct + '%"></i></div>' +
         '<p class="faint" style="font-size:11.5px;margin-top:6px">' + pct + '% of this guarantee\'s exposure is already covered.</p></div></div>';
     }).join('');
-    return '<div class="grid grid-2">' + (cards || emptyState('No guarantees in this circle', '')) + '</div>';
+    var bar = '<div class="toolbar-mini mb-2">' +
+      '<select class="select" id="guar-status" aria-label="Filter guarantees by status" style="max-width:170px">' +
+      ['all', 'active', 'called', 'released'].map(function (s) { return '<option value="' + s + '"' + (guarFilter.status === s ? ' selected' : '') + '>' + (s === 'all' ? 'All statuses' : s) + '</option>'; }).join('') +
+      '</select><span class="chip">' + icon('shield', 'i i-sm') + rows.length + ' of ' + all.length + '</span></div>';
+    return bar + '<div class="grid grid-2">' + (cards || emptyState('No guarantees match', 'Add one with the button above.')) + '</div>';
   }
 
   /* Statements ------------------------------------------------------------ */
@@ -1031,41 +1052,45 @@
     }
     var mem = D.idx.membership.get(+prefs.statementMembership);
     if (!mem) return emptyState('No members', '');
-    var person = D.idx.person.get(mem.person_id);
+    var person = D.idx.person.get(mem.person_id) || { full_name: 'Unknown', phone: '' };
     var rows = (D.contribByMembership.get(mem.membership_id) || []).map(function (c) { return D.balances.get(c.contribution_id); })
+      .filter(Boolean)
       .sort(function (a, b) { return a.round.round_no - b.round.round_no; });
     var bal = D.memberBalance.get(mem.membership_id) || { due: 0, paid: 0, penalties: 0, outstanding: 0 };
     var pot = D.potReceived.get(mem.person_id + ':' + mem.circle_id) || 0;
     var running = 0;
 
     var head = '<div class="statement-head">' + avatar(person, 'is-gold') +
-      '<div><h3>' + esc(person.full_name) + '</h3><p>' + esc(circle().name) + ' · membership #' + mem.membership_id + ' · ' + mem.status + ' · ' + esc(person.phone) + '</p></div>' +
+      '<div><h3>' + esc(person.full_name) + '</h3><p>' + esc(circle().name) + ' · membership #' + mem.membership_id + ' · ' + mem.status + ' · ' + esc(person.phone || '--') + '</p></div>' +
       '<div class="statement-total"><b>' + money(bal.outstanding) + '</b><span>Outstanding</span></div></div>' +
       '<div class="kpi-grid mt-3">' +
-      kpi('Total due', money(bal.due)) + kpi('Paid', money(bal.paid)) + kpi('Penalties', money(bal.penalties)) +
-      kpi('Pot received', pot ? money(pot) : '--') +
+      kpi('Total due', money(bal.due), '', '', 'coins') + kpi('Paid', money(bal.paid), '', '', 'check') +
+      kpi('Penalties', money(bal.penalties), '', '', 'alert') +
+      kpi('Pot received', pot ? money(pot) : '--', '', '', 'archive') +
       '</div>';
 
     var table = '<div class="table-wrap mt-2"><table class="data-table"><thead><tr><th>Round</th><th>Due date</th><th class="num">Due</th><th class="num">Paid</th><th class="num">Penalty</th><th class="num">Balance</th><th class="num">Running</th><th>Payments</th><th>State</th></tr></thead><tbody>' +
-      rows.map(function (b) {
+      (rows.length ? rows.map(function (b) {
         running += b.balance;
-        return '<tr><td>' + b.round.round_no + '</td><td>' + fmtDate(b.dueDate) + '</td>' +
+        var late = b.state === 'partial_overdue' || b.state === 'unpaid_overdue';
+        return '<tr' + (late && prefs.overdueHighlight ? ' class="is-overdue"' : '') + '><td>' + b.round.round_no + '</td><td>' + fmtDate(b.dueDate) + '</td>' +
           '<td class="num">' + money(b.due) + '</td><td class="num">' + money(b.paid) + '</td>' +
           '<td class="num">' + money(b.penalties) + '</td><td class="num"><b>' + money(b.balance) + '</b></td>' +
           '<td class="num">' + money(running) + '</td>' +
           '<td style="font-size:11.5px">' + (b.payments.length ? b.payments.map(function (p) { return fmtDate(p.paid_on) + ' · ' + money(p.amount); }).join('<br>') : '<span class="faint">--</span>') + '</td>' +
           '<td>' + stateBadge(b.state) + '</td></tr>';
-      }).join('') + '</tbody></table></div>';
+      }).join('') : '<tr><td colspan="9" class="empty">No contributions for this membership.</td></tr>') + '</tbody></table></div>';
 
     var select = '<select class="select" id="statement-member" aria-label="Choose a member for the statement" style="max-width:280px">' + mems.map(function (m) {
       var p = D.idx.person.get(m.person_id);
-      return '<option value="' + m.membership_id + '"' + (m.membership_id === mem.membership_id ? ' selected' : '') + '>' + esc(p.full_name) + '</option>';
+      return '<option value="' + m.membership_id + '"' + (m.membership_id === mem.membership_id ? ' selected' : '') + '>' + esc(p ? p.full_name : 'Unknown') + '</option>';
     }).join('') + '</select>';
 
-    return panel('Statement', head + table, select + '<button class="btn btn-secondary btn-sm" data-action="print">' + icon('print', 'i i-sm') + ' Print</button>', false);
+    return panel('Statement', head + table, select + '<button class="btn btn-secondary btn-sm" data-action="print">' + icon('print', 'i i-sm') + ' Print</button>', false, 'file');
   }
 
   /* Proofs: the four required queries, in the browser --------------------- */
+  var proofSqlCache = {};
   function viewProofs() {
     var circleId = prefs.circleId;
     var asOf = prefs.asOf;
@@ -1113,13 +1138,71 @@
       " FROM classified WHERE state NOT IN ('paid_on_time','pending')" +
       " GROUP BY member, circle_name ORDER BY overdue_now DESC, late_but_paid DESC, member";
 
+    var q11 = "SELECT 'payout receiver is not the round''s turn holder' AS check_name, COUNT(*) AS violations" +
+      " FROM payout po JOIN round r ON r.round_id = po.round_id JOIN turn t ON t.turn_id = r.turn_id" +
+      " JOIN share s ON s.share_id = t.current_share_id JOIN membership m ON m.membership_id = s.current_membership_id" +
+      " WHERE m.person_id <> po.received_by_person_id" +
+      " UNION ALL SELECT 'contribution share and round in different circles', COUNT(*)" +
+      " FROM contribution co JOIN round r ON r.round_id = co.round_id JOIN share s ON s.share_id = co.share_id" +
+      " WHERE r.circle_id <> s.circle_id" +
+      " UNION ALL SELECT 'payment exceeds contribution amount', COUNT(*)" +
+      " FROM (SELECT contribution_id, SUM(amount) AS paid FROM payment GROUP BY contribution_id) p" +
+      " JOIN contribution co ON co.contribution_id = p.contribution_id WHERE p.paid > co.amount_due" +
+      " UNION ALL SELECT 'duplicate share numbers in a circle', COUNT(*)" +
+      " FROM (SELECT circle_id, share_no FROM share GROUP BY circle_id, share_no HAVING COUNT(*) > 1)" +
+      " UNION ALL SELECT 'a member holds a share but no membership in that circle', COUNT(*)" +
+      " FROM share s JOIN membership m ON m.membership_id = s.current_membership_id WHERE m.circle_id <> s.circle_id" +
+      " UNION ALL SELECT 'round paid out more than once', COUNT(*)" +
+      " FROM (SELECT round_id FROM payout GROUP BY round_id HAVING COUNT(*) > 1)";
+
+    proofSqlCache = { q1: q1, q2: q2, q3: q3, q4: q4, q11: q11 };
+    function sqlBtn(key) {
+      return '<button class="btn btn-ghost btn-sm" data-action="show-sql" data-proof="' + key + '">' + icon('list', 'i i-sm') + ' SQL</button>';
+    }
     return '<div class="stack">' +
       '<p class="muted" style="font-size:13.5px">These panels are not imitations: each one executes the same SQL as <span class="mono">sql/04_queries.sql</span> (Q1-Q4) against the SQLite database in this tab, as of <b>' + fmtDate(asOf) + '</b>.</p>' +
-      panel('Q1 · Received the pot but not fully paid', sqlTable(q1, [circleId], 'No pot receiver owes money.')) +
-      panel('Q2 · Total owed by each member', sqlTable(q2, [circleId]), '', true) +
-      panel('Q3 · Turn order after all swaps', sqlTable(q3, [circleId]), '', true) +
-      panel('Q4 · Late payments per member', sqlTable(q4, [asOf, asOf, asOf, asOf, circleId], 'No late payments.'), '', true) +
+      panel('Q1 · Received the pot but not fully paid', sqlTable(q1, [circleId], 'No pot receiver owes money.'), sqlBtn('q1'), false, 'coins') +
+      panel('Q2 · Total owed by each member', sqlTable(q2, [circleId]), sqlBtn('q2'), true, 'users') +
+      panel('Q3 · Turn order after all swaps', sqlTable(q3, [circleId]), sqlBtn('q3'), true, 'swap') +
+      panel('Q4 · Late payments per member', sqlTable(q4, [asOf, asOf, asOf, asOf, circleId], 'No late payments.'), sqlBtn('q4'), true, 'clock') +
+      panel('Q11 · Integrity checks -- every count must be 0', integrityTable(q11), sqlBtn('q11'), true, 'shield') +
       '</div>';
+  }
+
+  function integrityTable(sql) {
+    var rows = query(sql);
+    if (!rows.length) return emptyState('No checks ran', '');
+    return '<div class="table-wrap"><table class="data-table"><thead><tr><th>Check</th><th class="num">Violations</th><th>Result</th></tr></thead><tbody>' +
+      rows.map(function (r) {
+        var v = r.violations;
+        return '<tr><td>' + esc(r.check_name) + '</td><td class="num">' + v + '</td><td>' +
+          (v ? badge('needs attention', 'danger', 'alert') : badge('pass', 'ok', 'check')) + '</td></tr>';
+      }).join('') + '</tbody></table></div>';
+  }
+
+  function showSqlModal(key) {
+    var sql = proofSqlCache[key];
+    if (!sql) return;
+    var title = { q1: 'Q1 · pot received, not fully paid', q2: 'Q2 · total owed by each member', q3: 'Q3 · turn order after swaps', q4: 'Q4 · late payments per member', q11: 'Q11 · integrity checks' }[key] || key;
+    openModal({
+      title: 'SQL · ' + title,
+      form: '<pre class="code-block" id="proof-sql">' + esc(sql) + '</pre>' +
+        '<p class="hint">This is the exact statement the panel above runs with the circle and as-of date as parameters. The same query, with comments, is in <span class="mono">sql/04_queries.sql</span>.</p>',
+      footer: '<button type="button" class="btn btn-ghost" data-action="modal-close">Close</button>' +
+        '<button type="button" class="btn btn-primary" data-action="copy-proof" data-proof="' + key + '">' + icon('copy', 'i i-sm') + ' Copy SQL</button>'
+    });
+  }
+
+  function copyText(text, title, message) {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(function () {
+        toast(title || 'Copied', message || '');
+      }).catch(function () {
+        toast('Could not copy', 'Your browser blocked the clipboard.', 'danger');
+      });
+    } else {
+      toast('Could not copy', 'Your browser has no clipboard access.', 'danger');
+    }
   }
 
   function sqlTable(sql, params, emptyText) {
@@ -1134,15 +1217,93 @@
       }).join('') + '</tbody></table></div>';
   }
 
-  function miniTable(headers, rows, emptyText) {
-    if (!rows.length) return emptyState(emptyText || 'No rows', '');
-    return '<div class="table-wrap"><table class="data-table"><thead><tr>' + headers.map(function (h) { return '<th>' + h + '</th>'; }).join('') +
-      '</tr></thead><tbody>' + rows.map(function (r) {
-        return '<tr>' + r.map(function (v, i) { return '<td' + (i > 0 ? ' class="num"' : '') + '>' + v + '</td>'; }).join('') + '</tr>';
-      }).join('') + '</tbody></table></div>';
+  /* Activity -------------------------------------------------------------- */
+  var activityFilter = { q: '', limit: prefs.pageSize || 100 };
+  function viewActivity() {
+    var all = state.audit_event.slice()
+      .sort(function (a, b) { return a.happened_at < b.happened_at ? 1 : -1; })
+      .filter(function (ev) {
+        var q = activityFilter.q.toLowerCase();
+        if (!q) return true;
+        var actor = D.idx.person.get(ev.actor_person_id);
+        return (ev.action + ' ' + ev.entity + ' ' + (ev.details || '') + ' ' + (actor ? actor.full_name : '')).toLowerCase().indexOf(q) >= 0;
+      });
+    var rows = all.slice(0, activityFilter.limit);
+    var body = '<div class="toolbar-mini" style="margin-bottom:10px">' +
+      '<span class="search-box">' + icon('search') + '<input class="input" id="act-search" aria-label="Search the activity log" placeholder="Search action, member or details" value="' + esc(activityFilter.q) + '"></span>' +
+      '<span class="chip">' + icon('activity', 'i i-sm') + all.length + ' events</span></div>' +
+      '<div class="table-wrap"><table class="data-table"><thead><tr><th>When</th><th>Action</th><th>Who</th><th>Entity</th><th>Details</th></tr></thead><tbody>' +
+      (rows.length ? rows.map(function (ev) {
+        var actor = D.idx.person.get(ev.actor_person_id);
+        return '<tr><td class="nowrap">' + esc(String(ev.happened_at).replace('T', ' ').slice(0, 16)) + '</td>' +
+          '<td>' + badge(String(ev.action).replace(/_/g, ' '), 'accent') + '</td>' +
+          '<td>' + esc(actor ? actor.full_name : '--') + '</td>' +
+          '<td class="mono">' + esc(ev.entity) + (ev.entity_id != null ? ' #' + esc(ev.entity_id) : '') + '</td>' +
+          '<td>' + esc(ev.details || '') + '</td></tr>';
+      }).join('') : '<tr><td colspan="5" class="empty">No activity matches.</td></tr>') + '</tbody></table></div>' +
+      (all.length > rows.length ? '<div class="flex items-center gap-1 mt-2"><span class="faint" style="font-size:12px">Showing ' + rows.length + ' of ' + all.length + '</span><button class="btn btn-secondary btn-sm" data-action="act-more">' + icon('plus', 'i i-sm') + ' Show more</button></div>' : '');
+    return panel('Activity log', body, '<span class="chip">' + icon('book', 'i i-sm') + 'audit_event</span>', true, 'activity');
   }
 
   /* Account --------------------------------------------------------------- */
+  var FEATURES = [
+    { title: 'Circles & members', icon: 'users', items: [
+      ['Create a real circle', 'Name, monthly amount, penalty rate, members and shares -- written straight into SQLite.'],
+      ['Switch circles', 'Search and pick any circle in the book; the whole app follows it.'],
+      ['Several shares per member', 'A member who holds two shares has two turns and two contributions per round.'],
+      ['Transfer a share', 'A dropout/replacement moves future rounds; old arrears stay with the old holder.'],
+      ['Guarantees with a period', 'A guarantor backs a membership from a date, and exposure is shown per guarantee.'],
+      ['Member statements', 'Every contribution, payment, penalty, running balance and pot received, printable.']
+    ] },
+    { title: 'Rounds & turns', icon: 'calendar', items: [
+      ['Open the next round', 'Closes the current round and assesses one contribution per share.'],
+      ['Live turn order', 'Agreed order and current order side by side, after every swap.'],
+      ['Swap turns', 'Atomic swap with an immutable turn_swap log and a reason.'],
+      ['Pot payout', 'Record who received the pot, when, how and for which round.'],
+      ['Upcoming rounds', 'The next due dates and who receives each pot.']
+    ] },
+    { title: 'Money', icon: 'wallet', items: [
+      ['Full or partial payments', 'Every payment is a row with amount, date, method, payer and receipt number.'],
+      ['Automatic late penalty', 'The database trigger posts days x rate (cap 300) -- the app only reports it.'],
+      ['Waive with a reason', 'A penalty can be waived, but never silently: the reason is stored.'],
+      ['Penalty ledger', 'Posted and waived penalties, searchable and filterable.'],
+      ['Guarantor payments', 'A guarantor can pay for a late member; the ledger shows who paid.'],
+      ['Balances are derived', 'Owed = due + posted penalties - payments, so no stored number can drift.']
+    ] },
+    { title: 'Proofs & checks', icon: 'check', items: [
+      ['Q1-Q4 in the browser', 'The four required queries run against this exact database.'],
+      ['See and copy the SQL', 'Every proof panel opens the statement it runs.'],
+      ['CSV export', 'The main table in the current view can be exported as CSV.'],
+      ['Integrity checks', 'Cross-checks for payouts, circles, overpayment and duplicates.']
+    ] },
+    { title: 'Account controls', icon: 'settings', items: [
+      ['Theme', 'Auto, light or dark -- plus a one-click toggle in the toolbar.'],
+      ['Five accents', 'Teal, indigo, amber, rose and green, tuned for both themes.'],
+      ['Density & motion', 'Comfortable or compact rows; motion is off unless you turn it on.'],
+      ['Contrast', 'Normal or high contrast, in both themes.'],
+      ['Money & dates', 'EGP or ج.م, compact amounts, short or ISO dates.'],
+      ['Reading options', 'Overdue highlight, zebra rows, tab counts, sticky sidebar, confirmations.'],
+      ['As-of date', 'Changes what counts as late in proofs, statements and filters.'],
+      ['Start view & page size', 'Open where you left off (or a fixed view) and choose how many rows to load.']
+    ] },
+    { title: 'Data', icon: 'database', items: [
+      ['Local-first', 'The SQLite file lives in IndexedDB on this device. Nothing is uploaded.'],
+      ['Export .sqlite', 'A real database file you can open with sqlite3.'],
+      ['Export JSON', 'Every table as rows, for backup or a quick inspection.'],
+      ['Import .sqlite', 'Replace the browser book with any valid gam\'eya database.'],
+      ['Schema on demand', 'Download or copy the exact DDL the app is running.'],
+      ['Sample or empty', 'Load the fictional course sample, or clear everything and start real.']
+    ] },
+    { title: 'Experience', icon: 'spark', items: [
+      ['Silent reloads', 'Views re-render instantly: no spinners, no page transitions, no jump.'],
+      ['Keyboard shortcuts', 'T theme, P payment, S swap, G guarantee, R refresh, / search, 1-0 views, ? help.'],
+      ['Mobile-first', 'The sidebar becomes a compact scrolling tab strip; tables scroll without a scrollbar.'],
+      ['Works offline', 'No network, no fonts, no CDN, no tracker -- open the page and the book works.'],
+      ['Console API', 'window.Gam3eyaApp exposes query, run, views, prefs, open and refresh for power users.'],
+      ['Light and dark', 'Both themes are first-class, including charts and diagrams.']
+    ] }
+  ];
+
   function viewAccount() {
     var profile = prefs.profile;
     var theme = window.Gam3eyaTheme ? window.Gam3eyaTheme.get() : 'auto';
@@ -1154,6 +1315,14 @@
     var sw = function (name, label, checked) {
       return '<label class="switch"><span>' + label + '</span><input type="checkbox" data-setting="' + name + '"' + (checked ? ' checked' : '') + '></label>';
     };
+    var featureGroups = FEATURES.map(function (g) {
+      return '<div class="feature-block"><h4>' + icon(g.icon) + esc(g.title) + '</h4><ul>' +
+        g.items.map(function (it) {
+          return '<li>' + icon('check') + '<span><b>' + esc(it[0]) + '</b> -- ' + esc(it[1]) + '</span></li>';
+        }).join('') + '</ul></div>';
+    }).join('');
+    var stats = schemaStats();
+    var dbRows = TABLES.reduce(function (n, t) { return n + state[t].length; }, 0);
 
     return '<div class="stack">' +
       '<div class="settings-grid">' +
@@ -1162,16 +1331,18 @@
           '<div class="field"><label for="pf-name">Display name</label><input class="input" id="pf-name" name="name" value="' + esc(profile.name) + '" required></div>' +
           '<div class="field"><label for="pf-role">Role</label><input class="input" id="pf-role" name="role" value="' + esc(profile.role) + '"></div>' +
           '<div class="field"><label for="pf-phone">Phone</label><input class="input" id="pf-phone" name="phone" value="' + esc(profile.phone) + '"></div>' +
-          '<button class="btn btn-secondary btn-sm" type="submit">Save profile</button></form></div>' +
+          '<button class="btn btn-secondary btn-sm" type="submit">' + icon('check', 'i i-sm') + ' Save profile</button></form></div>' +
 
-        '<div class="setting-card"><h3>' + icon('spark', 'i i-sm') + ' Appearance</h3>' +
+        '<div class="setting-card"><h3>' + icon('palette', 'i i-sm') + ' Appearance</h3>' +
           '<div class="field"><label>Theme</label>' + seg('theme', [['auto', 'Auto'], ['light', 'Light'], ['dark', 'Dark']], theme) + '</div>' +
           '<div class="field"><label>Accent</label><div class="swatch-row">' +
           Object.keys(ACCENTS).map(function (a) {
-            return '<button type="button" class="swatch" data-setting="accent" data-value="' + a + '" aria-pressed="' + (prefs.accent === a) + '" style="background:' + ACCENTS[a].light[0] + '" title="' + a + '"></button>';
+            var swatchColor = (ACCENTS[a][window.Gam3eyaTheme ? window.Gam3eyaTheme.effective() : 'light'] || ACCENTS[a].light)[0];
+            return '<button type="button" class="swatch" data-setting="accent" data-value="' + a + '" aria-pressed="' + (prefs.accent === a) + '" style="background:' + swatchColor + '" title="' + a + '"></button>';
           }).join('') + '</div></div>' +
           '<div class="field"><label>Density</label>' + seg('density', [['comfortable', 'Comfortable'], ['compact', 'Compact']], prefs.density) + '</div>' +
-          '<div class="field"><label>Motion</label>' + seg('motion', [['off', 'Off (instant)'], ['on', 'On']], prefs.motion) + '</div>' +
+          '<div class="field"><label>Motion</label>' + seg('motion', [['off', 'Off (instant)'], ['on', 'Subtle']], prefs.motion) + '</div>' +
+          '<div class="field"><label>Contrast</label>' + seg('contrast', [['normal', 'Normal'], ['high', 'High']], prefs.contrast || 'normal') + '</div>' +
           '<div class="field"><label>Money label</label>' + seg('currency', [['EGP', 'EGP'], ['ar', 'ج.م']], prefs.currency) + '</div>' +
           '<div class="field"><label>Dates</label>' + seg('dateStyle', [['short', '9 Dec 2026'], ['iso', '2026-12-09']], prefs.dateStyle) + '</div>' +
         '</div>' +
@@ -1185,29 +1356,44 @@
           sw('stickySidebar', 'Keep the sidebar in view (desktop)', prefs.stickySidebar) +
           '<div class="field"><label for="as-of">Reporting date (as-of)</label><input class="input" type="date" id="as-of" data-setting="asOf" value="' + esc(prefs.asOf) + '">' +
           '<span class="hint">Changes which contributions count as overdue in proofs and statements.</span></div>' +
-          '<button class="btn btn-secondary btn-sm" data-action="reset-prefs">' + icon('trash', 'i i-sm') + ' Reset preferences</button>' +
+          '<div class="field"><label for="start-view">Start view</label><select class="select" id="start-view" data-setting="startView">' +
+          [['last', 'Last used']].concat(Object.keys(VIEWS).map(function (k) { return [k, VIEWS[k].title]; }))
+            .map(function (o) { return '<option value="' + o[0] + '"' + (prefs.startView === o[0] ? ' selected' : '') + '>' + esc(o[1]) + '</option>'; }).join('') +
+          '</select></div>' +
+          '<div class="field"><label for="page-size">Rows loaded per table</label><select class="select" id="page-size" data-setting="pageSize">' +
+          [25, 50, 100, 250].map(function (n) { return '<option value="' + n + '"' + (+prefs.pageSize === n ? ' selected' : '') + '>' + n + ' rows</option>'; }).join('') +
+          '</select></div>' +
+          '<button class="btn btn-secondary btn-sm" data-action="reset-prefs">' + icon('refresh', 'i i-sm') + ' Reset preferences</button>' +
         '</div>' +
 
-        '<div class="setting-card"><h3>' + icon('book', 'i i-sm') + ' Data</h3>' +
+        '<div class="setting-card"><h3>' + icon('database', 'i i-sm') + ' Data</h3>' +
           '<p>The database lives in this browser (IndexedDB). Nothing is uploaded.</p>' +
           '<div class="flex gap-1 wrap">' +
           '<button class="btn btn-secondary btn-sm" data-action="circle-edit">' + icon('settings', 'i i-sm') + ' Circle settings</button>' +
           '<button class="btn btn-secondary btn-sm" data-action="export">' + icon('download', 'i i-sm') + ' Export .sqlite</button>' +
+          '<button class="btn btn-secondary btn-sm" data-action="export-json">' + icon('file', 'i i-sm') + ' Export JSON</button>' +
           '<button class="btn btn-secondary btn-sm" data-action="import">' + icon('upload', 'i i-sm') + ' Import</button>' +
           '<button class="btn btn-secondary btn-sm" data-action="load-sample">' + icon('book', 'i i-sm') + ' Load sample</button>' +
+          '<button class="btn btn-secondary btn-sm" data-action="download-schema">' + icon('file', 'i i-sm') + ' Schema .sql</button>' +
+          '<button class="btn btn-secondary btn-sm" data-action="copy-schema">' + icon('copy', 'i i-sm') + ' Copy DDL</button>' +
           '<button class="btn btn-danger btn-sm" data-action="clear-db">' + icon('trash', 'i i-sm') + ' Clear</button></div>' +
+          '<div class="detail-list mt-1">' +
+          '<div class="detail-row"><span class="dt">Storage used</span><span class="dd" id="storage-estimate">checking…</span></div>' +
+          '</div>' +
           '<input type="file" id="import-file" accept=".sqlite,.db,application/vnd.sqlite3,application/octet-stream" class="visually-hidden" aria-label="Import a SQLite database">' +
         '</div>' +
 
-        '<div class="setting-card"><h3>' + icon('clock', 'i i-sm') + ' Session</h3>' +
+        '<div class="setting-card"><h3>' + icon('info', 'i i-sm') + ' Session &amp; about</h3>' +
           '<div class="detail-list">' +
           '<div class="detail-row"><span class="dt">Circle</span><span class="dd">' + esc(circle().name) + '</span></div>' +
-          '<div class="detail-row"><span class="dt">Saved rows</span><span class="dd">' + TABLES.reduce(function (n, t) { return n + state[t].length; }, 0) + '</span></div>' +
-          '<div class="detail-row"><span class="dt">Storage</span><span class="dd">IndexedDB · SQLite</span></div>' +
-          '<div class="detail-row"><span class="dt">Theme</span><span class="dd">' + theme + '</span></div>' +
+          '<div class="detail-row"><span class="dt">Saved rows</span><span class="dd">' + num(dbRows) + '</span></div>' +
+          '<div class="detail-row"><span class="dt">Tables · views · triggers</span><span class="dd">' + stats.tables + ' · ' + stats.views + ' · ' + stats.triggers + '</span></div>' +
+          '<div class="detail-row"><span class="dt">Storage</span><span class="dd">IndexedDB · SQLite (WebAssembly)</span></div>' +
+          '<div class="detail-row"><span class="dt">Theme</span><span class="dd">' + esc(theme) + ' · ' + esc(window.Gam3eyaTheme ? window.Gam3eyaTheme.effective() : 'light') + '</span></div>' +
+          '<div class="detail-row"><span class="dt">Network</span><span class="dd">None -- fully offline</span></div>' +
           '</div></div>' +
 
-        '<div class="setting-card"><h3>' + icon('check', 'i i-sm') + ' Shortcuts</h3>' +
+        '<div class="setting-card"><h3>' + icon('key', 'i i-sm') + ' Shortcuts</h3>' +
           '<div class="detail-list">' +
           '<div class="detail-row"><span class="dt">Switch theme</span><span class="dd"><span class="mono">T</span></span></div>' +
           '<div class="detail-row"><span class="dt">Close dialog</span><span class="dd"><span class="mono">Esc</span></span></div>' +
@@ -1215,9 +1401,49 @@
           '<div class="detail-row"><span class="dt">Open swap form</span><span class="dd"><span class="mono">S</span></span></div>' +
           '<div class="detail-row"><span class="dt">Add a guarantee</span><span class="dd"><span class="mono">G</span></span></div>' +
           '<div class="detail-row"><span class="dt">Refresh from SQLite</span><span class="dd"><span class="mono">R</span></span></div>' +
+          '<div class="detail-row"><span class="dt">Focus a search box</span><span class="dd"><span class="mono">/</span></span></div>' +
           '<div class="detail-row"><span class="dt">All shortcuts</span><span class="dd"><button class="btn btn-ghost btn-sm" data-action="shortcuts"><span class="mono">?</span> View</button></span></div>' +
           '</div></div>' +
+
+        '<div class="setting-card setting-card-wide"><h3>' + icon('spark', 'i i-sm') + ' Everything this app can do</h3>' +
+          '<p>One list, kept in the app: every feature below is implemented, not planned. It is grouped by the part of the book it serves.</p>' +
+          '<div class="feature-groups">' + featureGroups + '</div></div>' +
       '</div></div>';
+  }
+
+  function schemaStats() {
+    try {
+      return query("SELECT (SELECT COUNT(*) FROM sqlite_master WHERE type='table' AND name NOT LIKE 'sqlite_%') AS tables," +
+        " (SELECT COUNT(*) FROM sqlite_master WHERE type='view') AS views," +
+        " (SELECT COUNT(*) FROM sqlite_master WHERE type='trigger') AS triggers")[0];
+    } catch (e) {
+      return { tables: 0, views: 0, triggers: 0 };
+    }
+  }
+
+  function updateStorageEstimate(announce) {
+    var el = document.getElementById('storage-estimate');
+    if (!el) return;
+    if (navigator.storage && navigator.storage.estimate) {
+      navigator.storage.estimate().then(function (est) {
+        var used = est.usage || 0;
+        var quota = est.quota || 0;
+        el.textContent = (used / 1048576).toFixed(1) + ' MB' + (quota ? ' of ' + (quota / 1048576).toFixed(0) + ' MB' : '');
+        if (announce) toast('Storage checked', el.textContent + ' used by this origin.');
+      }).catch(function () { el.textContent = 'not available'; });
+    } else {
+      el.textContent = 'not available';
+    }
+  }
+
+  function downloadSchema() {
+    var blob = new Blob([APP_SQL.schema], { type: 'text/plain;charset=utf-8' });
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'gam3eya-schema-' + todayIso() + '.sql';
+    a.click();
+    URL.revokeObjectURL(a.href);
+    toast('Schema downloaded', 'The exact DDL this app runs.');
   }
 
   /* ---------- first run: a real circle, or the sample ---------- */
@@ -1257,6 +1483,7 @@
     var form = $('#modal-form');
     form.addEventListener('submit', function (e) {
       e.preventDefault();
+      if (!opts.onSubmit) return;
       var ok = opts.onSubmit(new FormData(form));
       if (ok !== false) closeModal();
     });
@@ -1384,12 +1611,21 @@
       return false;
     }
     var receipt = null;
+    var beforePen = query('SELECT COALESCE(MAX(penalty_id), 0) AS id FROM penalty')[0].id;
+    var guaranteeId = null;
+    if (p.method === 'guarantor') {
+      var obligation = D.idx.contribution.get(p.contribution_id);
+      var activeGuarantee = obligation ? query(
+        "SELECT guarantee_id FROM guarantee WHERE membership_id = ? AND status = 'active' ORDER BY started_on DESC, guarantee_id DESC LIMIT 1",
+        [obligation.responsible_membership_id])[0] : null;
+      guaranteeId = activeGuarantee ? activeGuarantee.guarantee_id : null;
+    }
     try {
       transaction(function () {
         var next = query('SELECT COALESCE(MAX(payment_id), 0) + 1 AS id FROM payment')[0].id;
         receipt = 'WEB-' + String(next).padStart(4, '0');
         run('INSERT INTO payment (contribution_id, amount, paid_on, method, paid_by_person_id, guarantee_id, receipt_no, note) VALUES (?,?,?,?,?,?,?,?)',
-          [p.contribution_id, p.amount, p.paid_on, p.method, p.paid_by_person_id, null, receipt, 'Recorded in the ledger app']);
+          [p.contribution_id, p.amount, p.paid_on, p.method, p.paid_by_person_id, guaranteeId, receipt, 'Recorded in the ledger app']);
         auditSql('web_payment', 'payment', next, 'Recorded ' + money(p.amount) + ' for contribution ' + p.contribution_id);
       });
     } catch (err) {
@@ -1397,7 +1633,7 @@
       return false;
     }
     afterWrite();
-    var pen = query('SELECT amount FROM penalty WHERE contribution_id = ? ORDER BY penalty_id DESC LIMIT 1', [p.contribution_id])[0];
+    var pen = query('SELECT amount FROM penalty WHERE contribution_id = ? AND penalty_id > ? ORDER BY penalty_id DESC LIMIT 1', [p.contribution_id, beforePen])[0];
     if (pen) toast('Late payment', 'The database posted a ' + money(pen.amount) + ' penalty automatically.', 'danger');
     toast('Payment recorded', money(p.amount) + ' · receipt ' + receipt);
     return true;
@@ -1614,6 +1850,8 @@
       ['S', 'Swap two turns'],
       ['G', 'Add a guarantee'],
       ['R', 'Refresh from the database'],
+      ['/', 'Focus a search box'],
+      ['1-9, 0', 'Jump to a view'],
       ['?', 'This shortcut list'],
       ['Esc', 'Close the dialog or circle picker']
     ];
@@ -1651,13 +1889,7 @@
 
   /* ---------- modern circle picker ---------- */
   function circleOutstanding(circleId) {
-    var total = 0;
-    state.membership.forEach(function (m) {
-      if (m.circle_id !== circleId) return;
-      var b = D.memberBalance.get(m.membership_id);
-      if (b) total += b.outstanding;
-    });
-    return total;
+    return D.circleOutstanding.get(circleId) || 0;
   }
 
   function renderCirclePicker() {
@@ -1676,7 +1908,7 @@
     }
     trigger.disabled = false;
     var c = circle();
-    var shares = state.share.filter(function (x) { return x.circle_id === c.circle_id; }).length;
+    var shares = D.sharesByCircle.get(c.circle_id) || 0;
     if (nameEl) nameEl.textContent = c.name;
     if (metaEl) metaEl.textContent = c.status + ' · ' + shares + ' shares · ' + money(circleOutstanding(c.circle_id)) + ' owed';
 
@@ -1688,7 +1920,7 @@
     });
     if (list) {
       list.innerHTML = sorted.map(function (ci) {
-        var n = state.share.filter(function (x) { return x.circle_id === ci.circle_id; }).length;
+        var n = D.sharesByCircle.get(ci.circle_id) || 0;
         return '<button type="button" class="circle-opt" role="option" aria-selected="' + (ci.circle_id === prefs.circleId) + '" data-circle="' + ci.circle_id + '">' +
           '<span class="status-dot ' + (ci.status === 'active' ? '' : 'completed') + '" aria-hidden="true"></span>' +
           '<span class="circle-opt-main"><b>' + esc(ci.name) + '</b><span>' + ci.status + ' · ' + n + ' shares</span></span>' +
@@ -1739,20 +1971,23 @@
       members: membershipsOfCircle().length,
       rounds: roundsOfCircle().length,
       payments: state.payment.filter(function (p) { return paymentCircle(p) === prefs.circleId; }).length,
-      penalties: state.penalty.filter(function (p) { var c = D.idx.contribution.get(p.contribution_id); return c && D.idx.round.get(c.round_id).circle_id === prefs.circleId && !p.waived; }).length,
-      guarantees: state.guarantee.filter(function (g) { return D.idx.membership.get(g.membership_id).circle_id === prefs.circleId; }).length
+      penalties: state.penalty.filter(function (p) { var c = D.idx.contribution.get(p.contribution_id); var r = c ? D.idx.round.get(c.round_id) : null; return r && r.circle_id === prefs.circleId && !p.waived; }).length,
+      guarantees: state.guarantee.filter(function (g) { var m = D.idx.membership.get(g.membership_id); return m && m.circle_id === prefs.circleId; }).length,
+      activity: state.audit_event.length
     };
     nav.innerHTML = Object.keys(VIEWS).map(function (key) {
       var v = VIEWS[key];
-      return '<button class="app-tab" role="tab" data-tab="' + key + '" title="' + v.title + '" aria-selected="' + (prefs.view === key) + '">' +
-        icon(v.icon) + '<span>' + v.title + '</span>' + (prefs.showCounts && counts[key] != null ? '<span class="tab-count">' + counts[key] + '</span>' : '') + '</button>';
+      return '<button class="app-tab" role="tab" data-tab="' + key + '" title="' + esc(v.title) + '" aria-selected="' + (prefs.view === key) + '">' +
+        icon(v.icon) + '<span>' + esc(v.title) + '</span>' + (prefs.showCounts && counts[key] != null ? '<span class="tab-count">' + counts[key] + '</span>' : '') + '</button>';
     }).join('');
   }
 
   function toolbarFor(view) {
     var csv = '<button class="btn btn-ghost btn-sm" data-action="csv">' + icon('download', 'i i-sm') + ' CSV</button>';
     var map = {
-      dashboard: '<button class="btn btn-secondary btn-sm" data-action="swap-open">' + icon('swap', 'i i-sm') + ' Swap turns</button><button class="btn btn-primary btn-sm" data-action="payment-open">' + icon('plus', 'i i-sm') + ' Record payment</button>',
+      dashboard: '<button class="btn btn-secondary btn-sm" data-action="swap-open">' + icon('swap', 'i i-sm') + ' Swap turns</button>' +
+        '<button class="btn btn-secondary btn-sm" data-action="round-open">' + icon('calendar', 'i i-sm') + ' Open round</button>' +
+        '<button class="btn btn-primary btn-sm" data-action="payment-open">' + icon('plus', 'i i-sm') + ' Record payment</button>',
       members: '<button class="btn btn-secondary btn-sm" data-action="transfer-open">' + icon('swap', 'i i-sm') + ' Transfer share</button><button class="btn btn-primary btn-sm" data-action="payment-open">' + icon('plus', 'i i-sm') + ' Record payment</button>',
       rounds: '<button class="btn btn-secondary btn-sm" data-action="round-open">' + icon('calendar', 'i i-sm') + ' Open next round</button><button class="btn btn-secondary btn-sm" data-action="payout-open">' + icon('coins', 'i i-sm') + ' Pot payout</button>',
       payments: '<button class="btn btn-primary btn-sm" data-action="payment-open">' + icon('plus', 'i i-sm') + ' Record payment</button>' + csv,
@@ -1760,6 +1995,7 @@
       guarantees: '<button class="btn btn-primary btn-sm" data-action="guarantee-add">' + icon('plus', 'i i-sm') + ' Add guarantee</button>',
       statements: '<button class="btn btn-secondary btn-sm" data-action="print">' + icon('print', 'i i-sm') + ' Print statement</button>' + csv,
       proofs: csv,
+      activity: csv,
       account: '<button class="btn btn-secondary btn-sm" data-action="circle-edit">' + icon('settings', 'i i-sm') + ' Circle settings</button><button class="btn btn-secondary btn-sm" data-action="export">' + icon('download', 'i i-sm') + ' Backup</button>'
     };
     return map[view] || '';
@@ -1771,24 +2007,41 @@
       renderCirclePicker();
       var notice0 = document.getElementById('app-notice'); if (notice0) notice0.innerHTML = '';
       var nav0 = document.getElementById('app-tabs'); if (nav0) nav0.innerHTML = '';
-      var title0 = document.getElementById('view-title'); if (title0) title0.textContent = 'Set up';
+      var title0 = document.getElementById('view-title');
+      if (title0) title0.innerHTML = icon('settings', 'i view-title-ico') + '<span>Set up</span>';
       var act0 = document.getElementById('toolbar-actions'); if (act0) act0.innerHTML = '';
       var root0 = document.getElementById('view-root'); if (root0) root0.innerHTML = viewSetup();
+      document.title = 'Set up · Gam\'eya ledger';
       return;
     }
-    var view = VIEWS[prefs.view] ? prefs.view : 'dashboard';
-    prefs.view = view;
     if (!D.idx.circle.get(prefs.circleId)) prefs.circleId = state.circle[0].circle_id;
-
     renderCirclePicker();
     renderNotice();
     renderTabs();
+    renderView();
+    persistPrefs();
+  }
+
+  /* Repaint only the current view. Used for filters, search and preferences
+     so typing never rebuilds the circle list or the tab strip. */
+  function renderView() {
+    if (!db || !state.circle.length) { renderApp(); return; }
+    var view = VIEWS[prefs.view] ? prefs.view : 'dashboard';
+    prefs.view = view;
     var title = document.getElementById('view-title');
-    if (title) title.textContent = VIEWS[view].title;
+    if (title) title.innerHTML = icon(VIEWS[view].icon, 'i view-title-ico') + '<span>' + esc(VIEWS[view].title) + '</span>';
     var actions = document.getElementById('toolbar-actions');
-    if (actions) actions.innerHTML = toolbarFor(view);
+    if (actions) {
+      var mode = window.Gam3eyaTheme ? window.Gam3eyaTheme.effective() : 'light';
+      actions.innerHTML =
+        '<button class="btn btn-ghost btn-sm" data-action="theme-cycle" title="Switch to ' + (mode === 'dark' ? 'light' : 'dark') +
+        ' theme (T)" aria-label="Switch colour theme">' + icon(mode === 'dark' ? 'sun' : 'moon', 'i i-sm') + '</button>' +
+        toolbarFor(view);
+    }
     var root = document.getElementById('view-root');
     if (root) root.innerHTML = VIEWS[view].render();
+    document.title = VIEWS[view].title + ' · Gam\'eya ledger';
+    if (view === 'account') updateStorageEstimate();
     persistPrefs();
   }
 
@@ -1815,6 +2068,12 @@
     var el = e.target.closest('[data-action]');
     if (el) {
       var action = el.dataset.action;
+      if (action === 'theme-cycle') {
+        var cur = window.Gam3eyaTheme ? window.Gam3eyaTheme.get() : 'auto';
+        var next = cur === 'auto' ? 'light' : cur === 'light' ? 'dark' : 'auto';
+        if (window.Gam3eyaTheme) window.Gam3eyaTheme.set(next, false);
+        return;
+      }
       if (action === 'payment-open') paymentModal();
       if (action === 'swap-open') swapModal();
       if (action === 'waive-open') waiveModal(+el.dataset.penalty);
@@ -1825,6 +2084,14 @@
       if (action === 'circle-edit') circleSettingsModal();
       if (action === 'csv') exportCsv();
       if (action === 'shortcuts') shortcutsModal();
+      if (action === 'show-sql') showSqlModal(el.dataset.proof);
+      if (action === 'copy-proof') copyText(proofSqlCache[el.dataset.proof] || '', 'SQL copied', 'Paste it into sqlite3 or the app console.');
+      if (action === 'pay-more') { payFilter.limit += (+prefs.pageSize || 100); renderView(); }
+      if (action === 'pen-more') { penFilter.limit += (+prefs.pageSize || 100); renderView(); }
+      if (action === 'act-more') { activityFilter.limit += (+prefs.pageSize || 100); renderView(); }
+      if (action === 'download-schema') downloadSchema();
+      if (action === 'copy-schema') copyText(APP_SQL.schema, 'Schema copied', 'The full DDL is on your clipboard.');
+      if (action === 'storage-refresh') updateStorageEstimate(true);
       if (action === 'statement') {
         prefs.statementMembership = +el.dataset.membership;
         prefs.view = 'statements';
@@ -1833,6 +2100,7 @@
       }
       if (action === 'print') window.print();
       if (action === 'export') exportData();
+      if (action === 'export-json') exportJson();
       if (action === 'import') document.getElementById('import-file').click();
       if (action === 'clear-db') clearDatabase();
       if (action === 'reset-prefs') {
@@ -1841,6 +2109,8 @@
         prefs.compactMoney = false; prefs.overdueHighlight = true; prefs.confirmActions = true;
         prefs.currency = 'EGP'; prefs.dateStyle = 'short'; prefs.zebra = false;
         prefs.showCounts = true; prefs.stickySidebar = true; prefs.asOf = todayIso();
+        prefs.startView = 'last'; prefs.pageSize = 100;
+        prefs.contrast = 'normal';
         if (window.Gam3eyaTheme) window.Gam3eyaTheme.set('auto', false);
         persistPrefs(); applyPrefs(); recompute(); renderApp();
         toast('Preferences reset', 'Everything is back to its default.');
@@ -1854,15 +2124,18 @@
     if (tab) {
       if (prefs.view !== tab.dataset.tab) window.scrollTo(0, 0);  // instant: no smooth scrolling
       prefs.view = tab.dataset.tab;
-      renderApp();
+      Array.from(document.querySelectorAll('.app-tab')).forEach(function (btn) {
+        btn.setAttribute('aria-selected', String(btn.dataset.tab === prefs.view));
+      });
+      renderView();
       return;
     }
     var setBtn = e.target.closest('[data-setting][data-value]');
     if (setBtn) {
       var name = setBtn.dataset.setting, value = setBtn.dataset.value;
-      if (name === 'theme' && window.Gam3eyaTheme) window.Gam3eyaTheme.set(value, false);
-      else prefs[name] = value;
-      persistPrefs(); applyPrefs(); renderApp();
+      if (name === 'theme' && window.Gam3eyaTheme) { window.Gam3eyaTheme.set(value, false); return; }
+      prefs[name] = value;
+      persistPrefs(); applyPrefs(); renderView();
       return;
     }
     var backdrop = e.target.closest('[data-modal-backdrop]');
@@ -1871,21 +2144,37 @@
 
   document.addEventListener('change', function (e) {
     var t = e.target;
-    if (t.id === 'member-status') { memberFilter.status = t.value; renderApp(); }
-    if (t.id === 'pay-method') { payFilter.method = t.value; renderApp(); }
-    if (t.id === 'statement-member') { prefs.statementMembership = +t.value; renderApp(); }
+    if (t.id === 'member-status') { memberFilter.status = t.value; renderView(); }
+    if (t.id === 'member-sort') { memberFilter.sort = t.value; renderView(); }
+    if (t.id === 'pay-method') { payFilter.method = t.value; renderView(); }
+    if (t.id === 'pen-state') { penFilter.state = t.value; renderView(); }
+    if (t.id === 'guar-status') { guarFilter.status = t.value; renderView(); }
+    if (t.id === 'statement-member') { prefs.statementMembership = +t.value; renderView(); }
     if (t.id === 'import-file' && t.files[0]) importData(t.files[0]);
     if (t.matches('[data-setting][type="checkbox"]')) {
       prefs[t.dataset.setting] = t.checked;
       persistPrefs(); applyPrefs(); renderApp();
+      return;
     }
-    if (t.id === 'as-of') { prefs.asOf = t.value || DATA.as_of; persistPrefs(); recompute(); renderApp(); }
+    if (t.matches('[data-setting]') && t.type !== 'checkbox') {
+      var key = t.dataset.setting;
+      var value = t.value;
+      if (key === 'pageSize') value = +value || 100;
+      if (key === 'pageSize') { payFilter.limit = value; penFilter.limit = value; activityFilter.limit = value; }
+      if (key === 'startView' && value !== 'last') prefs.view = value;
+      prefs[key] = value || (key === 'asOf' ? todayIso() : '');
+      persistPrefs(); applyPrefs();
+      if (key === 'asOf') recompute();
+      if (key === 'startView') renderApp(); else renderView();
+    }
   });
 
   document.addEventListener('input', function (e) {
     var t = e.target;
-    if (t.id === 'member-search') { memberFilter.q = t.value; var pos = t.selectionStart; renderApp(); var n = document.getElementById('member-search'); if (n) { n.focus(); n.setSelectionRange(pos, pos); } }
-    if (t.id === 'pay-search') { payFilter.q = t.value; var pos2 = t.selectionStart; renderApp(); var n2 = document.getElementById('pay-search'); if (n2) { n2.focus(); n2.setSelectionRange(pos2, pos2); } }
+    if (t.id === 'member-search') { memberFilter.q = t.value; var pos = t.selectionStart; renderView(); var n = document.getElementById('member-search'); if (n) { n.focus(); n.setSelectionRange(pos, pos); } }
+    if (t.id === 'pay-search') { payFilter.q = t.value; payFilter.limit = +prefs.pageSize || 100; var pos2 = t.selectionStart; renderView(); var n2 = document.getElementById('pay-search'); if (n2) { n2.focus(); n2.setSelectionRange(pos2, pos2); } }
+    if (t.id === 'pen-search') { penFilter.q = t.value; penFilter.limit = +prefs.pageSize || 100; var pos3 = t.selectionStart; renderView(); var n3 = document.getElementById('pen-search'); if (n3) { n3.focus(); n3.setSelectionRange(pos3, pos3); } }
+    if (t.id === 'act-search') { activityFilter.q = t.value; activityFilter.limit = +prefs.pageSize || 100; var pos4 = t.selectionStart; renderView(); var n4 = document.getElementById('act-search'); if (n4) { n4.focus(); n4.setSelectionRange(pos4, pos4); } }
     if (t.id === 'circle-search') filterCircleOptions(t.value);
   });
 
@@ -1907,12 +2196,23 @@
     var tag = (e.target.tagName || '').toLowerCase();
     if (tag === 'input' || tag === 'textarea' || tag === 'select') return;
     if (e.metaKey || e.ctrlKey || e.altKey) return;
-    if (e.key === 'Escape') { closeModal(); closeCirclePicker(); }
+    if (e.key === 'Escape') { closeModal(); closeCirclePicker(); return; }
+    if (document.getElementById('modal-root').innerHTML) return;
     if (e.key === 'p' || e.key === 'P') paymentModal();
     if (e.key === 's' || e.key === 'S') swapModal();
     if (e.key === 'g' || e.key === 'G') guaranteeModal();
     if (e.key === 'r' || e.key === 'R') { loadState(); recompute(); renderApp(); toast('Refreshed', 'Re-read from the SQLite database.'); }
     if (e.key === '?') shortcutsModal();
+    if (/^[0-9]$/.test(e.key)) {
+      var viewKeys = Object.keys(VIEWS);
+      var idx = e.key === '0' ? 9 : (+e.key - 1);
+      if (viewKeys[idx]) { prefs.view = viewKeys[idx]; renderApp(); }
+    }
+    if (e.key === '/') {
+      var search = document.getElementById('member-search') || document.getElementById('pay-search') ||
+        document.getElementById('pen-search') || document.getElementById('act-search');
+      if (search) { e.preventDefault(); search.focus(); }
+    }
   });
 
   /* ---------- create a circle from the setup form ---------- */
@@ -2007,6 +2307,17 @@
     URL.revokeObjectURL(a.href);
     toast('Database exported', 'A real SQLite file -- open it with sqlite3.');
   }
+  function exportJson() {
+    var out = { exported_at: new Date().toISOString(), circle_id: prefs.circleId, tables: {} };
+    TABLES.forEach(function (t) { out.tables[t] = state[t]; });
+    var blob = new Blob([JSON.stringify(out, null, 2)], { type: 'application/json' });
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'gam3eya-' + todayIso() + '.json';
+    a.click();
+    URL.revokeObjectURL(a.href);
+    toast('JSON exported', 'Every table, as rows.');
+  }
   function importData(file) {
     var reader = new FileReader();
     reader.onload = function () {
@@ -2070,10 +2381,10 @@
       return;
     }
     applyPrefs();
+    if (prefs.startView && prefs.startView !== 'last' && VIEWS[prefs.startView]) prefs.view = prefs.startView;
     recompute();
     renderApp();
     persistPrefs();
-    document.addEventListener('themechange', function () { applyPrefs(); renderApp(); });
-    if (window.Gam3eyaTheme) window.Gam3eyaTheme.set(window.Gam3eyaTheme.get(), false);
+    document.addEventListener('themechange', function () { applyPrefs(); renderView(); });
   });
 })();

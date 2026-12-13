@@ -123,6 +123,26 @@ Khaled now has 4 late-but-paid and 2 overdue.
 
 ---
 
+## P7b. A date CHECK accepted impossible dates
+
+**What went wrong.** While testing the constraints with deliberately bad rows, this insert succeeded:
+```sql
+INSERT INTO person (full_name, phone, joined_on) VALUES ('Bad Date', '01000009999', 'not-a-date');
+```
+`joined_on` is declared `CHECK (joined_on = date(joined_on))`, so it should have been rejected.
+
+**Why.** In SQLite a CHECK fails only when its expression is **false**. `date('not-a-date')` returns NULL, and `'not-a-date' = NULL` is NULL -- not false -- so the row passed. Every date column in the schema had the same hole.
+
+**How we fixed it.** Use `IS` instead of `=`:
+```sql
+joined_on TEXT NOT NULL CHECK (joined_on IS date(joined_on))
+```
+`IS` never returns NULL: a valid date equals itself, an invalid one is compared with NULL and fails. All 13 date checks were changed, the database was rebuilt, and the bad insert is now rejected by a constraint test on a disposable copy.
+
+**What we learned.** A CHECK that can evaluate to NULL does not check anything. Constraints must be tested with bad data as well as good data -- the seed alone would never have exposed this.
+
+---
+
 ## P8. Payout receiver vs turn holder -- checked by a query, not by the database (partly unsolved)
 
 **What went wrong.** A payout could name a receiver who is not the holder of that round's turn, and no constraint would complain.

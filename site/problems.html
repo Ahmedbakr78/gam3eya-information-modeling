@@ -7,9 +7,12 @@
   <title>Problems faced · Gam'eya Model</title>
   <meta name="description" content="Ten real problems from the build: cause, fix and lesson -- including three unsolved.">
   <meta name="theme-color" content="#0e7c6b">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Gam'eya">
+  <meta name="format-detection" content="telephone=no">
   <link rel="icon" href="assets/img/favicon.ico" sizes="any">
   <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
-  <link rel="apple-touch-icon" href="assets/img/favicon-180.png">
   <link rel="apple-touch-icon" href="assets/img/favicon-180.png">
   <link rel="manifest" href="site.webmanifest">
   <link rel="stylesheet" href="assets/css/style.css">
@@ -19,6 +22,10 @@
       try {
         var t = localStorage.getItem('gam3eya.theme') || 'auto';
         document.documentElement.dataset.theme = t;
+        var dark = t === 'dark' || (t === 'auto' && window.matchMedia &&
+          window.matchMedia('(prefers-color-scheme: dark)').matches);
+        var meta = document.querySelector('meta[name="theme-color"]');
+        if (meta) meta.setAttribute('content', dark ? '#0a0e13' : '#0e7c6b');
       } catch (e) { /* private mode */ }
     })();
   </script>
@@ -69,6 +76,7 @@
 <li><a href="#p5-paid-late-members-were-reported-as-overdue">P5. "Paid late" members were reported as "overdue"</a></li>
 <li><a href="#p6-penalty-accrual-charged-penalties-on-penalties">P6. Penalty accrual charged penalties on penalties</a></li>
 <li><a href="#p7-the-schema-could-not-stop-acquired_on-from-lying">P7. The schema could not stop acquired_on from lying</a></li>
+<li><a href="#p7b-a-date-check-accepted-impossible-dates">P7b. A date CHECK accepted impossible dates</a></li>
 <li><a href="#p8-payout-receiver-vs-turn-holder-checked-by-a-query-not-by-the-database-partly-unsolved">P8. Payout receiver vs turn holder -- checked by a query, not by the database (partly unsolved)</a></li>
 <li><a href="#p9-guarantee-exposure-can-overstate-unsolved">P9. Guarantee exposure can overstate (unsolved)</a></li>
 <li><a href="#p10-money-as-real-is-not-exact-unsolved">P10. Money as REAL is not exact (unsolved)</a></li>
@@ -149,6 +157,18 @@ WHEN b.amount_paid &gt; 0 AND :as_of &gt; b.due_date THEN 'partial_overdue'
 <p><strong>Why.</strong> The trigger had to keep the holder and the "since when" together, and the column name did not express that.</p>
 <p><strong>How we fixed it.</strong> Renamed the column to <code>holder_since</code>, documented it as "when the current holder got the share", and kept the full history in <code>share_transfer</code>. No data was lost; the meaning became explicit.</p>
 <p><strong>What we learned.</strong> Column names are part of the model. If a trigger rewrites a value, the column is a <em>state</em> (holder since), not an <em>origin</em> (created on). Rename before someone writes a report on the wrong meaning.</p>
+<hr />
+<h3 id="p7b-a-date-check-accepted-impossible-dates">P7b. A date CHECK accepted impossible dates</h3>
+<p><strong>What went wrong.</strong> While testing the constraints with deliberately bad rows, this insert succeeded:</p>
+<pre><code class="language-sql">INSERT INTO person (full_name, phone, joined_on) VALUES ('Bad Date', '01000009999', 'not-a-date');
+</code></pre>
+<p><code>joined_on</code> is declared <code>CHECK (joined_on = date(joined_on))</code>, so it should have been rejected.</p>
+<p><strong>Why.</strong> In SQLite a CHECK fails only when its expression is <strong>false</strong>. <code>date('not-a-date')</code> returns NULL, and <code>'not-a-date' = NULL</code> is NULL -- not false -- so the row passed. Every date column in the schema had the same hole.</p>
+<p><strong>How we fixed it.</strong> Use <code>IS</code> instead of <code>=</code>:</p>
+<pre><code class="language-sql">joined_on TEXT NOT NULL CHECK (joined_on IS date(joined_on))
+</code></pre>
+<p><code>IS</code> never returns NULL: a valid date equals itself, an invalid one is compared with NULL and fails. All 13 date checks were changed, the database was rebuilt, and the bad insert is now rejected by a constraint test on a disposable copy.</p>
+<p><strong>What we learned.</strong> A CHECK that can evaluate to NULL does not check anything. Constraints must be tested with bad data as well as good data -- the seed alone would never have exposed this.</p>
 <hr />
 <h3 id="p8-payout-receiver-vs-turn-holder-checked-by-a-query-not-by-the-database-partly-unsolved">P8. Payout receiver vs turn holder -- checked by a query, not by the database (partly unsolved)</h3>
 <p><strong>What went wrong.</strong> A payout could name a receiver who is not the holder of that round's turn, and no constraint would complain.</p>

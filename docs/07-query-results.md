@@ -1,6 +1,6 @@
 # Query Results -- what the database proves
 
-> Full SQL: [`sql/04_queries.sql`](../sql/04_queries.sql) · Complete saved output (18,784 lines): [`sql/outputs/queries_output.txt`](../sql/outputs/queries_output.txt)
+> Full SQL: [`sql/04_queries.sql`](../sql/04_queries.sql) · Complete saved output, labelled by query (18,808 lines): [`sql/outputs/queries_output.txt`](../sql/outputs/queries_output.txt)
 > Reporting date: **2026-12-09** (the `:as_of` parameter). Sample book: **100,327 rows, 422 circles, 2,010 people, 3,800 shares**.
 
 ## 1. The twelve queries at a glance
@@ -10,13 +10,13 @@
 | Q1 | Pot received but not fully paid | **yes** | Which members took money and still owe? | **3,195 member-circle pairs**, **2,181,170 EGP** still owed by pot receivers; Zeinab Amr Naguib and Nourhan Rizk top it at 6,190 and 6,000 |
 | Q2 | Total owed per member per circle | **yes** | The full balance sheet. | 3,878 memberships; **2,237,025 EGP** outstanding in total; Karim still owes 2,070 in circle 1 |
 | Q3 | Turn order after all swaps | **yes** | Who goes when now, vs the agreed order? | 142 swaps in the book; in circle 1 Tarek goes 2nd and Mona 9th |
-| Q4 | Late payments per member | **yes** | Who pays late and who is overdue? | **3,391 members** with late/overdue items: 5,753 late payments + 2,171 currently overdue; Khaled is still 4 late + 2 overdue |
+| Q4 | Late payments per member | **yes** | Who pays late and who is overdue? | **3,391 member-circle rows** (1,864 people) with late/overdue items: 5,753 late payments + 2,171 currently overdue; Khaled is still 4 late + 2 overdue |
 | Q5 | Is the pot funded? | extra | Did collection cover the pot each month? | In circle 1, rounds 4, 6, 7 and 8 were short: the organizer covered **5,100 EGP** |
 | Q6 | Guarantor exposure | extra | Who guarantees whom and what is it worth? | 144 guarantees; guarantors already paid 32,600 EGP; Sanaa's called guarantee still exposes 880 |
 | Q7 | Dropout / replacement trail | extra | What did the leaver keep and the replacement take? | 105 transfers; in circle 1 Hana kept 4 rounds of arrears and Dina took 5 future rounds |
 | Q8 | One member's statement | extra | A full ledger for Tarek. | Running balance ends at 2,790 EGP after 9 rounds |
 | Q9 | Members with more than one share | extra | Who holds multiple shares? | 27 members; Karim holds shares 11 and 12 (24,000 EGP of pot value) |
-| Q10 | Penalty ledger + accrual | extra | Posted, waived and accruing penalties. | 5,755 penalties posted, **819 waived** |
+| Q10 | Penalty ledger + accrual | extra | Posted, waived and accruing penalties. | 5,755 penalties in total, **819 waived** |
 | Q11 | Integrity checks | extra | Is the data internally consistent? | **All six checks: 0 violations** |
 | Q12 | Current round (9) collection | extra | Who paid this month in circle 1? | 4 of 12 shares paid (4,000 of 12,000); 8 overdue |
 

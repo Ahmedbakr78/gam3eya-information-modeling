@@ -4,7 +4,7 @@
 PY ?= python3
 DB ?= gam3eya.db
 
-.PHONY: all db site app-data serve check clean
+.PHONY: all db site app-data serve check test clean
 
 all: db site
 
@@ -22,6 +22,9 @@ serve:         ## serve the website at http://localhost:8000
 
 check:         ## verify links and anchors in the built site and docs
 	$(PY) tools/check_links.py
+
+test:          ## try to break the schema on a disposable copy (needs gam3eya.db)
+	./tools/test_constraints.sh
 
 clean:
 	rm -f $(DB) $(DB)-journal $(DB)-wal

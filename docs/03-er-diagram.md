@@ -10,17 +10,17 @@
 erDiagram
     PERSON ||--o{ CIRCLE : "organizes"
     PERSON ||--o{ MEMBERSHIP : "joins as"
-    CIRCLE ||--o{ MEMBERSHIP : "has"
-    CIRCLE ||--o{ SHARE : "owns"
-    MEMBERSHIP |o--o{ SHARE : "holds"
+    CIRCLE ||--|{ MEMBERSHIP : "has"
+    CIRCLE ||--|{ SHARE : "owns"
+    MEMBERSHIP ||--o{ SHARE : "holds"
     SHARE ||--o{ SHARE_TRANSFER : "moves by"
     MEMBERSHIP ||--o{ SHARE_TRANSFER : "transfers"
-    CIRCLE ||--o{ TURN : "has"
+    CIRCLE ||--|{ TURN : "has"
     SHARE ||--o{ TURN : "is placed on"
     TURN ||--o{ TURN_SWAP : "is swapped in"
-    CIRCLE ||--o{ ROUND : "has"
+    CIRCLE ||--|{ ROUND : "has"
     TURN ||--o| ROUND : "is scheduled as"
-    ROUND ||--o{ CONTRIBUTION : "collects"
+    ROUND ||--|{ CONTRIBUTION : "collects"
     SHARE ||--o{ CONTRIBUTION : "owes"
     MEMBERSHIP ||--o{ CONTRIBUTION : "is responsible for"
     PERSON ||--o{ GUARANTEE : "gives"
@@ -158,17 +158,17 @@ erDiagram
 
     PERSON ||--o{ CIRCLE : organizes
     PERSON ||--o{ MEMBERSHIP : joins
-    CIRCLE ||--o{ MEMBERSHIP : has
-    CIRCLE ||--o{ SHARE : owns
-    MEMBERSHIP |o--o{ SHARE : holds
+    CIRCLE ||--|{ MEMBERSHIP : has
+    CIRCLE ||--|{ SHARE : owns
+    MEMBERSHIP ||--o{ SHARE : holds
     SHARE ||--o{ SHARE_TRANSFER : moves
     MEMBERSHIP ||--o{ SHARE_TRANSFER : from_to
-    CIRCLE ||--o{ TURN : has
+    CIRCLE ||--|{ TURN : has
     SHARE ||--o{ TURN : placed_on
     TURN ||--o{ TURN_SWAP : swapped
-    CIRCLE ||--o{ ROUND : has
+    CIRCLE ||--|{ ROUND : has
     TURN ||--o| ROUND : scheduled
-    ROUND ||--o{ CONTRIBUTION : collects
+    ROUND ||--|{ CONTRIBUTION : collects
     SHARE ||--o{ CONTRIBUTION : owes
     MEMBERSHIP ||--o{ CONTRIBUTION : responsible
     PERSON ||--o{ GUARANTEE : gives
@@ -188,7 +188,7 @@ erDiagram
 |--------------|---------|
 | `TURN ||--o| ROUND` | Every round is exactly one turn; a turn has at most one round (exactly one when the schedule is complete). |
 | `GUARANTEE |o--o{ PAYMENT` | A payment may be covered by zero or one guarantee; a guarantee may cover zero or more payments. |
-| `MEMBERSHIP |o--o{ SHARE` | A share is held by exactly one membership; a membership may hold zero shares after transferring its last one. |
+| `MEMBERSHIP ||--o{ SHARE` | A share is held by exactly one membership; a membership may hold zero shares after transferring its last one. |
 | `SHARE ||--o{ TURN` | A turn points to exactly one (current) share; a share can be on more than one turn only if shares are split, which our data does not do. |
 | `ROUND ||--o| PAYOUT` | A round is paid out at most once; every payout belongs to exactly one round. |
 

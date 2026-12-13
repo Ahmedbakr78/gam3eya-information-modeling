@@ -8,7 +8,7 @@ The written deliverables, kept as Markdown so GitHub renders them and `tools/bui
 | [`03-er-diagram.md`](03-er-diagram.md) | Conceptual E-R in Mermaid, plus a cardinality reading guide | `database.html` |
 | [`04-logical-model.md`](04-logical-model.md) | Relational notation with PK/FK, keys, referential actions, physical layer | `database.html` |
 | [`05-normalization.md`](05-normalization.md) | Two raw forms UNF → 1NF → 2NF → 3NF, plus a 3NF audit of all 14 relations | `database.html` |
-| [`06-problems-faced.md`](06-problems-faced.md) | 10 real problems with cause, fix and lesson; 3 unsolved on purpose | `problems.html` |
+| [`06-problems-faced.md`](06-problems-faced.md) | 11 real problems with cause, fix and lesson; 3 unsolved on purpose | `problems.html` |
 | [`07-query-results.md`](07-query-results.md) | What each of the 12 queries proves, with the saved output | `queries.html` |
 | [`08-architecture.md`](08-architecture.md) | Data flow, build pipeline, payment sequence and lifecycle diagrams | `architecture.html` |
 | [`09-defense-guide.md`](09-defense-guide.md) | Expected discussion questions with short answers and a change-request drill | `defense.html` |

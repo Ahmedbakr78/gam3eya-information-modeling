@@ -21,7 +21,10 @@ if [ -s "$OUT/foreign_key_check.txt" ]; then
 fi
 
 echo "==> running queries"
-sqlite3 "$DB" < sql/04_queries.sql > "$OUT/queries_output.txt"
+# Keep the Qn heading above each result in the saved log: a proof pack without
+# labels is just a wall of numbers.
+awk '/^-- Q[0-9]+/ { print ".print"; print ".print === " substr($0, 4) " ===" } { print }' sql/04_queries.sql \
+  | sqlite3 "$DB" > "$OUT/queries_output.txt"
 
 echo "==> saving schema + row counts"
 sqlite3 "$DB" ".schema" > "$OUT/schema.sql"

@@ -96,7 +96,7 @@ PENALTY(circle_name, member_name, month_no, penalty_amount, penalty_waived)
 | `member_name → member_phone` with names not unique | the notebook identifies people by name | introduce `person_id`; phone/national ID are candidate keys |
 | `penalty_waived → penalty_amount`? | waiver is a decision about a penalty | keep waiver as attributes of the penalty row, not of the contribution |
 
-After 3NF (final names):
+After 3NF (the relations that come from the notebook page):
 
 ```
 person(person_id, full_name, phone, national_id, email, joined_on)
@@ -174,7 +174,7 @@ PAYOUT(circle_name, month_no, due_date, recipient_name, payout_date, payout_amou
 
 - `turn_no → member_name` is the *agreed* holder only until a swap. The live holder is not a base fact: it is the agreed share plus the applied swaps. Storing both `agreed_member` and `current_member` would be a transitive/derived dependency and two sources of truth. We store `original_share_id`, `current_share_id` (a materialized state) **and** the immutable `turn_swap` log. The log explains the state; query 3 reconstructs the order.
 - `recipient_name` depends on the turn, which depends on the swaps at payout time -- another derived value. The payout stores the *actual* receiver and is checked against the turn (query 11).
-- `pot_amount **=** shares × monthly_amount` is derivable but is stored per round because the pot is a commitment (the organizer may pay a fixed amount even when collection is short). This is a deliberate, documented redundancy, not an accident.
+- `pot_amount = shares × monthly_amount` is derivable but is stored per round because the pot is a commitment (the organizer may pay a fixed amount even when collection is short). This is a deliberate, documented redundancy, not an accident.
 - `member_phone` moves to `person`, `agreed_by_phone` too.
 - `month_no → due_date` stays in `round`; `payout` is 1:1 with the round, so it gets `round_id` and no copied date.
 
@@ -212,4 +212,4 @@ Rule applied: for every functional dependency `X → A`, either X is a superkey,
 
 **Derived values that are intentionally not stored:** contribution paid status, balances, member totals, pot shortfall, and the live turn order beyond the materialized `turn.current_share_id`. They live in views (`sql/03_views.sql`), which cannot create update anomalies.
 
-**Controlled redundancy that is documented:** `round.pot_amount` (a commitment, not the sum of collection), `turn.current_share_id` (materialized state of the swap log), and `payout.received_by_person_id` (the physical receiver, checked against the turn). Each is explained in the solution document, section 7.
+**Controlled redundancy that is documented:** `round.pot_amount` (a commitment, not the sum of collection), `turn.current_share_id` (materialized state of the swap log), and `payout.received_by_person_id` (the physical receiver, checked against the turn). Each is explained in the solution document, section 7. The swap log and the live order are written together in one transaction by the app (and by the seed); a bare `INSERT INTO turn_swap` does not move the order by itself.

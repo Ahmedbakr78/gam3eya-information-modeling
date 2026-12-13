@@ -35,7 +35,7 @@ python3 ../tools/build_site.py   # or: make site  (from the repo root)
 
 - `assets/css/style.css` -- tokens, light/dark themes, components, responsive rules, print styles. No framework.
 - `assets/js/site.js` -- theme (light/dark/auto), mobile menu, reading progress, copy buttons, keyboard shortcut.
-- `assets/js/app.js` -- the ledger app (9 views, real SQLite in the browser, IndexedDB persistence).
+- `assets/js/app.js` -- the ledger app (10 views, real SQLite in the browser, IndexedDB persistence, an in-app feature list).
 - `assets/js/app-sql.js` -- **generated** from the SQL files by `../tools/export_app_sql.py`; do not edit.
 - `assets/js/vendor/sql.js/` -- SQLite compiled to WebAssembly (MIT) plus its license.
 - `assets/js/vendor/mermaid.min.js` -- vendored Mermaid (MIT, license next to it) so documentation diagrams render offline.

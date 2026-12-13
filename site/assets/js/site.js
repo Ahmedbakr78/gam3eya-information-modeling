@@ -23,6 +23,8 @@
       btn.setAttribute('aria-label', 'Switch to ' + (eff === 'dark' ? 'light' : 'dark') + ' theme');
       btn.setAttribute('title', 'Switch to ' + (eff === 'dark' ? 'light' : 'dark') + ' theme (T)');
     }
+    var meta = document.querySelector('meta[name="theme-color"]');
+    if (meta) meta.setAttribute('content', effectiveTheme() === 'dark' ? '#0a0e13' : '#0e7c6b');
     if (announce) {
       toast('Theme: ' + theme, theme === 'auto' ? 'Following your system setting.' : 'Saved on this device.', 'ok');
     }

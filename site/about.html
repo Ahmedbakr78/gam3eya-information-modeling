@@ -7,9 +7,12 @@
   <title>About · Gam'eya Model</title>
   <meta name="description" content="About the Gam'eya information-modeling project, its author, tools and license.">
   <meta name="theme-color" content="#0e7c6b">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Gam'eya">
+  <meta name="format-detection" content="telephone=no">
   <link rel="icon" href="assets/img/favicon.ico" sizes="any">
   <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
-  <link rel="apple-touch-icon" href="assets/img/favicon-180.png">
   <link rel="apple-touch-icon" href="assets/img/favicon-180.png">
   <link rel="manifest" href="site.webmanifest">
   <link rel="stylesheet" href="assets/css/style.css">
@@ -19,6 +22,10 @@
       try {
         var t = localStorage.getItem('gam3eya.theme') || 'auto';
         document.documentElement.dataset.theme = t;
+        var dark = t === 'dark' || (t === 'auto' && window.matchMedia &&
+          window.matchMedia('(prefers-color-scheme: dark)').matches);
+        var meta = document.querySelector('meta[name="theme-color"]');
+        if (meta) meta.setAttribute('content', dark ? '#0a0e13' : '#0e7c6b');
       } catch (e) { /* private mode */ }
     })();
   </script>
@@ -78,6 +85,63 @@
     <p>A complete information-modeling study of a <strong>gam'eya</strong> (جمعية), the rotating savings circle where members pay a fixed amount every month and one member takes the whole pot each month. The notebook version of this institution is everywhere in Egypt; the modeled version is this repository.</p>
     <p>It covers the full path: the client's story → questions and assumptions → conceptual E-R → relational model in 3NF → normalized tables → SQLite schema with constraints and triggers → realistic sample data → twelve queries with saved results → a light/dark web app that runs the same data in the browser.</p>
 
+    <h2>The repository in numbers</h2>
+    <table>
+      <thead><tr><th>Measure</th><th>Value</th></tr></thead>
+      <tbody>
+        <tr><td>Relations in 3NF</td><td>14</td></tr>
+        <tr><td>Seed rows (people, circles, shares, payments...)</td><td>100,327</td></tr>
+        <tr><td>People / circles / shares</td><td>2,010 / 422 / 3,800</td></tr>
+        <tr><td>Proof queries (4 required + 8 extra)</td><td>12</td></tr>
+        <tr><td>Reporting views / integrity triggers</td><td>5 / 7</td></tr>
+        <tr><td>Integrity checks returning zero</td><td>6</td></tr>
+        <tr><td>Constraint attacks rejected</td><td>20 of 20</td></tr>
+        <tr><td>App views / built website pages</td><td>10 / 9</td></tr>
+      </tbody>
+    </table>
+
+    <h2>What is where</h2>
+    <table>
+      <thead><tr><th>Folder</th><th>What lives there</th></tr></thead>
+      <tbody>
+        <tr><td><code>docs/</code></td><td>The written deliverables: solution document, E-R, logical model, normalization, problems log, query results, architecture and defense guide.</td></tr>
+        <tr><td><code>sql/</code></td><td>The DDL, the deterministic seed, the five views, the twelve queries and the saved proof outputs.</td></tr>
+        <tr><td><code>site/</code></td><td>The generated website and the interactive ledger app (SQLite compiled to WebAssembly).</td></tr>
+        <tr><td><code>tools/</code></td><td>Seed generator, app SQL exporter, site builder, link checker, build runner and the constraint test.</td></tr>
+      </tbody>
+    </table>
+
+    <h2>Find it on GitHub</h2>
+    <p>Repository: <a href="https://github.com/Ahmedbakr78/gam3eya-information-modeling" target="_blank" rel="noopener">Ahmedbakr78/gam3eya-information-modeling</a> · profile: <a href="https://github.com/Ahmedbakr78" target="_blank" rel="noopener">Ahmedbakr78</a> · <a href="https://github.com/Ahmedbakr78/gam3eya-information-modeling/releases" target="_blank" rel="noopener">releases</a></p>
+    <p>
+      <a class="chip" href="https://github.com/topics/information-modeling" target="_blank" rel="noopener">information-modeling</a>
+      <a class="chip" href="https://github.com/topics/data-modeling" target="_blank" rel="noopener">data-modeling</a>
+      <a class="chip" href="https://github.com/topics/database-design" target="_blank" rel="noopener">database-design</a>
+      <a class="chip" href="https://github.com/topics/entity-relationship" target="_blank" rel="noopener">entity-relationship</a>
+      <a class="chip" href="https://github.com/topics/er-diagram" target="_blank" rel="noopener">er-diagram</a>
+      <a class="chip" href="https://github.com/topics/normalization" target="_blank" rel="noopener">normalization</a>
+      <a class="chip" href="https://github.com/topics/3nf" target="_blank" rel="noopener">3nf</a>
+      <a class="chip" href="https://github.com/topics/sql" target="_blank" rel="noopener">sql</a>
+      <a class="chip" href="https://github.com/topics/sqlite" target="_blank" rel="noopener">sqlite</a>
+      <a class="chip" href="https://github.com/topics/sqlite-wasm" target="_blank" rel="noopener">sqlite-wasm</a>
+      <a class="chip" href="https://github.com/topics/indexeddb" target="_blank" rel="noopener">indexeddb</a>
+      <a class="chip" href="https://github.com/topics/offline-first" target="_blank" rel="noopener">offline-first</a>
+      <a class="chip" href="https://github.com/topics/vanilla-js" target="_blank" rel="noopener">vanilla-js</a>
+      <a class="chip" href="https://github.com/topics/web-app" target="_blank" rel="noopener">web-app</a>
+      <a class="chip" href="https://github.com/topics/rosca" target="_blank" rel="noopener">rosca</a>
+      <a class="chip" href="https://github.com/topics/gam3eya" target="_blank" rel="noopener">gam3eya</a>
+      <a class="chip" href="https://github.com/topics/rotating-savings" target="_blank" rel="noopener">rotating-savings</a>
+      <a class="chip" href="https://github.com/topics/savings-circle" target="_blank" rel="noopener">savings-circle</a>
+      <a class="chip" href="https://github.com/topics/egypt" target="_blank" rel="noopener">egypt</a>
+      <a class="chip" href="https://github.com/topics/documentation" target="_blank" rel="noopener">documentation</a>
+    </p>
+
+    <h2>Run it in one minute</h2>
+    <pre><code>./run.sh              # build everything, then serve on http://localhost:8000
+./run.sh --no-serve   # build only
+./tools/run_all.sh    # rebuild the database and every saved query output
+./tools/test_constraints.sh  # try to break the schema (20 checks)</code></pre>
+
     <h2>The author</h2>
     <p><strong>Ahmed Abobakr</strong> -- full-stack developer and browser-extension craftsman. This project was built for the Information Modeling course and is part of the author's public portfolio of data, web and systems work.</p>
     <p><a href="https://github.com/Ahmedbakr78" target="_blank" rel="noopener">github.com/Ahmedbakr78</a></p>
@@ -106,8 +170,7 @@
       <li><a href="model.html">Model</a> -- the client's story, questions, assumptions, entity definitions, relationships and design decisions.</li>
       <li><a href="database.html">Database</a> -- E-R diagram, relational model, keys and the full normalization proof.</li>
       <li><a href="queries.html">Queries</a> -- all twelve queries with their saved results and what each one proves.</li>
-      <li><a href="problems.html">Problems</a> -- ten real problems, including three unsolved ones.</li>
-      <li><a href="app.html">Ledger app</a> -- the ledger, running.</li>
+      <li><a href="problems.html">Problems</a> -- eleven real problems, including three unsolved ones.</li>
       <li><a href="app.html">Ledger app</a> -- the working product; its full feature list lives inside the app under Account &amp; settings.</li>
     </ul>
 

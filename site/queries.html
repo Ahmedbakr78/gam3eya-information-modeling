@@ -7,9 +7,12 @@
   <title>Query results · Gam'eya Model</title>
   <meta name="description" content="Twelve SQL queries with their saved results on the seeded gam'eya database.">
   <meta name="theme-color" content="#0e7c6b">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Gam'eya">
+  <meta name="format-detection" content="telephone=no">
   <link rel="icon" href="assets/img/favicon.ico" sizes="any">
   <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
-  <link rel="apple-touch-icon" href="assets/img/favicon-180.png">
   <link rel="apple-touch-icon" href="assets/img/favicon-180.png">
   <link rel="manifest" href="site.webmanifest">
   <link rel="stylesheet" href="assets/css/style.css">
@@ -19,6 +22,10 @@
       try {
         var t = localStorage.getItem('gam3eya.theme') || 'auto';
         document.documentElement.dataset.theme = t;
+        var dark = t === 'dark' || (t === 'auto' && window.matchMedia &&
+          window.matchMedia('(prefers-color-scheme: dark)').matches);
+        var meta = document.querySelector('meta[name="theme-color"]');
+        if (meta) meta.setAttribute('content', dark ? '#0a0e13' : '#0e7c6b');
       } catch (e) { /* private mode */ }
     })();
   </script>
@@ -69,7 +76,7 @@
 </div>
 <h2 id="query-results-what-the-database-proves">Query Results -- what the database proves</h2>
 <blockquote>
-<p>Full SQL: <a href="https://github.com/Ahmedbakr78/gam3eya-information-modeling/blob/main/sql/04_queries.sql"><code>sql/04_queries.sql</code></a> · Complete saved output (18,784 lines): <a href="https://github.com/Ahmedbakr78/gam3eya-information-modeling/blob/main/sql/outputs/queries_output.txt"><code>sql/outputs/queries_output.txt</code></a>
+<p>Full SQL: <a href="https://github.com/Ahmedbakr78/gam3eya-information-modeling/blob/main/sql/04_queries.sql"><code>sql/04_queries.sql</code></a> · Complete saved output, labelled by query (18,808 lines): <a href="https://github.com/Ahmedbakr78/gam3eya-information-modeling/blob/main/sql/outputs/queries_output.txt"><code>sql/outputs/queries_output.txt</code></a>
 Reporting date: <strong>2026-12-09</strong> (the <code>:as_of</code> parameter). Sample book: <strong>100,327 rows, 422 circles, 2,010 people, 3,800 shares</strong>.</p>
 </blockquote>
 <h3 id="1-the-twelve-queries-at-a-glance">1. The twelve queries at a glance</h3>
@@ -110,7 +117,7 @@ Reporting date: <strong>2026-12-09</strong> (the <code>:as_of</code> parameter).
 <td>Late payments per member</td>
 <td><strong>yes</strong></td>
 <td>Who pays late and who is overdue?</td>
-<td><strong>3,391 members</strong> with late/overdue items: 5,753 late payments + 2,171 currently overdue; Khaled is still 4 late + 2 overdue</td>
+<td><strong>3,391 member-circle rows</strong> (1,864 people) with late/overdue items: 5,753 late payments + 2,171 currently overdue; Khaled is still 4 late + 2 overdue</td>
 </tr>
 <tr>
 <td>Q5</td>
@@ -152,7 +159,7 @@ Reporting date: <strong>2026-12-09</strong> (the <code>:as_of</code> parameter).
 <td>Penalty ledger + accrual</td>
 <td>extra</td>
 <td>Posted, waived and accruing penalties.</td>
-<td>5,755 penalties posted, <strong>819 waived</strong></td>
+<td>5,755 penalties in total, <strong>819 waived</strong></td>
 </tr>
 <tr>
 <td>Q11</td>

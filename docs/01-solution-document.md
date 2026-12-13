@@ -30,7 +30,7 @@ The client is the **organizer**. She wants one fair, auditable record that answe
 
 ## 3. Client interview -- 12 questions and the answers we assumed
 
-The client was not available during the project, so question 13 onwards of the interview is simulated: each question is followed by the answer we assumed, and the assumption is marked. Every assumption is also listed in section 4.
+The client was not available during the project, so the answers below are simulated: each question is followed by the answer we assumed, and the assumption is marked. Every assumption is also listed in section 4.
 
 | # | Question we would ask | Assumed answer (used in the model) |
 |---|-----------------------|-----------------------------------|
@@ -43,7 +43,7 @@ The client was not available during the project, so question 13 onwards of the i
 | 7 | How are penalties calculated? | **Assumed:** 10 EGP per late day, capped at 300 EGP per contribution. The organizer may waive a penalty only with a written reason. |
 | 8 | Can a contribution be paid in several instalments? | **Assumed:** yes, and each instalment gets a receipt number. A contribution is settled when the sum of its payments reaches the amount due. |
 | 9 | What does a guarantor do? | **Assumed:** a guarantor promises to cover a named member. They may pay all or part of a late amount; their payment is recorded against the same contribution with method `guarantor`. |
-| 10 | Can the same person be in two circles at once? | **Assumed:** yes. Ahmed is in two of the sample circles, and Sanaa organizes one circle while being a member of another. |
+| 10 | Can the same person be in two circles at once? | **Assumed:** yes. A person may be a member of several circles; Sanaa organizes circles and is also a member in others. |
 | 11 | Is the organizer also a member of her own circle? | **Assumed:** not necessarily. Organizer is a role (a foreign key on the circle), membership is separate. She could hold a share too, but our sample does not need it. |
 | 12 | What must the book prove? | **Assumed:** every payment (who paid, how much, when, receipt), every penalty and waiver, every swap, every transfer, every payout, and who changed what. That is the audit trail and the statements the model must produce. |
 
@@ -100,7 +100,7 @@ Notation: the first sentence gives the minimum/maximum for the left side looking
 
 **R1. Circle -- Organizer (Person).**
 A circle must have exactly one organizer, and a person may organize zero, one or more circles.
-Every circle has exactly one organizer, while every person is organizer of at most many circles.
+A person may organize zero, one or more circles, and every circle has exactly one organizer.
 
 **R2. Circle -- Membership -- Person.**
 A circle must have one or more memberships (a circle with no members cannot run), and each membership belongs to exactly one circle; a person may have zero, one or more memberships (in different circles), and each membership belongs to exactly one person.
@@ -175,7 +175,7 @@ A person may perform zero, one or more audited actions, and every audit event is
 | D10 | **Contribution status is derived, never stored.** | `status` column updated by the application. | A stored status is a second copy of the truth (paid / partial / late) and drifts. The views compute it consistently from payments and dates. |
 | D11 | **Money as REAL.** | INTEGER piasters. | Chosen for readability in a teaching project; REAL cannot represent 0.10 exactly. The production alternative is integer piasters and is listed as a limitation in the problems log. |
 | D12 | **SQLite 3.** | MySQL / PostgreSQL. | The project must run with one command on any machine, with no server, user or password. The SQL is standard; the portability notes list the few SQLite-specific pieces (`TEXT` dates, `PRAGMA`). The model itself is DBMS-independent. |
-| D13 | **Dates as ISO text with CHECK.** | A separate date table or Julian numbers. | SQLite has no DATE type. ISO text sorts and compares correctly; `CHECK (x = date(x))` rejects impossible formats. A date dimension table adds joins with no benefit at this scale. |
+| D13 | **Dates as ISO text with CHECK.** | A separate date table or Julian numbers. | SQLite has no DATE type. ISO text sorts and compares correctly; `CHECK (x IS date(x))` rejects impossible formats (plain `x = date(x)` would not: `date('nope')` is NULL and a NULL CHECK passes). A date dimension table adds joins with no benefit at this scale. |
 | D14 | **Penalty posted by trigger, waiver by human.** | Fully manual penalties. | The rule (days × rate, cap 300) is mechanical and should not depend on the organizer remembering. Waiving is a judgment call, so it is manual, requires a reason and is audited. |
 
 ## 8. The difficult cases in the story, and how the model handles them
@@ -191,7 +191,7 @@ A person may perform zero, one or more audited actions, and every audit event is
 | Member received pot but still owes | Pot per person vs outstanding balance | Query 1 |
 | Organizer covers a short month | `v_pot_round`: collected - paid out | Query 5 |
 | Late payment after the pot was received | Tarek: pot in round 2, arrears in rounds 7-9 | Queries 1 and 8 |
-| Penalty owed after contribution fully paid | Penalty is separate from principal | Query 2 (Mahmoud: 30 EGP) |
+| Penalty owed after contribution fully paid | Penalty is separate from principal | Query 2 (Khaled: 30 EGP) |
 
 ## 9. Delivered artefacts
 

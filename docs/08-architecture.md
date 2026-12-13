@@ -88,7 +88,7 @@ sequenceDiagram
     Note over O,PEN: A waiver is a human decision:<br/>UPDATE penalty SET waived = 1, waived_reason = ...
 ```
 
-The web app mirrors this in JavaScript (`recordPayment`), including the cap -- see [`site/assets/js/app.js`](../site/assets/js/app.js).
+The web app runs the same trigger inside SQLite-in-the-browser: `recordPayment` inserts the payment row and the database posts the capped penalty -- the app only reports it. See [`site/assets/js/app.js`](../site/assets/js/app.js).
 
 ## 4. Membership and share lifecycle
 
@@ -140,9 +140,10 @@ flowchart LR
     F --> APP["app.html"]
     APP --> DATA["app-sql.js<br/>schema + views + sample"]
     APP --> APPJS["app.js<br/>the interface"]
-    APP --> LS[("IndexedDB<br/>the SQLite file")]
-    APP --> MER["mermaid.min.js<br/>(vendored diagrams)"]
-    F --> GA["gam3eya.db<br/>(the real database)"]
+    APPJS --> WASM["sql.js<br/>SQLite WebAssembly"]
+    WASM --> LS[("IndexedDB<br/>the SQLite file")]
+    F --> DOC["database.html · architecture.html"]
+    DOC --> MER["mermaid.min.js<br/>(vendored diagrams)"]
 ```
 
 There is no server, no account and no network call: the site is a folder of files. The database file is the source; the app's JSON is a snapshot of it; the app's edits live only in your browser until you export them.

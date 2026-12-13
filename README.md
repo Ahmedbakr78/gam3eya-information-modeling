@@ -14,10 +14,12 @@
   <a href="sql/01_schema.sql"><img alt="14 relations" src="https://img.shields.io/badge/relations-14-6b7280"></a>
   <a href="sql/01_schema.sql"><img alt="7 triggers and 5 views" src="https://img.shields.io/badge/triggers-7_%C2%B7_views-5-b7791f"></a>
   <a href="sql/04_queries.sql"><img alt="12 proof queries" src="https://img.shields.io/badge/proof_queries-12-b7791f"></a>
+  <a href="site/app.html"><img alt="10 app views" src="https://img.shields.io/badge/app_views-10-0e7c6b"></a>
+  <a href="tools/test_constraints.sh"><img alt="20 constraint checks" src="https://img.shields.io/badge/constraint_checks-20-b7791f"></a>
   <a href="sql/outputs/row_counts.txt"><img alt="100,327 seeded rows" src="https://img.shields.io/badge/seeded_rows-100327-6b7280"></a>
   <a href="site/app.html"><img alt="Runs offline" src="https://img.shields.io/badge/runs-offline-0e7c6b"></a>
   <a href="LICENSE"><img alt="AGPL-3.0 License" src="https://img.shields.io/badge/license-AGPL--3.0-0e7c6b"></a>
-  <a href="https://github.com/Ahmedbakr78/gam3eya-information-modeling/releases"><img alt="Release v1.6.0" src="https://img.shields.io/badge/release-v1.6.0-0e7c6b"></a>
+  <a href="https://github.com/Ahmedbakr78/gam3eya-information-modeling/releases"><img alt="Release v1.7.0" src="https://img.shields.io/badge/release-v1.7.0-0e7c6b"></a>
 </p>
 
 <p align="center">
@@ -39,17 +41,22 @@ This project models that business end to end -- **14 relations in 3NF**, a runna
 <summary><b>Table of contents</b></summary>
 
 - [What this is](#what-this-is)
+- [The project in one picture](#the-project-in-one-picture)
 - [The model at a glance](#the-model-at-a-glance)
+- [Numbers that matter](#numbers-that-matter)
 - [How the pieces fit together](#how-the-pieces-fit-together)
+- [Who is who in the book](#who-is-who-in-the-book)
 - [One round, step by step](#one-round-step-by-step)
 - [Life of a share](#life-of-a-share)
+- [Life of a contribution](#life-of-a-contribution)
 - [What a balance means](#what-a-balance-means)
 - [The decisions that make the model work](#the-decisions-that-make-the-model-work)
 - [The data is deliberately messy](#the-data-is-deliberately-messy)
-- [Twelve queries -- four required, eight extra](#twelve-queries--four-required-eight-extra)
+- [Twelve queries: four required, eight extra](#twelve-queries-four-required-eight-extra)
 - [Normalization, in one picture](#normalization-in-one-picture)
 - [The interactive ledger](#the-interactive-ledger)
 - [The website](#the-website)
+- [A reading path for every visitor](#a-reading-path-for-every-visitor)
 - [Quick start](#quick-start)
 - [Repository map](#repository-map)
 - [Documentation index](#documentation-index)
@@ -58,6 +65,11 @@ This project models that business end to end -- **14 relations in 3NF**, a runna
 - [Surprise-change drill](#surprise-change-drill)
 - [Limitations (honest list)](#limitations-honest-list)
 - [Tech stack](#tech-stack)
+- [Design system](#design-system)
+- [Performance and scale](#performance-and-scale)
+- [Privacy and security](#privacy-and-security)
+- [Portability](#portability)
+- [Teaching notes](#teaching-notes)
 - [Releases and versioning](#releases-and-versioning)
 - [Roadmap](#roadmap)
 - [FAQ](#faq)
@@ -75,7 +87,7 @@ A complete information-modeling project, not a snippet: the business analysis, t
 | Question | Short answer |
 |----------|--------------|
 | **What is modeled?** | A gam'eya: people, circles, memberships, shares, transfers, turns, swaps, rounds, contributions, guarantees, payments, penalties, payouts and audit events. |
-| **How complete is it?** | 14 relations in 3NF, 7 triggers, 5 views, 100,327 seed rows, 12 queries with saved output, 9 website pages, a 9-view app running real SQLite. |
+| **How complete is it?** | 14 relations in 3NF, 7 triggers, 5 views, 100,327 seed rows, 12 queries with saved output, 9 website pages, a 10-view app running real SQLite. |
 | **What can I run?** | `./tools/run_all.sh` rebuilds the database and every saved proof output. `make serve` opens the website. |
 | **What do I need?** | SQLite 3 and Python 3. Nothing else at runtime. |
 | **Who is it for?** | Anyone learning or teaching information modeling, database designers curious about ROSCA domains, and developers who like small, dependency-free web apps. |
@@ -87,22 +99,52 @@ A complete information-modeling project, not a snippet: the business analysis, t
 - **Gam'eya / ROSCA builders** -- a starting point for the book-keeping model behind a rotating savings product.
 - **Web developers** -- a zero-dependency site and app built from design tokens, with themes, keyboard shortcuts and local-first state.
 
+## The project in one picture
+
+```mermaid
+flowchart TB
+    BOOK["The organizer's notebook"]
+    subgraph S["The story"]
+        BOOK --> Q["12 client questions<br/>14 assumptions"]
+        Q --> E["14 entity classes<br/>20 relationships"]
+    end
+    subgraph M["The model"]
+        E --> L["Logical model<br/>14 relations in 3NF"]
+        L --> N["Two raw forms<br/>UNF to 3NF, step by step"]
+    end
+    subgraph D["The database"]
+        N --> DDL["SQLite DDL<br/>keys, checks, 7 triggers, 5 views"]
+        DDL --> SEED["Deterministic seed<br/>100,327 rows"]
+        SEED --> DB[("gam3eya.db<br/>7.4 MB")]
+        DB --> P["12 proof queries<br/>6 integrity checks"]
+    end
+    subgraph W["The web"]
+        DB --> BUNDLE["app-sql.js<br/>schema + views + sample"]
+        BUNDLE --> APP["Ledger app<br/>10 views, SQLite in the browser"]
+        P --> SITE["Website<br/>9 pages"]
+        APP --> SITE
+    end
+    P --> OUT["sql/outputs<br/>schema, counts, FK check, results"]
+```
+
+Every box is a real file or a real artefact in this repository: the story is in `docs/01-solution-document.md`, the model in `docs/03`-`05`, the database in `sql/`, the proof in `sql/outputs/`, and the web in `site/`. Nothing in the diagram is aspirational.
+
 ## The model at a glance
 
 ```mermaid
 erDiagram
     PERSON ||--o{ MEMBERSHIP : joins
-    CIRCLE ||--o{ MEMBERSHIP : has
+    CIRCLE ||--|{ MEMBERSHIP : has
     PERSON ||--o{ CIRCLE : organizes
-    CIRCLE ||--o{ SHARE : owns
-    MEMBERSHIP |o--o{ SHARE : holds
+    CIRCLE ||--|{ SHARE : owns
+    MEMBERSHIP ||--o{ SHARE : holds
     SHARE ||--o{ SHARE_TRANSFER : moves_by
-    CIRCLE ||--o{ TURN : has
+    CIRCLE ||--|{ TURN : has
     SHARE ||--o{ TURN : is_placed_on
     TURN ||--o{ TURN_SWAP : swapped_in
-    CIRCLE ||--o{ ROUND : runs
+    CIRCLE ||--|{ ROUND : runs
     TURN ||--o| ROUND : is_scheduled_as
-    ROUND ||--o{ CONTRIBUTION : collects
+    ROUND ||--|{ CONTRIBUTION : collects
     SHARE ||--o{ CONTRIBUTION : owes
     MEMBERSHIP ||--o{ CONTRIBUTION : is_responsible_for
     PERSON ||--o{ GUARANTEE : gives
@@ -180,6 +222,49 @@ flowchart TB
 | `payout` | `payout_id` | The pot handed over for one round. |
 | `audit_event` | `event_id` | Who changed what, when. |
 
+## Numbers that matter
+
+Every number below is reproducible from this repository -- counts from `sql/outputs/row_counts.txt`, sizes from the files, timings from SQLite 3.53 on the development machine.
+
+**The book**
+
+| Measure | Value |
+|---------|------:|
+| Relations (tables) | 14 |
+| Relationships described in words | 20 |
+| Seed rows | 100,327 |
+| People | 2,010 |
+| Circles | 422 |
+| Shares / turns / rounds | 3,800 each |
+| Contributions | 36,166 |
+| Payments | 36,276 |
+| Penalties (819 waived) | 5,755 |
+| Payouts | 3,776 |
+| Guarantees | 144 |
+| Share transfers | 105 |
+| Turn swaps | 142 |
+| Audit events | 253 |
+
+**The build**
+
+| Measure | Value |
+|---------|------:|
+| Reporting views | 5 |
+| Integrity triggers | 7 |
+| Proof queries | 12 (4 required + 8 extra) |
+| Integrity checks | 6, all returning 0 |
+| Constraint attacks rejected | 20 of 20 |
+| App views | 10 |
+| Built website pages | 9 |
+| Database file | 7.4 MB |
+| Browser SQL bundle (`app-sql.js`) | 6.0 MB |
+| SQLite WebAssembly engine | 0.9 MB |
+| Saved query log | 18,808 lines / 2.3 MB |
+| Load the schema + seed + views | 0.32 s |
+| Run all 12 queries | 0.53 s |
+
+The two timings are single runs on one machine, not benchmarks. What matters is the shape: 100,000 rows are small enough for SQLite in a tab and large enough that the full scans in the views are real.
+
 ## How the pieces fit together
 
 Nothing in the repository is hand-maintained twice. The story generates the seed, the seed builds the database, the database exports the app's data, and the documents build the website:
@@ -223,6 +308,37 @@ flowchart LR
 - **The app cannot disagree with SQL**, because it runs the same schema, views and triggers in the browser on SQLite compiled to WebAssembly -- and the sample rows are optional.
 - **The site cannot drift from the docs**, because it is generated from the Markdown deliverables.
 
+## Who is who in the book
+
+The same human can wear several hats, so the model stores **people**, and puts the hats in relationships.
+
+| Actor | What they are in the model | What they do in the story |
+|-------|---------------------------|--------------------------|
+| **Member** | `membership` of a `circle`, holding one or more `share`s | Pays a contribution every round, may receive the pot on their turn |
+| **Organizer** | `circle.organizer_id` (a person) | Keeps the book, approves transfers and swaps, waives penalties, carries a short month |
+| **Guarantor** | `guarantee` between a person and a membership | Promises to cover a member, may pay for them |
+| **Replacement** | a second `membership` receiving a share by `share_transfer` | Takes the future rounds, not the leaver's old arrears |
+| **The book** | `audit_event` plus the history tables | Remembers who changed what, when and why |
+
+```mermaid
+flowchart LR
+    P["person<br/>one human"]
+    P --> M["member<br/>via membership"]
+    P --> O["organizer<br/>via circle.organizer_id"]
+    P --> G["guarantor<br/>via guarantee"]
+    M --> S["share<br/>the rotating unit"]
+    S --> T["turn<br/>a position in the order"]
+    T --> R["round<br/>one month"]
+    R --> C["contribution<br/>what a share owes"]
+    C --> PAY["payment<br/>money in"]
+    R --> POT["payout<br/>pot out"]
+    G --> PAY
+    O -->|approves| TR["share_transfer"]
+    TR --> S
+```
+
+This is why there is no `member` table, no `organizer` table and no `guarantor` table: they are roles, not different kinds of human. It is the same decision as D1 in the solution document.
+
 ## One round, step by step
 
 How a month moves through the model -- and where the triggers intervene:
@@ -264,6 +380,32 @@ flowchart LR
 ```
 
 This is the model's sharpest decision: **the holder today is not the person who owed yesterday**. Deriving responsibility from the current holder would silently move Hana's debt to Dina. Query 7 proves the trail; query 2 proves each side's balance.
+
+## Life of a contribution
+
+A contribution is not a flag that flips to "paid". It is classified from the payment rows and the due date -- by the views for SQL, and by the same rules in the app.
+
+```mermaid
+stateDiagram-v2
+    [*] --> Pending: round opened, not due yet
+    Pending --> PaidOnTime: paid in full before the due date
+    Pending --> Partial: some money paid
+    Pending --> Overdue: due date passed, nothing paid
+    Partial --> PaidLate: the rest paid after the due date
+    Partial --> PartialOverdue: due date passed, still short
+    Overdue --> PaidLate: paid in full, late
+    PartialOverdue --> PaidLate: paid in full, late
+    PaidOnTime --> [*]
+    PaidLate --> PenaltyPosted: the trigger posts one capped penalty
+    PenaltyPosted --> Settled: the penalty is paid
+    PenaltyPosted --> Waived: the organizer waives it, with a reason
+    Waived --> [*]
+    Settled --> [*]
+```
+
+- **Classified, never stored** -- `pending`, `paid_on_time`, `paid_late`, `partial_overdue`, `unpaid_overdue` are computed from `amount_paid`, `amount_due`, `last_paid_on` and `due_date`. There is no status column to drift.
+- **Principal and penalty are separate** -- a member can be fully paid on the contribution and still owe a penalty; Q4 reports the two separately.
+- **One penalty per contribution** -- the trigger posts it once; waiving is a human decision that keeps the amount for history.
 
 ## What a balance means
 
@@ -314,10 +456,10 @@ The sample story is not a happy path. It has 422 circles, 2,010 people and 3,800
 | Guarantor covers a late payer | Mahmoud paid Khaled's round 5; Layla paid Youssef's round 7 | Queries 6, 10 |
 | Partial payment | Fatma paid 600 + 400 for one contribution | Query 8 |
 | Waived penalty | Nourhan's 150 EGP penalty, waived with a reason | Query 10 |
-| Penalty-only debt | Mahmoud paid his whole contribution but owes a 30 EGP penalty | Query 2 |
+| Penalty-only debt | Khaled paid his whole contribution but owes a 30 EGP penalty | Query 2 |
 | Member received the pot and still owes | Tarek took round 2 and is 2,790 EGP behind | Queries 1, 8 |
 | Organizer covered short months | 5,100 EGP across four closed rounds | Query 5 |
-| A person in two circles | Ahmed is in both; Sanaa organizes one and joins the other | Query 2 |
+| A person in several circles and roles | Ahmed is a member of 7 circles; Sanaa organizes 7 and is a member of others | Query 2 |
 
 The database is built from [`tools/generate_seed.py`](tools/generate_seed.py) -- one deterministic source of truth -- not from hand-edited SQL.
 
@@ -334,14 +476,14 @@ Row counts in the seed:
 | `share_transfer` | 105 | `audit_event` | 253 |
 | | | **total** | **100,327** |
 
-## Twelve queries -- four required, eight extra
+## Twelve queries: four required, eight extra
 
 | # | Question | Required | Headline answer |
 |---|----------|----------|-----------------|
 | 1 | Members who received the pot but have not fully paid | **yes** | 3,195 member-circle pairs, 2,181,170 EGP still owed by pot receivers |
 | 2 | Total owed by each member in each circle | **yes** | 3,878 memberships, including zero balances and penalty-only debts |
 | 3 | Turn order after all swaps | **yes** | 142 swaps in the book; in circle 1 Tarek goes 2nd and Mona 9th |
-| 4 | Late payments per member | **yes** | 3,391 members late/overdue; Khaled still 4 late + 2 overdue |
+| 4 | Late payments per member | **yes** | 3,391 member-circle rows late/overdue; Khaled still 4 late + 2 overdue |
 | 5 | Is each round's pot funded? | extra | Rounds 4, 6, 7, 8 short by 5,100 EGP in total |
 | 6 | Guarantor exposure | extra | 144 guarantees, 32,600 EGP already covered |
 | 7 | Dropout / replacement trail | extra | 105 transfers; Hana kept 4 rounds, Dina took 5 |
@@ -420,8 +562,8 @@ The full walk-through with the rejected alternatives is in [`docs/05-normalizati
 
 [`site/app.html`](site/app.html) is a working implementation of the book, not a screenshot:
 
-- **9 views** -- dashboard, members, rounds & turns, payments, penalties, guarantees, statements, proofs (Q1-Q4 recomputed in the browser), account & settings.
-- **Real rules in the browser** -- recording a late payment posts a penalty with the same formula as the SQL trigger; a swap rewrites the live turn order and logs history; a waiver requires a reason.
+- **10 views** -- dashboard, members, rounds & turns, payments, penalties, guarantees, statements, proofs (Q1-Q4 recomputed in the browser), activity log, account & settings.
+- **Real rules in the browser** -- recording a late payment runs the same SQL trigger, which posts the capped penalty; a swap rewrites the live turn order and logs history; a waiver requires a reason.
 - **Real ledger operations** -- record a pot payout, open the next round, transfer a share, add a guarantee and edit the circle settings, each as a SQL transaction with an audit event.
 - **The feature list lives in the app** -- Account & settings lists everything the app can do, grouped and checked; there is no separate Features page.
 - **Light / dark / auto**, five accent colours, compact density, motion off by default, and an as-of date that changes every overdue calculation.
@@ -431,7 +573,7 @@ The full walk-through with the rejected alternatives is in [`docs/05-normalizati
 
 ```mermaid
 flowchart LR
-    subgraph APP["app.html -- 9 views"]
+    subgraph APP["app.html -- 10 views"]
         DASH["dashboard"]
         MEMBERS["members"]
         ROUNDS["rounds and turns"]
@@ -440,6 +582,7 @@ flowchart LR
         GUARANTEES["guarantees"]
         STATEMENTS["statements"]
         PROOFS["proofs Q1-Q4"]
+        ACTIVITY["activity log"]
         SETTINGS["account and settings"]
     end
     SEED["app-sql.js<br/>schema + views + optional sample"] --> APP
@@ -481,6 +624,41 @@ flowchart TD
 
 It is generated by [`tools/build_site.py`](tools/build_site.py) from the Markdown documents plus a shared layout, so the site cannot drift from the deliverables. The deployment workflow is in [`.github/workflows/pages.yml`](.github/workflows/pages.yml).
 
+## A reading path for every visitor
+
+```mermaid
+flowchart LR
+    YOU["You are here"] --> README["README.md<br/>5 minutes"]
+    README --> IDEA["The idea<br/>index.html"]
+    README --> MODEL["The model<br/>model.html"]
+    README --> DB["The schema<br/>database.html"]
+    README --> PROOF["The proof<br/>queries.html"]
+    README --> APP["The app<br/>app.html"]
+    MODEL --> NORM["Normalization<br/>database.html"]
+    DB --> NORM
+    PROOF --> PROBLEMS["Problems faced<br/>problems.html"]
+    APP --> DEFENSE["Defense guide<br/>defense.html"]
+    subgraph WHO["Who reads what"]
+        S["Student"] --> MODEL
+        S --> NORM
+        I["Instructor"] --> PROBLEMS
+        I --> DEFENSE
+        DEV["Developer"] --> APP
+        DEV --> DB
+        R["ROSCA builder"] --> MODEL
+        R --> APP
+    end
+```
+
+| If you have... | Read |
+|----------------|------|
+| 5 minutes | This README, then `site/index.html` |
+| A database question | `docs/03-er-diagram.md` -> `docs/04-logical-model.md` -> `docs/05-normalization.md` |
+| A "does it really work?" question | `sql/04_queries.sql` -> `sql/outputs/queries_output.txt` -> `site/queries.html` |
+| A browser | `site/app.html` -- create a circle or load the sample, then record a payment |
+| A discussion to survive | `docs/09-defense-guide.md` -- questions, answers and the change drill |
+| A teaching plan | "Teaching notes" below, plus `docs/README.md` |
+
 ## Quick start
 
 Requirements: **SQLite 3** and **Python 3**. Only the site build needs the `markdown` package.
@@ -515,6 +693,7 @@ Or with `make`:
 | `make app-data` | Refresh the app's exported rows from the database |
 | `make serve` | Serve the website at `http://localhost:8000` |
 | `make check` | Verify links and anchors in the built site and docs |
+| `make test` | Try 20 bad writes against a disposable copy; all must be rejected |
 | `make all` | `make db` + `make site` |
 | `make clean` | Remove the local database artifacts |
 
@@ -540,6 +719,9 @@ python3 tools/build_site.py       # rebuild the website from the docs
 ├── Makefile
 ├── run.sh                        # build + serve the whole project
 ├── .github/
+│   ├── README.md                 # repo identity, topics and release playbook
+│   ├── releases/v1.7.0.md        # release notes by version
+│   ├── workflows/ci.yml          # rebuild, query, link and constraint checks
 │   ├── workflows/pages.yml       # deploys site/ to GitHub Pages
 │   ├── ISSUE_TEMPLATE/
 │   └── PULL_REQUEST_TEMPLATE.md
@@ -560,24 +742,26 @@ python3 tools/build_site.py       # rebuild the website from the docs
 │   ├── 02_seed.sql              # 100,327 rows (generated)
 │   ├── 03_views.sql             # 5 reporting views
 │   ├── 04_queries.sql           # 12 queries
-│   └── outputs/                 # saved proof (schema, counts, results, FK check)
+│   └── outputs/                 # saved proof + its README (schema, counts, results, FK check)
 ├── tools/
 │   ├── README.md                # what each script reads and writes
 │   ├── generate_seed.py
 │   ├── export_app_sql.py
 │   ├── build_site.py
 │   ├── check_links.py
+│   ├── test_constraints.sh      # 20 bad writes that must be rejected
 │   └── run_all.sh
 └── site/
     ├── README.md                # pages, app architecture, design system
     ├── _layout.html
     ├── src/                     # page fragments + the hand-drawn E-R SVG
+    ├── assets/README.md         # what is hand-written and what is generated
     ├── assets/css/style.css     # the design system (light + dark)
-    ├── assets/js/site.js        # theme, menu, progress, copy
+    ├── assets/js/site.js       # theme, menu, progress, copy
     ├── assets/js/app.js        # the interactive ledger
     ├── assets/js/app-sql.js    # schema + views + sample for the browser
-    ├── assets/js/vendor/        # vendored Mermaid + sql.js (MIT)
-    └── *.html                   # built pages
+    ├── assets/js/vendor/       # vendored Mermaid + sql.js (MIT)
+    └── *.html                  # built pages
 ```
 
 ## Documentation index
@@ -594,7 +778,7 @@ python3 tools/build_site.py       # rebuild the website from the docs
 | [Defense guide](docs/09-defense-guide.md) | [defense.html](site/defense.html) |
 | [About & credits](site/about.html) | [about.html](site/about.html) |
 
-Folder guides: [`docs/README.md`](docs/README.md) · [`sql/README.md`](sql/README.md) · [`tools/README.md`](tools/README.md) · [`site/README.md`](site/README.md).
+Folder guides: [`docs/README.md`](docs/README.md) · [`sql/README.md`](sql/README.md) · [`sql/outputs/README.md`](sql/outputs/README.md) · [`tools/README.md`](tools/README.md) · [`site/README.md`](site/README.md) · [`site/assets/README.md`](site/assets/README.md) · [`.github/README.md`](.github/README.md).
 
 **Suggested reading order**
 
@@ -614,13 +798,14 @@ $ SELECT COUNT(*) FROM integrity checks; -- all six checks return 0
 
 - **Referential integrity** -- `PRAGMA foreign_key_check` is empty after the full seed.
 - **Business integrity** -- six cross-checks in query 11 (payout receiver vs turn holder, share/round circle, overpayment, duplicate share numbers, cross-circle membership, duplicate payout): all zero.
+- **Constraint tests** -- `./tools/test_constraints.sh` tries 20 bad writes on a disposable copy (negative amounts, impossible dates, duplicate keys, cross-circle rows, stale transfer holder, uncovered guarantee payment); all are rejected, and the valid transfer and waiver are accepted.
 - **Browser checks** -- every page and app view loads with no console errors; all 11 pages have zero horizontal overflow from 320 px to 1280 px; the app tabs, payment form, automatic penalty, turn swap, waiver and settings were exercised in a real browser.
 - **Lighthouse** -- home and app: Accessibility 100, Best Practices 100, SEO 100.
 - **Reproducibility** -- `tools/run_all.sh` rebuilds the database from nothing and regenerates every saved output.
 
 ## Problems faced
 
-Ten entries in [`docs/06-problems-faced.md`](docs/06-problems-faced.md). Highlights:
+Eleven entries in [`docs/06-problems-faced.md`](docs/06-problems-faced.md). Highlights:
 
 - A trigger rejected one bad round row, and the error surfaced three tables later (multi-row INSERTs are atomic).
 - The "original holder" of a transferred share showed the *new* holder -- current state cannot answer a historical question.
@@ -661,12 +846,95 @@ We answer with the impacted classes, relationships and tables **before** touchin
 | Design | Custom design tokens, light/dark themes, inline SVG icon set |
 | CI/CD | GitHub Actions → GitHub Pages (static deployment) |
 
+## Design system
+
+The website and app share one stylesheet (`site/assets/css/style.css`, ~1,000 lines) built from tokens, not from a framework.
+
+| Token group | Light | Dark |
+|-------------|-------|------|
+| Canvas | warm paper `#f5f3ee` | deep ink `#0a0e13` |
+| Surface | white `#ffffff` | `#121923` |
+| Text | `#0f141a` | `#e9eef4` |
+| Accent | teal `#0e7c6b` (or indigo, amber, rose, green) | the same five, lightened |
+| Semantic | gold for late, red for overdue, green for paid | tuned for dark contrast |
+| Radius | 9 / 14 / 22 px | same |
+| Type | display serif, UI sans, mono for SQL and IDs | same |
+
+Principles the design follows:
+
+- **No external assets** -- system font stack, inline SVG icons, no icon font, no CDN, no tracker.
+- **Mobile-first** -- one column below 900 px; the app sidebar becomes a single scrolling tab strip; tables scroll inside their own box.
+- **No visible scrollbars** -- the brief is enforced globally, while every scroll container still works with touch, wheel and keyboard.
+- **Both themes are first-class** -- charts use CSS variables, so the same SVG is legible on paper and on ink; high contrast is an option.
+- **Silent by default** -- the app has no transitions or animations unless motion is explicitly enabled.
+- **Accessible markup** -- landmarks, skip link, labelled controls, `aria-selected` tabs, focus-visible rings, 44 px touch targets on phones.
+
+The whole component set is small: header, chips, buttons, panels, KPI cards, data tables, tabs, turn lists, modals, toasts, donuts, bars, gauges and the circle picker.
+
+## Performance and scale
+
+| Operation | Measured |
+|-----------|---------:|
+| Load schema + 100,327 seed rows + 5 views (SQLite 3.53) | 0.32 s |
+| Run all 12 proof queries | 0.53 s |
+| Database file | 7.4 MB |
+| Browser SQL bundle | 6.0 MB |
+| SQLite engine (WebAssembly, inlined) | 0.9 MB |
+
+Where the performance comes from:
+
+- **Small tables, real indexes** -- foreign keys on the high-traffic paths (`membership`, `share`, `contribution`, `payment`, `penalty`) plus every PK/UNIQUE.
+- **Derived values in views** -- balances are computed only when read, never maintained on every write.
+- **One recompute per change** -- the app rebuilds its in-memory indexes after a write, then repaints.
+- **Precomputed lookups** -- outstanding per circle, share counts per circle, contribution-to-payment groups and turn indexes are built once per recompute instead of filtered in every widget.
+- **Paged tables** -- payments, penalties and activity render 100 rows at a time with "Show more".
+- **Targeted repaints** -- search and filters repaint the view only; they do not rebuild the 422-circle picker or the tab strip.
+- **A capped dashboard** -- circle health shows the 60 largest circles and says so.
+
+The scale ceiling is a browser tab, not the model: 100k rows fit comfortably; millions would want the server-backed database instead of the 6 MB bundle.
+
+## Privacy and security
+
+- **Nothing leaves the device.** The app makes no network request: no analytics, no fonts, no CDN, no cookie, no account.
+- **The database is local.** It lives in IndexedDB; export is an explicit click, and the exported file is a normal `.sqlite`.
+- **No authentication by design.** It is a single-user ledger, not a multi-tenant service -- documented as a limitation.
+- **Data rules live in the database.** Keys, CHECKs and triggers still apply when the file is opened in `sqlite3`; the app is not the only guard.
+- **Untrusted input is escaped.** Every value interpolated into HTML goes through `esc()`; the SQL uses bound parameters, never string concatenation of user values.
+- **Imports are validated.** A file must start with the SQLite magic bytes and contain the gam'eya schema before it replaces the book.
+
+This is a local-first tool, not a hardened server: anyone with access to the browser profile can read the data, so the real protection is device access. For a deployment with several users you would add authentication, server-side storage and backups.
+
+## Portability
+
+The model is DBMS-independent; the SQL is standard except for a few SQLite conveniences:
+
+| SQLite piece | Why it is used | PostgreSQL equivalent |
+|--------------|----------------|-----------------------|
+| `TEXT` dates + `CHECK (x IS date(x))` | SQLite has no DATE type | `date` columns |
+| `INTEGER PRIMARY KEY` | rowid alias | `GENERATED ... AS IDENTITY` |
+| `PRAGMA foreign_keys = ON` | off by default per connection | always on |
+| `printf('%,.2f', x)` | formatted proof output | `to_char(x, 'FM999G999D00')` |
+| `julianday()` | date arithmetic | `date - date` |
+| `RAISE(ABORT, ...)` in triggers | cross-row rules | the same `RAISE` in PL/pgSQL |
+| `AUTOINCREMENT` not used | rowids are enough | identity columns |
+
+The 14 relations, keys, dependencies and most triggers move over directly; the seed generator writes portable `INSERT`s.
+
+## Teaching notes
+
+- **If you are studying information modeling:** start with `docs/01-solution-document.md` §1-6 (problem, questions, entity identity, relationships), then `docs/05-normalization.md` for the two raw forms, then read one query and explain its result.
+- **If you are grading it:** `./run.sh --no-serve` reproduces every artefact; `./tools/test_constraints.sh` attacks the schema; `sql/outputs/` holds the proof. The four required questions are Q1-Q4 in `sql/04_queries.sql`.
+- **If you are teaching a change request:** `docs/09-defense-guide.md` §G has eight worked examples of "new rule -> entity -> relationship -> table -> query -> app". Ask for one more; the method matters more than the example.
+- **If you are building a ROSCA product:** the reusable core is circle, membership, share, turn, round, contribution, payment, penalty, payout. The two ideas worth stealing are responsible membership on the contribution and the immutable swap log.
+- **If you are learning SQL:** read the views first (`sql/03_views.sql`), then Q1-Q4 with their comments; every query has a question above it.
+
 ## Releases and versioning
 
 Versioning follows [Semantic Versioning](https://semver.org/), and the history follows [Keep a Changelog](https://keepachangelog.com/). Every release is on the [releases page](https://github.com/Ahmedbakr78/gam3eya-information-modeling/releases).
 
 | Version | Date | Summary |
 |---------|------|---------|
+| **v1.7.0** | 2026-12-13 | Ten-view edition: activity log, in-app feature inventory, proof SQL viewer, integrity checks, more controls and filters, a mobile tab strip and silent rendering. The date CHECKs are hardened, the query log is labelled and the documentation numbers are audited against the data. |
 | **v1.6.0** | 2026-12-10 | Hundred-thousand-row edition: the sample book grows to 100,327 rows across 422 circles, names stay realistic, and the live dashboard gains cash-flow, arrears-ageing, collection-quality and database-snapshot diagrams. |
 | **v1.5.0** | 2026-12-09 | Full-app edition: pot payouts, opening the next round, share transfers, guarantees, circle settings and CSV export; the feature inventory now lives inside the app. The Features and Library pages are gone. |
 | **v1.4.0** | 2026-12-09 | Huge-book edition: the sample grows to 23,887 rows, and the dashboard gains live SQL panels, donuts, penalty trends, circle health and insights. No schema changes. |
@@ -675,6 +943,16 @@ Versioning follows [Semantic Versioning](https://semver.org/), and the history f
 | **v1.2.0** | 2026-12-09 | Deep-dive edition: architecture diagrams, defense guide, library page, offline Mermaid rendering, per-folder guides. No model changes. |
 | **v1.1.0** | 2026-12-09 | Documentation edition: expanded README, folder guides, community files, Pages deployment. No model changes. |
 | **v1.0.0** | 2026-12-09 | First complete release: model, database, proof pack, website and app. |
+
+```mermaid
+flowchart LR
+    V10["v1.0<br/>model + database + proof"] --> V12["v1.1 - v1.2<br/>docs, architecture, defense"]
+    V12 --> V13["v1.3<br/>real app: SQLite in the browser"]
+    V13 --> V14["v1.4<br/>bigger book + dashboard"]
+    V14 --> V15["v1.5<br/>full ledger operations"]
+    V15 --> V16["v1.6<br/>100,327 rows"]
+    V16 --> V17["v1.7<br/>10 views + schema audit"]
+```
 
 The database schema is versioned with the repo; `sql/outputs/schema.sql` is the exact schema of the last verified build.
 

@@ -7,9 +7,12 @@
   <title>Architecture · Gam'eya Model</title>
   <meta name="description" content="How the story becomes a database and the database becomes the site: four diagrams and the file map.">
   <meta name="theme-color" content="#0e7c6b">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Gam'eya">
+  <meta name="format-detection" content="telephone=no">
   <link rel="icon" href="assets/img/favicon.ico" sizes="any">
   <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
-  <link rel="apple-touch-icon" href="assets/img/favicon-180.png">
   <link rel="apple-touch-icon" href="assets/img/favicon-180.png">
   <link rel="manifest" href="site.webmanifest">
   <link rel="stylesheet" href="assets/css/style.css">
@@ -19,6 +22,10 @@
       try {
         var t = localStorage.getItem('gam3eya.theme') || 'auto';
         document.documentElement.dataset.theme = t;
+        var dark = t === 'dark' || (t === 'auto' && window.matchMedia &&
+          window.matchMedia('(prefers-color-scheme: dark)').matches);
+        var meta = document.querySelector('meta[name="theme-color"]');
+        if (meta) meta.setAttribute('content', dark ? '#0a0e13' : '#0e7c6b');
       } catch (e) { /* private mode */ }
     })();
   </script>
@@ -145,7 +152,7 @@ All diagrams are Mermaid; GitHub renders them, and the website renders them loca
     V--&gt;&gt;M: due 1,000 + penalty 120 - paid 1,000 = 120 EGP
     Note over O,PEN: A waiver is a human decision:&lt;br/&gt;UPDATE penalty SET waived = 1, waived_reason = ...
 </code></pre>
-<p>The web app mirrors this in JavaScript (<code>recordPayment</code>), including the cap -- see <a href="https://github.com/Ahmedbakr78/gam3eya-information-modeling/blob/main/site/assets/js/app.js"><code>site/assets/js/app.js</code></a>.</p>
+<p>The web app runs the same trigger inside SQLite-in-the-browser: <code>recordPayment</code> inserts the payment row and the database posts the capped penalty -- the app only reports it. See <a href="https://github.com/Ahmedbakr78/gam3eya-information-modeling/blob/main/site/assets/js/app.js"><code>site/assets/js/app.js</code></a>.</p>
 <h3 id="4-membership-and-share-lifecycle">4. Membership and share lifecycle</h3>
 <pre><code class="language-mermaid">stateDiagram-v2
     [*] --&gt; Active: joins a circle
@@ -241,9 +248,10 @@ All diagrams are Mermaid; GitHub renders them, and the website renders them loca
     F --&gt; APP[&quot;app.html&quot;]
     APP --&gt; DATA[&quot;app-sql.js&lt;br/&gt;schema + views + sample&quot;]
     APP --&gt; APPJS[&quot;app.js&lt;br/&gt;the interface&quot;]
-    APP --&gt; LS[(&quot;IndexedDB&lt;br/&gt;the SQLite file&quot;)]
-    APP --&gt; MER[&quot;mermaid.min.js&lt;br/&gt;(vendored diagrams)&quot;]
-    F --&gt; GA[&quot;gam3eya.db&lt;br/&gt;(the real database)&quot;]
+    APPJS --&gt; WASM[&quot;sql.js&lt;br/&gt;SQLite WebAssembly&quot;]
+    WASM --&gt; LS[(&quot;IndexedDB&lt;br/&gt;the SQLite file&quot;)]
+    F --&gt; DOC[&quot;database.html · architecture.html&quot;]
+    DOC --&gt; MER[&quot;mermaid.min.js&lt;br/&gt;(vendored diagrams)&quot;]
 </code></pre>
 <p>There is no server, no account and no network call: the site is a folder of files. The database file is the source; the app's JSON is a snapshot of it; the app's edits live only in your browser until you export them.</p></article></div>
   </main>

@@ -7,9 +7,12 @@
   <title>Solution document · Gam'eya Model</title>
   <meta name="description" content="The gam'eya story, client questions, assumptions, entity identities, relationships and design decisions.">
   <meta name="theme-color" content="#0e7c6b">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Gam'eya">
+  <meta name="format-detection" content="telephone=no">
   <link rel="icon" href="assets/img/favicon.ico" sizes="any">
   <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
-  <link rel="apple-touch-icon" href="assets/img/favicon-180.png">
   <link rel="apple-touch-icon" href="assets/img/favicon-180.png">
   <link rel="manifest" href="site.webmanifest">
   <link rel="stylesheet" href="assets/css/style.css">
@@ -19,6 +22,10 @@
       try {
         var t = localStorage.getItem('gam3eya.theme') || 'auto';
         document.documentElement.dataset.theme = t;
+        var dark = t === 'dark' || (t === 'auto' && window.matchMedia &&
+          window.matchMedia('(prefers-color-scheme: dark)').matches);
+        var meta = document.querySelector('meta[name="theme-color"]');
+        if (meta) meta.setAttribute('content', dark ? '#0a0e13' : '#0e7c6b');
       } catch (e) { /* private mode */ }
     })();
   </script>
@@ -100,7 +107,7 @@ Web app: <a href="index.html"><code>site/</code></a> · SQL: <a href="https://gi
 <p><strong>In scope:</strong> circles, people and their roles (member, organizer, guarantor), shares, turns and swaps, monthly rounds, contributions, payments (including partial and guarantor payments), penalties (posted and waived), payouts, dropouts and replacements, and an audit trail of changes.</p>
 <p><strong>Out of scope (for this project):</strong> real-money transfer or bank integration, interest or profit calculations, mobile notifications, authentication of users, and legal enforcement of guarantees. The model records the agreements; it does not execute them.</p>
 <h3 id="3-client-interview-12-questions-and-the-answers-we-assumed">3. Client interview -- 12 questions and the answers we assumed</h3>
-<p>The client was not available during the project, so question 13 onwards of the interview is simulated: each question is followed by the answer we assumed, and the assumption is marked. Every assumption is also listed in section 4.</p>
+<p>The client was not available during the project, so the answers below are simulated: each question is followed by the answer we assumed, and the assumption is marked. Every assumption is also listed in section 4.</p>
 <table>
 <thead>
 <tr>
@@ -158,7 +165,7 @@ Web app: <a href="index.html"><code>site/</code></a> · SQL: <a href="https://gi
 <tr>
 <td>10</td>
 <td>Can the same person be in two circles at once?</td>
-<td><strong>Assumed:</strong> yes. Ahmed is in two of the sample circles, and Sanaa organizes one circle while being a member of another.</td>
+<td><strong>Assumed:</strong> yes. A person may be a member of several circles; Sanaa organizes circles and is also a member in others.</td>
 </tr>
 <tr>
 <td>11</td>
@@ -301,7 +308,7 @@ Web app: <a href="index.html"><code>site/</code></a> · SQL: <a href="https://gi
 <p>Notation: the first sentence gives the minimum/maximum for the left side looking right; the second gives the right side looking left. <code>1</code> = exactly one, <code>0..1</code> = may, <code>1..N</code> = one or more.</p>
 <p><strong>R1. Circle -- Organizer (Person).</strong>
 A circle must have exactly one organizer, and a person may organize zero, one or more circles.
-Every circle has exactly one organizer, while every person is organizer of at most many circles.</p>
+A person may organize zero, one or more circles, and every circle has exactly one organizer.</p>
 <p><strong>R2. Circle -- Membership -- Person.</strong>
 A circle must have one or more memberships (a circle with no members cannot run), and each membership belongs to exactly one circle; a person may have zero, one or more memberships (in different circles), and each membership belongs to exactly one person.</p>
 <p><strong>R3. Membership -- Share (held by).</strong>
@@ -427,7 +434,7 @@ A person may perform zero, one or more audited actions, and every audit event is
 <td>D13</td>
 <td><strong>Dates as ISO text with CHECK.</strong></td>
 <td>A separate date table or Julian numbers.</td>
-<td>SQLite has no DATE type. ISO text sorts and compares correctly; <code>CHECK (x = date(x))</code> rejects impossible formats. A date dimension table adds joins with no benefit at this scale.</td>
+<td>SQLite has no DATE type. ISO text sorts and compares correctly; <code>CHECK (x IS date(x))</code> rejects impossible formats (plain <code>x = date(x)</code> would not: <code>date('nope')</code> is NULL and a NULL CHECK passes). A date dimension table adds joins with no benefit at this scale.</td>
 </tr>
 <tr>
 <td>D14</td>
@@ -495,7 +502,7 @@ A person may perform zero, one or more audited actions, and every audit event is
 <tr>
 <td>Penalty owed after contribution fully paid</td>
 <td>Penalty is separate from principal</td>
-<td>Query 2 (Mahmoud: 30 EGP)</td>
+<td>Query 2 (Khaled: 30 EGP)</td>
 </tr>
 </tbody>
 </table>

@@ -3,6 +3,39 @@
 All notable changes to this project are documented here.
 Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versioning on [SemVer](https://semver.org/).
 
+## [1.7.0] - 2026-12-13
+
+Ten views, a hardened schema and a documentation audit.
+
+### Added
+
+- **Activity log view** -- the audit trail with search, paging and CSV export.
+- **In-app feature inventory** -- Account & settings now lists every implemented feature, grouped by the part of the book it serves.
+- **Proof SQL viewer** -- every Q1-Q4 panel (and the integrity checks) opens the exact SQL it runs, with copy-to-clipboard.
+- **Integrity checks panel** -- the six cross-checks run in the browser and show pass or violations.
+- **More account controls** -- start view, rows loaded per table, contrast, storage estimate, schema download and copy-DDL.
+- **JSON export and a console API** -- every table as JSON, plus `window.Gam3eyaApp` (`query`, `run`, `views`, `prefs`, `open`, `refresh`) for power users.
+- **More filters** -- member sort, penalty search/state, guarantee status, payment and activity paging.
+- **Constraint test** -- `tools/test_constraints.sh` (also `make test`) tries 20 bad writes on a disposable copy and requires every one to be rejected.
+
+### Changed
+
+- **Silent by default** -- the app renders instantly: no view transitions, no smooth scrolling and no animation unless motion is explicitly enabled.
+- **Mobile navigation** -- the sidebar becomes one horizontally scrolling tab strip; tabs no longer wrap, and the active tab keeps its label on phones.
+- **Design pass** -- icons on KPIs, panels, tabs, badges and settings; refined light/dark tokens; safe-area padding; sticky modal heads and feet.
+- **No visible scrollbars anywhere** -- the brief is enforced globally, including the new mobile tab strip.
+- **Labelled query log** -- `sql/outputs/queries_output.txt` now prints a `Qn` heading before each result.
+
+### Fixed
+
+- Clearing the as-of date threw a `ReferenceError` (`DATA.as_of` did not exist); it now falls back to today.
+- Guards against missing people, memberships, rounds or shares in imported databases.
+- The payment toast now reports only a penalty posted by that payment, not an older one.
+- Guarantor payments recorded in the app are linked to the member's active guarantee.
+- Duplicate chart helper definitions were removed.
+- A date `CHECK (x = date(x))` accepted impossible dates because SQLite treats a NULL check result as a pass; all 13 date checks now use `x IS date(x)`.
+- Documentation audit: Q4 is 3,391 member-circle rows (1,864 people), Q10 is 5,755 penalties of which 819 are waived, the interview note no longer says "question 13", and the E-R cardinalities match the written relationships.
+
 ## [1.2.1] - 2026-12-09
 
 Brand identity: the app and the repository get a logo.

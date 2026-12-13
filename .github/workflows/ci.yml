@@ -31,3 +31,9 @@ jobs:
         run: |
           git diff --exit-code -- sql/outputs/foreign_key_check.txt sql/outputs/row_counts.txt
           git status --short sql/outputs
+
+      - name: Every internal link and anchor must resolve
+        run: python3 tools/check_links.py
+
+      - name: Try to break the schema
+        run: ./tools/test_constraints.sh

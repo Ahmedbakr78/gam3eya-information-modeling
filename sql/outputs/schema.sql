@@ -5,14 +5,14 @@ CREATE TABLE person (
     national_id  TEXT    UNIQUE CHECK (national_id IS NULL OR length(national_id) = 14),
     email        TEXT,
     joined_on    TEXT    NOT NULL DEFAULT (date('now'))
-                         CHECK (joined_on = date(joined_on))
+                         CHECK (joined_on IS date(joined_on))
 );
 CREATE TABLE circle (
     circle_id             INTEGER PRIMARY KEY,
     name                  TEXT    NOT NULL UNIQUE,
     monthly_contribution  REAL    NOT NULL CHECK (monthly_contribution > 0),
     penalty_per_late_day  REAL    NOT NULL DEFAULT 0 CHECK (penalty_per_late_day >= 0),
-    start_date            TEXT    NOT NULL CHECK (start_date = date(start_date)),
+    start_date            TEXT    NOT NULL CHECK (start_date IS date(start_date)),
     status                TEXT    NOT NULL DEFAULT 'forming'
                                   CHECK (status IN ('forming','active','completed','cancelled')),
     organizer_id          INTEGER NOT NULL REFERENCES person(person_id)
@@ -25,10 +25,10 @@ CREATE TABLE membership (
                           ON UPDATE CASCADE ON DELETE CASCADE,
     person_id     INTEGER NOT NULL REFERENCES person(person_id)
                           ON UPDATE CASCADE ON DELETE RESTRICT,
-    joined_on     TEXT    NOT NULL CHECK (joined_on = date(joined_on)),
+    joined_on     TEXT    NOT NULL CHECK (joined_on IS date(joined_on)),
     status        TEXT    NOT NULL DEFAULT 'active'
                           CHECK (status IN ('active','dropped','completed')),
-    dropped_on    TEXT    CHECK (dropped_on IS NULL OR dropped_on = date(dropped_on)),
+    dropped_on    TEXT    CHECK (dropped_on IS NULL OR dropped_on IS date(dropped_on)),
     UNIQUE (circle_id, person_id),
     CHECK ((status = 'dropped') = (dropped_on IS NOT NULL))
 );
@@ -41,7 +41,7 @@ CREATE TABLE share (
     share_no              INTEGER NOT NULL CHECK (share_no > 0),
     current_membership_id INTEGER NOT NULL REFERENCES membership(membership_id)
                                   ON UPDATE CASCADE ON DELETE RESTRICT,
-    holder_since          TEXT    NOT NULL CHECK (holder_since = date(holder_since)),
+    holder_since          TEXT    NOT NULL CHECK (holder_since IS date(holder_since)),
     UNIQUE (circle_id, share_no)
 );
 CREATE INDEX ix_share_membership ON share(current_membership_id);
@@ -53,7 +53,7 @@ CREATE TABLE share_transfer (
                                ON UPDATE CASCADE ON DELETE RESTRICT,
     to_membership_id   INTEGER NOT NULL REFERENCES membership(membership_id)
                                ON UPDATE CASCADE ON DELETE RESTRICT,
-    transferred_on     TEXT    NOT NULL CHECK (transferred_on = date(transferred_on)),
+    transferred_on     TEXT    NOT NULL CHECK (transferred_on IS date(transferred_on)),
     reason             TEXT    NOT NULL,
     approved_by_id     INTEGER NOT NULL REFERENCES person(person_id)
                                ON UPDATE CASCADE ON DELETE RESTRICT,
@@ -79,7 +79,7 @@ CREATE TABLE turn_swap (
                              ON UPDATE CASCADE ON DELETE CASCADE,
     turn_b_id        INTEGER NOT NULL REFERENCES turn(turn_id)
                              ON UPDATE CASCADE ON DELETE CASCADE,
-    swapped_on       TEXT    NOT NULL CHECK (swapped_on = date(swapped_on)),
+    swapped_on       TEXT    NOT NULL CHECK (swapped_on IS date(swapped_on)),
     reason           TEXT    NOT NULL,
     agreed_by_id     INTEGER NOT NULL REFERENCES person(person_id)
                              ON UPDATE CASCADE ON DELETE RESTRICT,
@@ -92,7 +92,7 @@ CREATE TABLE round (
     turn_id    INTEGER NOT NULL UNIQUE REFERENCES turn(turn_id)
                        ON UPDATE CASCADE ON DELETE RESTRICT,
     round_no   INTEGER NOT NULL CHECK (round_no > 0),
-    due_date   TEXT    NOT NULL CHECK (due_date = date(due_date)),
+    due_date   TEXT    NOT NULL CHECK (due_date IS date(due_date)),
     pot_amount REAL    NOT NULL CHECK (pot_amount > 0),
     status     TEXT    NOT NULL DEFAULT 'scheduled'
                        CHECK (status IN ('scheduled','collecting','paid_out','closed')),
@@ -117,8 +117,8 @@ CREATE TABLE guarantee (
                                  ON UPDATE CASCADE ON DELETE RESTRICT,
     membership_id       INTEGER NOT NULL REFERENCES membership(membership_id)
                                  ON UPDATE CASCADE ON DELETE CASCADE,
-    started_on          TEXT    NOT NULL CHECK (started_on = date(started_on)),
-    ended_on            TEXT    CHECK (ended_on IS NULL OR ended_on = date(ended_on)),
+    started_on          TEXT    NOT NULL CHECK (started_on IS date(started_on)),
+    ended_on            TEXT    CHECK (ended_on IS NULL OR ended_on IS date(ended_on)),
     status              TEXT    NOT NULL DEFAULT 'active'
                                  CHECK (status IN ('active','released','called')),
     note                TEXT,
@@ -129,7 +129,7 @@ CREATE TABLE payment (
     contribution_id INTEGER NOT NULL REFERENCES contribution(contribution_id)
                              ON UPDATE CASCADE ON DELETE CASCADE,
     amount          REAL    NOT NULL CHECK (amount > 0),
-    paid_on         TEXT    NOT NULL CHECK (paid_on = date(paid_on)),
+    paid_on         TEXT    NOT NULL CHECK (paid_on IS date(paid_on)),
     method          TEXT    NOT NULL
                              CHECK (method IN ('cash','bank_transfer','wallet','guarantor')),
     paid_by_person_id INTEGER NOT NULL REFERENCES person(person_id)
@@ -146,7 +146,7 @@ CREATE TABLE penalty (
                              ON UPDATE CASCADE ON DELETE CASCADE,
     amount          REAL    NOT NULL CHECK (amount > 0),
     reason          TEXT    NOT NULL,
-    imposed_on      TEXT    NOT NULL CHECK (imposed_on = date(imposed_on)),
+    imposed_on      TEXT    NOT NULL CHECK (imposed_on IS date(imposed_on)),
     waived          INTEGER NOT NULL DEFAULT 0 CHECK (waived IN (0,1)),
     waived_reason   TEXT,
     CHECK ((waived = 0) = (waived_reason IS NULL))
@@ -157,7 +157,7 @@ CREATE TABLE payout (
     round_id             INTEGER NOT NULL UNIQUE REFERENCES round(round_id)
                                   ON UPDATE CASCADE ON DELETE RESTRICT,
     amount               REAL    NOT NULL CHECK (amount > 0),
-    paid_on              TEXT    NOT NULL CHECK (paid_on = date(paid_on)),
+    paid_on              TEXT    NOT NULL CHECK (paid_on IS date(paid_on)),
     method               TEXT    NOT NULL CHECK (method IN ('cash','bank_transfer','wallet')),
     received_by_person_id INTEGER NOT NULL REFERENCES person(person_id)
                                   ON UPDATE CASCADE ON DELETE RESTRICT,

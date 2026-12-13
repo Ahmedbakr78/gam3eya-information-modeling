@@ -7,9 +7,12 @@
   <title>Database design · Gam'eya Model</title>
   <meta name="description" content="Conceptual E-R, logical relational model in 3NF and the full normalization walk-through.">
   <meta name="theme-color" content="#0e7c6b">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Gam'eya">
+  <meta name="format-detection" content="telephone=no">
   <link rel="icon" href="assets/img/favicon.ico" sizes="any">
   <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
-  <link rel="apple-touch-icon" href="assets/img/favicon-180.png">
   <link rel="apple-touch-icon" href="assets/img/favicon-180.png">
   <link rel="manifest" href="site.webmanifest">
   <link rel="stylesheet" href="assets/css/style.css">
@@ -19,6 +22,10 @@
       try {
         var t = localStorage.getItem('gam3eya.theme') || 'auto';
         document.documentElement.dataset.theme = t;
+        var dark = t === 'dark' || (t === 'auto' && window.matchMedia &&
+          window.matchMedia('(prefers-color-scheme: dark)').matches);
+        var meta = document.querySelector('meta[name="theme-color"]');
+        if (meta) meta.setAttribute('content', dark ? '#0a0e13' : '#0e7c6b');
       } catch (e) { /* private mode */ }
     })();
   </script>
@@ -345,17 +352,17 @@ Read a line as: <strong>left entity (left marker) -- right entity (right marker)
 
     PERSON ||--o{ CIRCLE : organizes
     PERSON ||--o{ MEMBERSHIP : joins
-    CIRCLE ||--o{ MEMBERSHIP : has
-    CIRCLE ||--o{ SHARE : owns
-    MEMBERSHIP |o--o{ SHARE : holds
+    CIRCLE ||--|{ MEMBERSHIP : has
+    CIRCLE ||--|{ SHARE : owns
+    MEMBERSHIP ||--o{ SHARE : holds
     SHARE ||--o{ SHARE_TRANSFER : moves
     MEMBERSHIP ||--o{ SHARE_TRANSFER : from_to
-    CIRCLE ||--o{ TURN : has
+    CIRCLE ||--|{ TURN : has
     SHARE ||--o{ TURN : placed_on
     TURN ||--o{ TURN_SWAP : swapped
-    CIRCLE ||--o{ ROUND : has
+    CIRCLE ||--|{ ROUND : has
     TURN ||--o| ROUND : scheduled
-    ROUND ||--o{ CONTRIBUTION : collects
+    ROUND ||--|{ CONTRIBUTION : collects
     SHARE ||--o{ CONTRIBUTION : owes
     MEMBERSHIP ||--o{ CONTRIBUTION : responsible
     PERSON ||--o{ GUARANTEE : gives
@@ -386,7 +393,7 @@ Read a line as: <strong>left entity (left marker) -- right entity (right marker)
 <td>A payment may be covered by zero or one guarantee; a guarantee may cover zero or more payments.</td>
 </tr>
 <tr>
-<td><code>MEMBERSHIP |o--o{ SHARE</code></td>
+<td><code>MEMBERSHIP ||--o{ SHARE</code></td>
 <td>A share is held by exactly one membership; a membership may hold zero shares after transferring its last one.</td>
 </tr>
 <tr>
@@ -898,7 +905,7 @@ PENALTY(circle_name, member_name, month_no, penalty_amount, penalty_waived)
 </tr>
 </tbody>
 </table>
-<p>After 3NF (final names):</p>
+<p>After 3NF (the relations that come from the notebook page):</p>
 <pre><code>person(person_id, full_name, phone, national_id, email, joined_on)
 circle(circle_id, name, monthly_contribution, penalty_per_late_day, start_date, status, organizer_id, notes)
 membership(membership_id, circle_id, person_id, joined_on, status, dropped_on)
@@ -1005,7 +1012,7 @@ PAYOUT(circle_name, month_no, due_date, recipient_name, payout_date, payout_amou
 <ul>
 <li><code>turn_no → member_name</code> is the <em>agreed</em> holder only until a swap. The live holder is not a base fact: it is the agreed share plus the applied swaps. Storing both <code>agreed_member</code> and <code>current_member</code> would be a transitive/derived dependency and two sources of truth. We store <code>original_share_id</code>, <code>current_share_id</code> (a materialized state) <strong>and</strong> the immutable <code>turn_swap</code> log. The log explains the state; query 3 reconstructs the order.</li>
 <li><code>recipient_name</code> depends on the turn, which depends on the swaps at payout time -- another derived value. The payout stores the <em>actual</em> receiver and is checked against the turn (query 11).</li>
-<li><code>pot_amount **=** shares × monthly_amount</code> is derivable but is stored per round because the pot is a commitment (the organizer may pay a fixed amount even when collection is short). This is a deliberate, documented redundancy, not an accident.</li>
+<li><code>pot_amount = shares × monthly_amount</code> is derivable but is stored per round because the pot is a commitment (the organizer may pay a fixed amount even when collection is short). This is a deliberate, documented redundancy, not an accident.</li>
 <li><code>member_phone</code> moves to <code>person</code>, <code>agreed_by_phone</code> too.</li>
 <li><code>month_no → due_date</code> stays in <code>round</code>; <code>payout</code> is 1:1 with the round, so it gets <code>round_id</code> and no copied date.</li>
 </ul>
@@ -1115,7 +1122,7 @@ payout(payout_id, round_id, amount, paid_on, method, received_by_person_id, note
 </tbody>
 </table>
 <p><strong>Derived values that are intentionally not stored:</strong> contribution paid status, balances, member totals, pot shortfall, and the live turn order beyond the materialized <code>turn.current_share_id</code>. They live in views (<code>sql/03_views.sql</code>), which cannot create update anomalies.</p>
-<p><strong>Controlled redundancy that is documented:</strong> <code>round.pot_amount</code> (a commitment, not the sum of collection), <code>turn.current_share_id</code> (materialized state of the swap log), and <code>payout.received_by_person_id</code> (the physical receiver, checked against the turn). Each is explained in the solution document, section 7.</p></article></div>
+<p><strong>Controlled redundancy that is documented:</strong> <code>round.pot_amount</code> (a commitment, not the sum of collection), <code>turn.current_share_id</code> (materialized state of the swap log), and <code>payout.received_by_person_id</code> (the physical receiver, checked against the turn). Each is explained in the solution document, section 7. The swap log and the live order are written together in one transaction by the app (and by the seed); a bare <code>INSERT INTO turn_swap</code> does not move the order by itself.</p></article></div>
   </main>
 
   <footer class="site-footer">
