@@ -3,6 +3,13 @@
 All notable changes to this project are documented here.
 Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versioning on [SemVer](https://semver.org/).
 
+## [Unreleased]
+
+### Changed
+
+- `sql/README.md` is now a full object catalogue: every table with its row count and key, the five views, the seven triggers, the indexes and the twelve queries.
+- `site/README.md` now documents all ten app views, the write operations, keyboard shortcuts and the app data flow.
+
 ## [1.7.0] - 2026-12-13
 
 Ten views, a hardened schema and a documentation audit.

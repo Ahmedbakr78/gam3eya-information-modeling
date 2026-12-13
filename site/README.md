@@ -21,7 +21,7 @@ python3 -m http.server 8000 --directory site
 | `architecture.html` | `../docs/08-architecture.md` | Architecture and data flow diagrams |
 | `defense.html` | `../docs/09-defense-guide.md` | Defense guide |
 | `app.html` | `src/app.html` | The interactive ledger |
-| `about.html` | `src/about.html` | About, tools, license |
+| `about.html` | `src/about.html` | About, repository facts, topics, tools, license |
 
 ## How it is built
 
@@ -31,14 +31,50 @@ python3 ../tools/build_site.py   # or: make site  (from the repo root)
 
 `_layout.html` is the shell; `src/*.html` are page fragments; the `docs/*.md` files are rendered with Python-Markdown. Generated `*.html` files are committed so the site works without a build step.
 
+## The ledger app (app.html)
+
+A real SQLite database running in the browser (sql.js, WebAssembly). The file is stored in IndexedDB; nothing is uploaded. Ten views:
+
+| View | What it does |
+|------|--------------|
+| **Dashboard** | KPIs, current round, live turn order, collection and cash-flow charts, arrears ageing, circle health, insights, recent activity |
+| **Members** | Every membership with due, paid, penalties, outstanding and pot received; search, status filter and sort |
+| **Rounds & turns** | Every round with funding status, the live turn order and the swap history |
+| **Payments** | The payment ledger with receipt, payer, method, date and late/on-time state |
+| **Penalties** | Posted and waived penalties, searchable and filterable; waive with a reason |
+| **Guarantees** | Guarantor -> member cards with the period, exposure and amount already covered |
+| **Statements** | One member's whole ledger: every round, payment, penalty, balance and running total |
+| **Proofs (Q1-Q4)** | The four required queries and the six integrity checks, run live; open or copy the SQL |
+| **Activity log** | The `audit_event` trail with search and paging |
+| **Account & settings** | Profile, appearance, behaviour, data management, session facts, shortcuts and the complete feature list |
+
+What you can do from the app: record a payment (full or partial), swap two turns, waive a penalty with a reason, pay out a pot, open the next round, transfer a share, add a guarantee, edit circle settings, create a circle from scratch, load the course sample, export/import `.sqlite`, export JSON or CSV, download or copy the schema, and clear the database.
+
+Keyboard: `T` theme · `P` payment · `S` swap · `G` guarantee · `R` refresh · `/` search · `1-9, 0` jump to a view · `?` the full list · `Esc` close.
+
+```mermaid
+flowchart LR
+    UI["app.html<br/>10 views"] --> JS["app.js<br/>render + SQL"]
+    JS --> DB["SQLite<br/>WebAssembly"]
+    DB --> IDB[("IndexedDB<br/>the .sqlite file")]
+    JS --> BUNDLE["app-sql.js<br/>schema + views + sample"]
+    BUNDLE --> DB
+    DB --> EXP["export .sqlite / JSON"]
+    DB --> CSV["CSV per view"]
+    IMPORT["import .sqlite"] --> DB
+```
+
 ## Design system
 
-- `assets/css/style.css` -- tokens, light/dark themes, components, responsive rules, print styles. No framework.
+- `assets/css/style.css` -- tokens, light/dark themes, high contrast, components, responsive rules, print styles. No framework.
 - `assets/js/site.js` -- theme (light/dark/auto), mobile menu, reading progress, copy buttons, keyboard shortcut.
 - `assets/js/app.js` -- the ledger app (10 views, real SQLite in the browser, IndexedDB persistence, an in-app feature list).
 - `assets/js/app-sql.js` -- **generated** from the SQL files by `../tools/export_app_sql.py`; do not edit.
 - `assets/js/vendor/sql.js/` -- SQLite compiled to WebAssembly (MIT) plus its license.
 - `assets/js/vendor/mermaid.min.js` -- vendored Mermaid (MIT, license next to it) so documentation diagrams render offline.
+- `assets/README.md` -- the full asset inventory and token notes.
+
+The visual language: warm paper in light mode, deep ink in dark mode, five accents (teal, indigo, amber, rose, green), a serif display face, a system UI sans, and monospace for SQL and IDs. Every icon is inline SVG.
 
 ## Rules
 
@@ -46,3 +82,4 @@ python3 ../tools/build_site.py   # or: make site  (from the repo root)
 - Everything must work from 320 px to desktop, in light and dark, with no visible scrollbars.
 - The site is generated from the docs -- never fix content in the generated HTML.
 - Keep `aria` labels and focus states when adding controls.
+- The app must stay usable offline; do not add a network dependency.
