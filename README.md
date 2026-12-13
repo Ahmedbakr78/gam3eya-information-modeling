@@ -776,7 +776,7 @@ python3 tools/build_site.py       # rebuild the website from the docs
 ├── Makefile
 ├── run.sh                        # build + serve the whole project
 ├── .github/
-│   ├── README.md                 # repo identity, topics and release playbook
+│   ├── MAINTAINERS.md            # repo identity, topics and release playbook
 │   ├── releases/v1.7.0.md        # release notes by version
 │   ├── workflows/ci.yml          # rebuild, query, link and constraint checks
 │   ├── workflows/pages.yml       # deploys site/ to GitHub Pages
@@ -835,7 +835,7 @@ python3 tools/build_site.py       # rebuild the website from the docs
 | [Defense guide](docs/09-defense-guide.md) | [defense.html](site/defense.html) |
 | [About & credits](site/about.html) | [about.html](site/about.html) |
 
-Folder guides: [`docs/README.md`](docs/README.md) · [`sql/README.md`](sql/README.md) · [`sql/outputs/README.md`](sql/outputs/README.md) · [`tools/README.md`](tools/README.md) · [`site/README.md`](site/README.md) · [`site/assets/README.md`](site/assets/README.md) · [`.github/README.md`](.github/README.md).
+Folder guides: [`docs/README.md`](docs/README.md) · [`sql/README.md`](sql/README.md) · [`sql/outputs/README.md`](sql/outputs/README.md) · [`tools/README.md`](tools/README.md) · [`site/README.md`](site/README.md) · [`site/assets/README.md`](site/assets/README.md) · [`.github/MAINTAINERS.md`](.github/MAINTAINERS.md).
 
 **Suggested reading order**
 
