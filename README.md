@@ -308,6 +308,63 @@ flowchart LR
 - **The app cannot disagree with SQL**, because it runs the same schema, views and triggers in the browser on SQLite compiled to WebAssembly -- and the sample rows are optional.
 - **The site cannot drift from the docs**, because it is generated from the Markdown deliverables.
 
+### Triggers and views, mapped
+
+```mermaid
+flowchart LR
+    subgraph WR["Writes"]
+        RD["round"]
+        CO["contribution"]
+        SW["turn_swap"]
+        TR["share_transfer"]
+        PA["payment"]
+    end
+    subgraph TG["Triggers"]
+        T1["trg_round_turn_same_circle"]
+        T2["trg_contribution_same_circle"]
+        T3["trg_swap_same_circle"]
+        T4["trg_transfer_valid"]
+        T5["trg_transfer_apply"]
+        T6["trg_penalty_on_late_payment"]
+        T7["trg_guarantee_payment_valid"]
+    end
+    subgraph GT["What they protect"]
+        G1["a round's turn is in its circle"]
+        G2["share, round and member agree"]
+        G3["both swapped turns are in one circle"]
+        G4["the sender really holds the share"]
+        G5["the share moves to the new holder"]
+        G6["one capped penalty for a late payment"]
+        G7["a guarantee payment backs the owing member"]
+    end
+    RD --> T1 --> G1
+    CO --> T2 --> G2
+    SW --> T3 --> G3
+    TR --> T4 --> G4
+    TR --> T5 --> G5
+    PA --> T6 --> G6
+    PA --> T7 --> G7
+```
+
+```mermaid
+flowchart LR
+    BASE["base tables"] --> V1["v_contribution_balance"]
+    V1 --> V2["v_member_circle_balance"]
+    V1 --> V5["v_guarantee_exposure"]
+    MONEY["round + payment + payout"] --> V4["v_pot_round"]
+    TURNS["turn + turn_swap + share"] --> V3["v_turn_order"]
+    V1 --> QA["Q1 · Q4 · Q8 · Q10 · Q11 · Q12"]
+    V2 --> QB["Q2"]
+    V3 --> QC["Q3"]
+    V4 --> QD["Q5"]
+    V5 --> QE["Q6"]
+```
+
+Two rules keep these honest:
+
+- **A trigger names the rule it protects** in its `RAISE(ABORT, ...)` message, so a failed load says *which* rule, not just "constraint failed".
+- **A view never stores a total.** It derives it from the tables, so a query and the app always agree with the base rows.
+
 ## Who is who in the book
 
 The same human can wear several hats, so the model stores **people**, and puts the hats in relationships.
