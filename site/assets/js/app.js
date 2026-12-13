@@ -1,3 +1,4 @@
+/* SPDX-License-Identifier: AGPL-3.0-only */
 /* ==========================================================================
    Gam'eya Ledger -- the real app
    Runs SQLite (compiled to WebAssembly) directly in the browser. Every read

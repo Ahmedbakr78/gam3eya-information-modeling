@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+# SPDX-License-Identifier: AGPL-3.0-only
 # ============================================================================
 #  run.sh -- build and serve the whole Gam'eya project
 #

@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# SPDX-License-Identifier: AGPL-3.0-only
 """Generate sql/02_seed.sql for the Gam'eya information-modeling project.
 
 The story is deliberately messy -- a dropout, a replacement, two turn swaps,

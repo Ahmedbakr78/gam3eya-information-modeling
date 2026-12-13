@@ -1083,6 +1083,8 @@ See the reading order above, or `docs/README.md` for the documentation map.
 
 [AGPL-3.0](LICENSE) © 2026 Ahmed Abobakr.
 
+The AGPL is a copyleft license: if you run a modified version as a network service, you must offer its source. Bundled third-party components (sql.js and Mermaid, both MIT) are listed in [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md); the first-party source files carry `SPDX-License-Identifier: AGPL-3.0-only` headers.
+
 ## Author
 
 **Ahmed Abobakr** -- full-stack developer · browser-extension craftsman · privacy-first builder.

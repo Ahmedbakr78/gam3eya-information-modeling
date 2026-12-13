@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: AGPL-3.0-only
 # Gam'eya Model -- common tasks
 # Usage: make db | make site | make app-data | make all | make serve | make clean
 

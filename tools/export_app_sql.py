@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# SPDX-License-Identifier: AGPL-3.0-only
 """Bundle the real SQL schema, views and sample data for the browser app.
 
 The web app runs SQLite (compiled to WebAssembly) directly in the browser.

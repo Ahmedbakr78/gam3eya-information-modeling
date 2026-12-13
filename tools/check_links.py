@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# SPDX-License-Identifier: AGPL-3.0-only
 """Check internal links and anchors in the built site and the Markdown docs.
 
 External links (http/https) are reported but not fetched.

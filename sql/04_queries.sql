@@ -1,3 +1,4 @@
+-- SPDX-License-Identifier: AGPL-3.0-only
 -- ============================================================================
 --  04_queries.sql -- the proof pack
 --  Run: sqlite3 gam3eya.db < sql/04_queries.sql

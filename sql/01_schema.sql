@@ -1,3 +1,4 @@
+-- SPDX-License-Identifier: AGPL-3.0-only
 -- ============================================================================
 --  Gam'eya (Rotating Savings Circle) -- Database schema
 --  File     : sql/01_schema.sql

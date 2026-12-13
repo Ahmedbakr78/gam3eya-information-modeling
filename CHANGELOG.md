@@ -5,10 +5,15 @@ Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versio
 
 ## [Unreleased]
 
+### Added
+
+- SPDX license headers on the first-party source files and a [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md) covering the bundled MIT components (sql.js, Mermaid).
+
 ### Changed
 
 - `sql/README.md` is now a full object catalogue: every table with its row count and key, the five views, the seven triggers, the indexes and the twelve queries.
 - `site/README.md` now documents all ten app views, the write operations, keyboard shortcuts and the app data flow.
+- The site footer links to the AGPL-3.0 license.
 
 ## [1.7.0] - 2026-12-13
 

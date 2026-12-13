@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+# SPDX-License-Identifier: AGPL-3.0-only
 # Build the database from scratch, run the proof queries and save the outputs.
 # Usage: ./tools/run_all.sh [path/to/db]
 set -euo pipefail

@@ -1,3 +1,4 @@
+/* SPDX-License-Identifier: AGPL-3.0-only */
 /* Site shell: theme, mobile menu, reading progress, copy buttons, toasts. */
 (function () {
   'use strict';

@@ -1,3 +1,4 @@
+-- SPDX-License-Identifier: AGPL-3.0-only
 -- ============================================================================
 --  Reporting views -- the "book" the organizer wishes she had
 --  File   : sql/03_views.sql
