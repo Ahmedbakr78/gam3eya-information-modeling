@@ -1,6 +1,6 @@
 # Conceptual E-R Diagram
 
-> Notation: Chen-style concepts drawn with Mermaid `erDiagram`.
+> Notation: **crow's-foot** (Mermaid `erDiagram`), not Chen. Section 1 is the conceptual view; section 2 is the logical detail (entities with attributes).
 > `||` = exactly one, `|o` = zero or one, `o{` = zero or more, `|{` = one or more.
 > Read a line as: **left entity (left marker) -- right entity (right marker)**.
 
@@ -14,10 +14,15 @@ erDiagram
     CIRCLE ||--|{ SHARE : "owns"
     MEMBERSHIP ||--o{ SHARE : "holds"
     SHARE ||--o{ SHARE_TRANSFER : "moves by"
-    MEMBERSHIP ||--o{ SHARE_TRANSFER : "transfers"
+    MEMBERSHIP ||--o{ SHARE_TRANSFER : "transfers out"
+    MEMBERSHIP ||--o{ SHARE_TRANSFER : "receives"
+    PERSON ||--o{ SHARE_TRANSFER : "approves"
     CIRCLE ||--|{ TURN : "has"
-    SHARE ||--o{ TURN : "is placed on"
+    SHARE ||--o{ TURN : "is agreed on"
+    SHARE ||--o{ TURN : "is live on"
     TURN ||--o{ TURN_SWAP : "is swapped in"
+    PERSON ||--o{ TURN_SWAP : "agrees"
+    CIRCLE ||--o{ TURN_SWAP : "contains (via its turns)"
     CIRCLE ||--|{ ROUND : "has"
     TURN ||--o| ROUND : "is scheduled as"
     ROUND ||--|{ CONTRIBUTION : "collects"
@@ -29,12 +34,13 @@ erDiagram
     CONTRIBUTION ||--o{ PAYMENT : "is settled by"
     PERSON ||--o{ PAYMENT : "pays"
     CONTRIBUTION ||--o{ PENALTY : "is charged"
+    PENALTY |o--o{ PAYMENT : "is settled by"
     ROUND ||--o| PAYOUT : "is paid out by"
     PERSON ||--o{ PAYOUT : "receives"
     PERSON ||--o{ AUDIT_EVENT : "performs"
 ```
 
-## 2. Entities with their main attributes
+## 2. Logical detail -- entities with their main attributes
 
 ```mermaid
 erDiagram
@@ -88,7 +94,6 @@ erDiagram
     }
     TURN_SWAP {
         INTEGER swap_id PK
-        INTEGER circle_id FK
         INTEGER turn_a_id FK
         INTEGER turn_b_id FK
         TEXT swapped_on
@@ -103,6 +108,7 @@ erDiagram
         TEXT due_date
         REAL pot_amount
         TEXT status
+        TEXT closed_on
     }
     CONTRIBUTION {
         INTEGER contribution_id PK
@@ -127,6 +133,7 @@ erDiagram
         TEXT method
         INTEGER paid_by_person_id FK
         INTEGER guarantee_id FK
+        INTEGER penalty_id FK
         TEXT receipt_no UK
     }
     PENALTY {
@@ -162,10 +169,15 @@ erDiagram
     CIRCLE ||--|{ SHARE : owns
     MEMBERSHIP ||--o{ SHARE : holds
     SHARE ||--o{ SHARE_TRANSFER : moves
-    MEMBERSHIP ||--o{ SHARE_TRANSFER : from_to
+    MEMBERSHIP ||--o{ SHARE_TRANSFER : transfers_out
+    MEMBERSHIP ||--o{ SHARE_TRANSFER : receives
+    PERSON ||--o{ SHARE_TRANSFER : approves
     CIRCLE ||--|{ TURN : has
-    SHARE ||--o{ TURN : placed_on
+    SHARE ||--o{ TURN : agreed_on
+    SHARE ||--o{ TURN : live_on
     TURN ||--o{ TURN_SWAP : swapped
+    PERSON ||--o{ TURN_SWAP : agrees
+    CIRCLE ||--o{ TURN_SWAP : contains
     CIRCLE ||--|{ ROUND : has
     TURN ||--o| ROUND : scheduled
     ROUND ||--|{ CONTRIBUTION : collects
@@ -177,6 +189,7 @@ erDiagram
     CONTRIBUTION ||--o{ PAYMENT : settled
     PERSON ||--o{ PAYMENT : pays
     CONTRIBUTION ||--o{ PENALTY : charged
+    PENALTY |o--o{ PAYMENT : settled
     ROUND ||--o| PAYOUT : paid_out
     PERSON ||--o{ PAYOUT : receives
     PERSON ||--o{ AUDIT_EVENT : performs

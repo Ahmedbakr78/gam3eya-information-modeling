@@ -14,7 +14,7 @@ Everything that lives in GitHub's settings rather than in a file: the About box,
 
 **About / description** (paste into the repo's About box):
 
-> Gam'eya (ROSCA) modeled end to end: 14 relations in 3NF, 100,327-row SQLite sample, 12 proof queries, 5 views, 7 triggers, and an offline SQLite-in-the-browser ledger app. Full docs, E-R diagrams and normalization proof.
+> Gam'eya (ROSCA) modeled end to end: 14 relations in 3NF, 102,459-row SQLite sample, 12 proof queries, 5 views, 27 triggers, and an offline SQLite-in-the-browser ledger app. Full docs, E-R diagrams and normalization proof.
 
 **Topics** (20, the GitHub maximum):
 
@@ -32,7 +32,7 @@ Apply the description and topics with the GitHub CLI:
 
 ```bash
 gh repo edit Ahmedbakr78/gam3eya-information-modeling \
-  --description "Gam'eya (ROSCA) modeled end to end: 14 relations in 3NF, 100,327-row SQLite sample, 12 proof queries, 5 views, 7 triggers, and an offline SQLite-in-the-browser ledger app. Full docs, E-R diagrams and normalization proof." \
+  --description "Gam'eya (ROSCA) modeled end to end: 14 relations in 3NF, 102,459-row SQLite sample, 12 proof queries, 5 views, 27 triggers, and an offline SQLite-in-the-browser ledger app. Full docs, E-R diagrams and normalization proof." \
   --homepage "https://ahmedbakr78.github.io/gam3eya-information-modeling/"
 
 gh repo edit Ahmedbakr78/gam3eya-information-modeling \

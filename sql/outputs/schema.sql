@@ -73,8 +73,6 @@ CREATE TABLE turn (
 );
 CREATE TABLE turn_swap (
     swap_id          INTEGER PRIMARY KEY,
-    circle_id        INTEGER NOT NULL REFERENCES circle(circle_id)
-                             ON UPDATE CASCADE ON DELETE CASCADE,
     turn_a_id        INTEGER NOT NULL REFERENCES turn(turn_id)
                              ON UPDATE CASCADE ON DELETE CASCADE,
     turn_b_id        INTEGER NOT NULL REFERENCES turn(turn_id)
@@ -84,6 +82,10 @@ CREATE TABLE turn_swap (
     agreed_by_id     INTEGER NOT NULL REFERENCES person(person_id)
                              ON UPDATE CASCADE ON DELETE RESTRICT,
     CHECK (turn_a_id <> turn_b_id)
+);
+CREATE TABLE swap_stage (
+    turn_id  INTEGER NOT NULL,
+    share_id INTEGER NOT NULL
 );
 CREATE TABLE round (
     round_id   INTEGER PRIMARY KEY,
@@ -96,7 +98,9 @@ CREATE TABLE round (
     pot_amount REAL    NOT NULL CHECK (pot_amount > 0),
     status     TEXT    NOT NULL DEFAULT 'scheduled'
                        CHECK (status IN ('scheduled','collecting','paid_out','closed')),
-    UNIQUE (circle_id, round_no)
+    closed_on  TEXT    CHECK (closed_on IS NULL OR closed_on IS date(closed_on)),
+    UNIQUE (circle_id, round_no),
+    CHECK (closed_on IS NULL OR closed_on >= due_date)
 );
 CREATE TABLE contribution (
     contribution_id          INTEGER PRIMARY KEY,
@@ -136,8 +140,11 @@ CREATE TABLE payment (
                              ON UPDATE CASCADE ON DELETE RESTRICT,
     guarantee_id    INTEGER REFERENCES guarantee(guarantee_id)
                              ON UPDATE CASCADE ON DELETE SET NULL,
+    penalty_id      INTEGER REFERENCES penalty(penalty_id)
+                             ON UPDATE CASCADE ON DELETE SET NULL,
     receipt_no      TEXT    NOT NULL UNIQUE,
-    note            TEXT
+    note            TEXT,
+    CHECK (method <> 'guarantor' OR guarantee_id IS NOT NULL)
 );
 CREATE INDEX ix_payment_contribution ON payment(contribution_id);
 CREATE TABLE penalty (
@@ -180,8 +187,25 @@ WHEN (SELECT circle_id FROM turn WHERE turn_id = NEW.turn_id) <> NEW.circle_id
 BEGIN
     SELECT RAISE(ABORT, 'round: turn belongs to another circle');
 END;
+CREATE TRIGGER trg_round_turn_same_circle_upd
+BEFORE UPDATE OF turn_id, circle_id ON round
+FOR EACH ROW
+WHEN (SELECT circle_id FROM turn WHERE turn_id = NEW.turn_id) <> NEW.circle_id
+BEGIN
+    SELECT RAISE(ABORT, 'round: turn belongs to another circle');
+END;
 CREATE TRIGGER trg_contribution_same_circle
 BEFORE INSERT ON contribution
+FOR EACH ROW
+WHEN (SELECT circle_id FROM share WHERE share_id = NEW.share_id)
+     <> (SELECT circle_id FROM round WHERE round_id = NEW.round_id)
+  OR (SELECT circle_id FROM membership WHERE membership_id = NEW.responsible_membership_id)
+     <> (SELECT circle_id FROM round WHERE round_id = NEW.round_id)
+BEGIN
+    SELECT RAISE(ABORT, 'contribution: share, round and membership must be in one circle');
+END;
+CREATE TRIGGER trg_contribution_same_circle_upd
+BEFORE UPDATE OF share_id, round_id, responsible_membership_id ON contribution
 FOR EACH ROW
 WHEN (SELECT circle_id FROM share WHERE share_id = NEW.share_id)
      <> (SELECT circle_id FROM round WHERE round_id = NEW.round_id)
@@ -193,10 +217,18 @@ END;
 CREATE TRIGGER trg_swap_same_circle
 BEFORE INSERT ON turn_swap
 FOR EACH ROW
-WHEN (SELECT circle_id FROM turn WHERE turn_id = NEW.turn_a_id) <> NEW.circle_id
-  OR (SELECT circle_id FROM turn WHERE turn_id = NEW.turn_b_id) <> NEW.circle_id
+WHEN (SELECT circle_id FROM turn WHERE turn_id = NEW.turn_a_id)
+     <> (SELECT circle_id FROM turn WHERE turn_id = NEW.turn_b_id)
 BEGIN
-    SELECT RAISE(ABORT, 'turn_swap: both turns must belong to the swap circle');
+    SELECT RAISE(ABORT, 'turn_swap: both turns must belong to the same circle');
+END;
+CREATE TRIGGER trg_swap_same_circle_upd
+BEFORE UPDATE OF turn_a_id, turn_b_id ON turn_swap
+FOR EACH ROW
+WHEN (SELECT circle_id FROM turn WHERE turn_id = NEW.turn_a_id)
+     <> (SELECT circle_id FROM turn WHERE turn_id = NEW.turn_b_id)
+BEGIN
+    SELECT RAISE(ABORT, 'turn_swap: both turns must belong to the same circle');
 END;
 CREATE TRIGGER trg_transfer_valid
 BEFORE INSERT ON share_transfer
@@ -205,8 +237,20 @@ WHEN (SELECT current_membership_id FROM share WHERE share_id = NEW.share_id)
      <> NEW.from_membership_id
   OR (SELECT circle_id FROM membership WHERE membership_id = NEW.from_membership_id)
      <> (SELECT circle_id FROM membership WHERE membership_id = NEW.to_membership_id)
+  OR (SELECT status FROM membership WHERE membership_id = NEW.to_membership_id) = 'dropped'
 BEGIN
-    SELECT RAISE(ABORT, 'share_transfer: invalid holder or circle mismatch');
+    SELECT RAISE(ABORT, 'share_transfer: invalid holder, circle mismatch, or dropped receiver');
+END;
+CREATE TRIGGER trg_transfer_valid_upd
+BEFORE UPDATE OF share_id, from_membership_id, to_membership_id ON share_transfer
+FOR EACH ROW
+WHEN (SELECT current_membership_id FROM share WHERE share_id = NEW.share_id)
+     <> NEW.from_membership_id
+  OR (SELECT circle_id FROM membership WHERE membership_id = NEW.from_membership_id)
+     <> (SELECT circle_id FROM membership WHERE membership_id = NEW.to_membership_id)
+  OR (SELECT status FROM membership WHERE membership_id = NEW.to_membership_id) = 'dropped'
+BEGIN
+    SELECT RAISE(ABORT, 'share_transfer: invalid holder, circle mismatch, or dropped receiver');
 END;
 CREATE TRIGGER trg_transfer_apply
 AFTER INSERT ON share_transfer
@@ -217,6 +261,61 @@ BEGIN
            holder_since          = NEW.transferred_on
      WHERE share_id = NEW.share_id;
 END;
+CREATE TRIGGER trg_share_circle_match
+BEFORE INSERT ON share
+FOR EACH ROW
+WHEN (SELECT circle_id FROM membership WHERE membership_id = NEW.current_membership_id)
+     <> NEW.circle_id
+BEGIN
+    SELECT RAISE(ABORT, 'share: holder is not a member of the share circle');
+END;
+CREATE TRIGGER trg_share_circle_match_upd
+BEFORE UPDATE OF circle_id, current_membership_id ON share
+FOR EACH ROW
+WHEN (SELECT circle_id FROM membership WHERE membership_id = NEW.current_membership_id)
+     <> NEW.circle_id
+BEGIN
+    SELECT RAISE(ABORT, 'share: holder is not a member of the share circle');
+END;
+CREATE TRIGGER trg_turn_circle_match
+BEFORE INSERT ON turn
+FOR EACH ROW
+WHEN (SELECT circle_id FROM share WHERE share_id = NEW.original_share_id) <> NEW.circle_id
+  OR (SELECT circle_id FROM share WHERE share_id = NEW.current_share_id)  <> NEW.circle_id
+BEGIN
+    SELECT RAISE(ABORT, 'turn: original or current share is from another circle');
+END;
+CREATE TRIGGER trg_turn_circle_match_upd
+BEFORE UPDATE OF circle_id, original_share_id, current_share_id ON turn
+FOR EACH ROW
+WHEN (SELECT circle_id FROM share WHERE share_id = NEW.original_share_id) <> NEW.circle_id
+  OR (SELECT circle_id FROM share WHERE share_id = NEW.current_share_id)  <> NEW.circle_id
+BEGIN
+    SELECT RAISE(ABORT, 'turn: original or current share is from another circle');
+END;
+CREATE TRIGGER trg_turn_share_unique
+BEFORE INSERT ON turn
+FOR EACH ROW
+WHEN EXISTS (SELECT 1 FROM turn
+              WHERE circle_id = NEW.circle_id AND current_share_id = NEW.current_share_id)
+BEGIN
+    SELECT RAISE(ABORT, 'turn: two turns cannot point to the same share');
+END;
+CREATE TRIGGER trg_swap_apply
+AFTER INSERT ON turn_swap
+FOR EACH ROW
+BEGIN
+    INSERT INTO swap_stage (turn_id, share_id)
+    SELECT turn_id, current_share_id FROM turn
+     WHERE turn_id IN (NEW.turn_a_id, NEW.turn_b_id);
+    UPDATE turn
+       SET current_share_id = (SELECT share_id FROM swap_stage WHERE turn_id = NEW.turn_b_id)
+     WHERE turn_id = NEW.turn_a_id;
+    UPDATE turn
+       SET current_share_id = (SELECT share_id FROM swap_stage WHERE turn_id = NEW.turn_a_id)
+     WHERE turn_id = NEW.turn_b_id;
+    DELETE FROM swap_stage;
+END;
 CREATE TRIGGER trg_penalty_on_late_payment
 AFTER INSERT ON payment
 FOR EACH ROW
@@ -224,6 +323,11 @@ WHEN NEW.paid_on > (SELECT r.due_date
                       FROM contribution c JOIN round r ON r.round_id = c.round_id
                      WHERE c.contribution_id = NEW.contribution_id)
  AND NOT EXISTS (SELECT 1 FROM penalty p WHERE p.contribution_id = NEW.contribution_id)
+ AND (SELECT ci.penalty_per_late_day
+        FROM contribution c
+        JOIN round  r ON r.round_id = c.round_id
+        JOIN circle ci ON ci.circle_id = r.circle_id
+       WHERE c.contribution_id = NEW.contribution_id) > 0
 BEGIN
     INSERT INTO penalty (contribution_id, amount, reason, imposed_on, waived)
     SELECT NEW.contribution_id,
@@ -239,6 +343,30 @@ BEGIN
       JOIN circle ci ON ci.circle_id = r.circle_id
      WHERE c.contribution_id = NEW.contribution_id;
 END;
+CREATE TRIGGER trg_round_close_penalties
+AFTER UPDATE OF status ON round
+FOR EACH ROW
+WHEN NEW.status = 'closed' AND OLD.status <> 'closed'
+ AND COALESCE(NEW.closed_on, date('now')) > NEW.due_date
+BEGIN
+    INSERT INTO penalty (contribution_id, amount, reason, imposed_on, waived)
+    SELECT c.contribution_id,
+           MIN(300.0,
+               CAST(julianday(COALESCE(NEW.closed_on, date('now'))) - julianday(NEW.due_date) AS INTEGER)
+               * ci.penalty_per_late_day),
+           'Round closed unpaid (' ||
+           CAST(julianday(COALESCE(NEW.closed_on, date('now'))) - julianday(NEW.due_date) AS INTEGER) || ' days)',
+           COALESCE(NEW.closed_on, date('now')),
+           0
+      FROM contribution c
+      JOIN circle ci ON ci.circle_id = NEW.circle_id
+     WHERE c.round_id = NEW.round_id
+       AND ci.penalty_per_late_day > 0
+       AND NOT EXISTS (SELECT 1 FROM penalty p WHERE p.contribution_id = c.contribution_id)
+       AND c.amount_due
+           > COALESCE((SELECT SUM(pay.amount) FROM payment pay
+                        WHERE pay.contribution_id = c.contribution_id), 0);
+END;
 CREATE TRIGGER trg_guarantee_payment_valid
 BEFORE INSERT ON payment
 FOR EACH ROW
@@ -248,6 +376,103 @@ WHEN NEW.guarantee_id IS NOT NULL
           WHERE contribution_id = NEW.contribution_id)
 BEGIN
     SELECT RAISE(ABORT, 'payment: guarantee does not cover the owing membership');
+END;
+CREATE TRIGGER trg_guarantee_payment_valid_upd
+BEFORE UPDATE OF guarantee_id, contribution_id ON payment
+FOR EACH ROW
+WHEN NEW.guarantee_id IS NOT NULL
+ AND (SELECT membership_id FROM guarantee WHERE guarantee_id = NEW.guarantee_id)
+     <> (SELECT responsible_membership_id FROM contribution
+          WHERE contribution_id = NEW.contribution_id)
+BEGIN
+    SELECT RAISE(ABORT, 'payment: guarantee does not cover the owing membership');
+END;
+CREATE TRIGGER trg_penalty_payment_same_contribution
+BEFORE INSERT ON payment
+FOR EACH ROW
+WHEN NEW.penalty_id IS NOT NULL
+ AND (SELECT contribution_id FROM penalty WHERE penalty_id = NEW.penalty_id)
+     <> NEW.contribution_id
+BEGIN
+    SELECT RAISE(ABORT, 'payment: penalty belongs to another contribution');
+END;
+CREATE TRIGGER trg_penalty_payment_same_contribution_upd
+BEFORE UPDATE OF penalty_id, contribution_id ON payment
+FOR EACH ROW
+WHEN NEW.penalty_id IS NOT NULL
+ AND (SELECT contribution_id FROM penalty WHERE penalty_id = NEW.penalty_id)
+     <> NEW.contribution_id
+BEGIN
+    SELECT RAISE(ABORT, 'payment: penalty belongs to another contribution');
+END;
+CREATE TRIGGER trg_payment_limit
+BEFORE INSERT ON payment
+FOR EACH ROW
+WHEN (SELECT COALESCE(SUM(amount), 0) FROM payment
+       WHERE contribution_id = NEW.contribution_id) + NEW.amount
+   > (SELECT amount_due FROM contribution WHERE contribution_id = NEW.contribution_id)
+     + (SELECT COALESCE(SUM(amount), 0) FROM penalty
+         WHERE contribution_id = NEW.contribution_id AND waived = 0)
+BEGIN
+    SELECT RAISE(ABORT, 'payment: exceeds amount due plus unwaived penalties');
+END;
+CREATE TRIGGER trg_payment_limit_upd
+BEFORE UPDATE OF amount, contribution_id ON payment
+FOR EACH ROW
+WHEN (SELECT COALESCE(SUM(amount), 0) FROM payment
+       WHERE contribution_id = NEW.contribution_id
+         AND payment_id <> NEW.payment_id) + NEW.amount
+   > (SELECT amount_due FROM contribution WHERE contribution_id = NEW.contribution_id)
+     + (SELECT COALESCE(SUM(amount), 0) FROM penalty
+         WHERE contribution_id = NEW.contribution_id AND waived = 0)
+BEGIN
+    SELECT RAISE(ABORT, 'payment: exceeds amount due plus unwaived penalties');
+END;
+CREATE TRIGGER trg_payout_valid
+BEFORE INSERT ON payout
+FOR EACH ROW
+WHEN NEW.amount <> (SELECT pot_amount FROM round WHERE round_id = NEW.round_id)
+  OR NEW.paid_on < (SELECT due_date FROM round WHERE round_id = NEW.round_id)
+  OR NEW.received_by_person_id <> (
+         SELECT m.person_id
+           FROM round r
+           JOIN turn  t ON t.turn_id = r.turn_id
+           JOIN share s ON s.share_id = t.current_share_id
+           JOIN membership m ON m.membership_id = s.current_membership_id
+          WHERE r.round_id = NEW.round_id)
+BEGIN
+    SELECT RAISE(ABORT, 'payout: wrong receiver, wrong amount, or before the due date');
+END;
+CREATE TRIGGER trg_payout_valid_upd
+BEFORE UPDATE OF round_id, amount, paid_on, received_by_person_id ON payout
+FOR EACH ROW
+WHEN NEW.amount <> (SELECT pot_amount FROM round WHERE round_id = NEW.round_id)
+  OR NEW.paid_on < (SELECT due_date FROM round WHERE round_id = NEW.round_id)
+  OR NEW.received_by_person_id <> (
+         SELECT m.person_id
+           FROM round r
+           JOIN turn  t ON t.turn_id = r.turn_id
+           JOIN share s ON s.share_id = t.current_share_id
+           JOIN membership m ON m.membership_id = s.current_membership_id
+          WHERE r.round_id = NEW.round_id)
+BEGIN
+    SELECT RAISE(ABORT, 'payout: wrong receiver, wrong amount, or before the due date');
+END;
+CREATE TRIGGER trg_guarantee_not_self
+BEFORE INSERT ON guarantee
+FOR EACH ROW
+WHEN NEW.guarantor_person_id =
+     (SELECT person_id FROM membership WHERE membership_id = NEW.membership_id)
+BEGIN
+    SELECT RAISE(ABORT, 'guarantee: a person cannot guarantee their own membership');
+END;
+CREATE TRIGGER trg_guarantee_not_self_upd
+BEFORE UPDATE OF guarantor_person_id, membership_id ON guarantee
+FOR EACH ROW
+WHEN NEW.guarantor_person_id =
+     (SELECT person_id FROM membership WHERE membership_id = NEW.membership_id)
+BEGIN
+    SELECT RAISE(ABORT, 'guarantee: a person cannot guarantee their own membership');
 END;
 CREATE VIEW v_contribution_balance AS
 SELECT

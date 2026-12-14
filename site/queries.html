@@ -76,8 +76,8 @@
 </div>
 <h2 id="query-results-what-the-database-proves">Query Results -- what the database proves</h2>
 <blockquote>
-<p>Full SQL: <a href="https://github.com/Ahmedbakr78/gam3eya-information-modeling/blob/main/sql/04_queries.sql"><code>sql/04_queries.sql</code></a> · Complete saved output, labelled by query (18,808 lines): <a href="https://github.com/Ahmedbakr78/gam3eya-information-modeling/blob/main/sql/outputs/queries_output.txt"><code>sql/outputs/queries_output.txt</code></a>
-Reporting date: <strong>2026-12-09</strong> (the <code>:as_of</code> parameter). Sample book: <strong>100,327 rows, 422 circles, 2,010 people, 3,800 shares</strong>.</p>
+<p>Full SQL: <a href="https://github.com/Ahmedbakr78/gam3eya-information-modeling/blob/main/sql/04_queries.sql"><code>sql/04_queries.sql</code></a> · Complete saved output, labelled by query (20,943 lines): <a href="https://github.com/Ahmedbakr78/gam3eya-information-modeling/blob/main/sql/outputs/queries_output.txt"><code>sql/outputs/queries_output.txt</code></a>
+Reporting date: <strong>2026-12-09</strong> (the <code>:as_of</code> parameter). Sample book: <strong>102,459 rows, 422 circles, 2,010 people, 3,800 shares</strong>.</p>
 </blockquote>
 <h3 id="1-the-twelve-queries-at-a-glance">1. The twelve queries at a glance</h3>
 <table>
@@ -96,14 +96,14 @@ Reporting date: <strong>2026-12-09</strong> (the <code>:as_of</code> parameter).
 <td>Pot received but not fully paid</td>
 <td><strong>yes</strong></td>
 <td>Which members took money and still owe?</td>
-<td><strong>3,195 member-circle pairs</strong>, <strong>2,181,170 EGP</strong> still owed by pot receivers; Zeinab Amr Naguib and Nourhan Rizk top it at 6,190 and 6,000</td>
+<td><strong>3,195 member-circle pairs</strong>, <strong>2,700,350 EGP</strong> still owed by pot receivers; Zeinab Amr Naguib and Nourhan Rizk top it at 7,390 and 7,200</td>
 </tr>
 <tr>
 <td>Q2</td>
 <td>Total owed per member per circle</td>
 <td><strong>yes</strong></td>
 <td>The full balance sheet.</td>
-<td>3,878 memberships; <strong>2,237,025 EGP</strong> outstanding in total; Karim still owes 2,070 in circle 1</td>
+<td>3,878 memberships; <strong>2,767,005 EGP</strong> outstanding in total; Karim still owes 2,370 in circle 1</td>
 </tr>
 <tr>
 <td>Q3</td>
@@ -145,7 +145,7 @@ Reporting date: <strong>2026-12-09</strong> (the <code>:as_of</code> parameter).
 <td>One member's statement</td>
 <td>extra</td>
 <td>A full ledger for Tarek.</td>
-<td>Running balance ends at 2,790 EGP after 9 rounds</td>
+<td>Running balance ends at 6,350 EGP after 9 rounds</td>
 </tr>
 <tr>
 <td>Q9</td>
@@ -159,14 +159,14 @@ Reporting date: <strong>2026-12-09</strong> (the <code>:as_of</code> parameter).
 <td>Penalty ledger + accrual</td>
 <td>extra</td>
 <td>Posted, waived and accruing penalties.</td>
-<td>5,755 penalties in total, <strong>819 waived</strong></td>
+<td>7,886 penalties in total, <strong>819 waived</strong></td>
 </tr>
 <tr>
 <td>Q11</td>
 <td>Integrity checks</td>
 <td>extra</td>
 <td>Is the data internally consistent?</td>
-<td><strong>All six checks: 0 violations</strong></td>
+<td><strong>All ten checks: 0 violations</strong></td>
 </tr>
 <tr>
 <td>Q12</td>
@@ -179,33 +179,37 @@ Reporting date: <strong>2026-12-09</strong> (the <code>:as_of</code> parameter).
 </table>
 <h3 id="2-what-we-learn-from-the-answers">2. What we learn from the answers</h3>
 <ol>
-<li><strong>Receiving the pot is not the same as being square.</strong> 3,195 member-circle pairs took a pot and still owe 2,181,170 EGP in total. Tarek (circle 1) is the example the documents follow: pot in round 2, still 2,790 short after round 9.</li>
+<li><strong>Receiving the pot is not the same as being square.</strong> 3,195 member-circle pairs took a pot and still owe 2,700,350 EGP in total. Tarek (circle 1) is the example the documents follow: pot in round 2, still 6,350 short after round 9.</li>
 <li><strong>Organizers silently finance their circles.</strong> In the four already-paid rounds of circle 1 the collection was below the 12,000 pot, and the organizer paid the difference: 5,100 EGP. Round 9 is currently 8,000 short. A fair book must make this visible.</li>
 <li><strong>The same person can be late in two different ways.</strong> Khaled has 4 rounds paid late and 2 still overdue. A single "late" count hides the difference between <em>was late</em> and <em>is late</em>.</li>
 <li><strong>Guarantees work but leave exposure.</strong> Guarantors have paid 32,600 EGP across the book; Sanaa's guarantee for Hana was called and Hana still owes 880.</li>
 <li><strong>A transfer moves the future, not the past.</strong> Hana keeps her 4 already-opened rounds while Dina takes the 5 remaining ones. This is the strongest argument for <code>responsible_membership_id</code>.</li>
-<li><strong>The model is internally consistent.</strong> All six integrity checks return 0, including "payout receiver is the round's turn holder", even after 142 swaps and 105 transfers.</li>
+<li><strong>The model is internally consistent.</strong> All ten integrity checks return 0, including "payout receiver is the round's turn holder", even after 142 swaps and 105 transfers.</li>
 </ol>
 <h3 id="3-excerpts-from-the-saved-output">3. Excerpts from the saved output</h3>
 <p><strong>Q1 -- pot received but still owing (top rows of 3,195):</strong></p>
-<pre><code class="language-text">            member                          circle              pot_received  still_owed  net_position
--------------------------------  -----------------------------  ------------  ----------  ------------
-Zeinab Amr Naguib                Gam'eya El-Thiqa 15            12,000.00     6,190.00    5,810.00
-Nourhan Rizk                     Gam'eya El-Falah 10            15,000.00     6,000.00    9,000.00
-Mahmoud Rashad                   Gam'eya El-Thiqa 9             12,000.00     4,620.00    7,380.00
-Shaimaa Osman Abdel-Rahman       Gam'eya El-Kheir El-Gedida 4   18,000.00     4,600.00    13,400.00
-Aya Mohamed El-Masry             Gam'eya El-Kheir El-Gedida 16  18,000.00     4,590.00    13,410.00
-Rania Kamal                      Gam'eya El-Kheir El-Gedida 15  18,000.00     4,575.00    13,425.00
+<pre><code class="language-text">            member                          circle              pot_received   charged     paid     still_owed  net_position
+-------------------------------  -----------------------------  ------------  ---------  ---------  ----------  ------------
+Zeinab Amr Naguib                Gam'eya El-Thiqa 15            12,000.00     13,390.00  6,000.00   7,390.00    4,610.00
+Nourhan Rizk                     Gam'eya El-Falah 10            15,000.00     16,200.00  9,000.00   7,200.00    7,800.00
+Mahmoud Rashad                   Gam'eya El-Thiqa 9             12,000.00     13,020.00  7,500.00   5,520.00    6,480.00
+Shaimaa Osman Abdel-Rahman       Gam'eya El-Kheir El-Gedida 4   18,000.00     19,000.00  13,500.00  5,500.00    12,500.00
+Aya Mohamed El-Masry             Gam'eya El-Kheir El-Gedida 16  18,000.00     18,990.00  13,500.00  5,490.00    12,510.00
+Rania Kamal                      Gam'eya El-Kheir El-Gedida 15  18,000.00     18,975.00  13,500.00  5,475.00    12,525.00
 </code></pre>
 <p><strong>Q11 -- integrity checks (all must be zero):</strong></p>
 <pre><code class="language-text">                      check_name                         violations
 -------------------------------------------------------  ----------
 payout receiver is not the round's turn holder                    0
 contribution share and round in different circles                 0
-payment exceeds contribution amount                               0
+payment exceeds amount due plus unwaived penalties                0
 duplicate share numbers in a circle                               0
 a member holds a share but no membership in that circle           0
 round paid out more than once                                     0
+two turns point at the same share                                 0
+a payment names a penalty of another contribution                 0
+a share was transferred to a dropped member                       0
+a person guarantees their own membership                          0
 </code></pre>
 <p><strong>Q12 -- circle 1, round 9:</strong></p>
 <pre><code class="language-text">   member      share_no   due_date     due       paid    penalties  balance    state

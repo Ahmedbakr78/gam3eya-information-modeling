@@ -92,28 +92,38 @@ The web app runs the same trigger inside SQLite-in-the-browser: `recordPayment` 
 
 ## 4. Membership and share lifecycle
 
+`membership.status` is the enum `active | dropped | completed`:
+
 ```mermaid
 stateDiagram-v2
-    [*] --> Active: joins a circle
-    Active --> Dropped: leaves mid-cycle
-    Dropped --> Replaced: share transfer to a new membership
-    Replaced --> Active: replacement takes the share
-    Active --> Completed: circle ends
-    Dropped --> Completed: settles old arrears
-    Completed --> [*]
+    [*] --> active: joins a circle
+    active --> dropped: leaves mid-cycle
+    active --> completed: circle ends
+    dropped --> completed: settles old arrears
+    completed --> [*]
 ```
 
-A share has its own life:
+A replacement is a **new membership**: the share moves to it (a transfer), the old one stays `dropped`. A share has no status column at all -- its holder is history in `share_transfer`, not a state machine.
+
+The other two enums:
 
 ```mermaid
 stateDiagram-v2
-    [*] --> Held: share created
-    Held --> Held: turn swapped (order changes, holder does not)
-    Held --> Held: round contribution paid
-    Held --> Transferred: dropout / replacement
-    Transferred --> Held: new holder
-    Held --> Settled: the share's turn was paid out
-    Settled --> Held: remaining rounds still due
+    [*] --> scheduled
+    scheduled --> collecting: round opened
+    collecting --> paid_out: pot paid
+    paid_out --> closed: round closed (penalties posted)
+    collecting --> closed: closed without a payout
+    closed --> [*]
+```
+
+```mermaid
+stateDiagram-v2
+    [*] --> active: guarantee agreed
+    active --> released: settled or period ended
+    active --> called: guarantor asked to pay
+    called --> released: guarantor paid
+    released --> [*]
 ```
 
 ## 5. Who produces what

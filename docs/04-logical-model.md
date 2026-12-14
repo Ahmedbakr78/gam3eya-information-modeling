@@ -1,7 +1,7 @@
 # Logical Relational Model (3NF)
 
 > Notation: `PK` = primary key · `UK` = unique (candidate) key · `FK →` = foreign key and its target relation.
-> All 14 relations are in third normal form; the proof is in [`05-normalization.md`](05-normalization.md).
+> All 14 relations are in third normal form; the proof and the documented controlled duplication are in [`05-normalization.md`](05-normalization.md).
 
 ## 1. Relations
 
@@ -13,11 +13,11 @@
 | 4 | **share** | `share_id` PK | `circle_id` FK → circle, `share_no`, `current_membership_id` FK → membership, `holder_since`, UK (`circle_id`, `share_no`) |
 | 5 | **share_transfer** | `transfer_id` PK | `share_id` FK → share, `from_membership_id` FK → membership, `to_membership_id` FK → membership, `transferred_on`, `reason`, `approved_by_id` FK → person |
 | 6 | **turn** | `turn_id` PK | `circle_id` FK → circle, `turn_no`, `original_share_id` FK → share, `current_share_id` FK → share, UK (`circle_id`, `turn_no`) |
-| 7 | **turn_swap** | `swap_id` PK | `circle_id` FK → circle, `turn_a_id` FK → turn, `turn_b_id` FK → turn, `swapped_on`, `reason`, `agreed_by_id` FK → person |
-| 8 | **round** | `round_id` PK | `circle_id` FK → circle, `turn_id` FK → turn, UK, `round_no`, `due_date`, `pot_amount`, `status`, UK (`circle_id`, `round_no`) |
+| 7 | **turn_swap** | `swap_id` PK | `turn_a_id` FK → turn, `turn_b_id` FK → turn, `swapped_on`, `reason`, `agreed_by_id` FK → person |
+| 8 | **round** | `round_id` PK | `circle_id` FK → circle, `turn_id` FK → turn (UK), `round_no`, `due_date`, `pot_amount`, `status`, `closed_on`, UK (`circle_id`, `round_no`) |
 | 9 | **contribution** | `contribution_id` PK | `round_id` FK → round, `share_id` FK → share, `responsible_membership_id` FK → membership, `amount_due`, UK (`round_id`, `share_id`) |
 | 10 | **guarantee** | `guarantee_id` PK | `guarantor_person_id` FK → person, `membership_id` FK → membership, `started_on`, `ended_on`, `status`, `note` |
-| 11 | **payment** | `payment_id` PK | `contribution_id` FK → contribution, `amount`, `paid_on`, `method`, `paid_by_person_id` FK → person, `guarantee_id` FK → guarantee, `receipt_no` UK, `note` |
+| 11 | **payment** | `payment_id` PK | `contribution_id` FK → contribution, `amount`, `paid_on`, `method`, `paid_by_person_id` FK → person, `guarantee_id` FK → guarantee, `penalty_id` FK → penalty, `receipt_no` UK, `note` |
 | 12 | **penalty** | `penalty_id` PK | `contribution_id` FK → contribution, `amount`, `reason`, `imposed_on`, `waived`, `waived_reason` |
 | 13 | **payout** | `payout_id` PK | `round_id` FK → round, UK, `amount`, `paid_on`, `method`, `received_by_person_id` FK → person, `note` |
 | 14 | **audit_event** | `event_id` PK | `happened_at`, `actor_person_id` FK → person, `action`, `entity`, `entity_id`, `details` |
@@ -32,11 +32,11 @@
 | share | share_id | (circle_id, share_no) | circle_id → circle; current_membership_id → membership |
 | share_transfer | transfer_id | -- | share_id → share; from/to_membership_id → membership; approved_by_id → person |
 | turn | turn_id | (circle_id, turn_no) | circle_id → circle; original/current_share_id → share |
-| turn_swap | swap_id | -- | circle_id → circle; turn_a/b_id → turn; agreed_by_id → person |
+| turn_swap | swap_id | -- | turn_a/b_id → turn; agreed_by_id → person |
 | round | round_id | (circle_id, round_no), turn_id | circle_id → circle; turn_id → turn |
 | contribution | contribution_id | (round_id, share_id) | round_id → round; share_id → share; responsible_membership_id → membership |
 | guarantee | guarantee_id | -- | guarantor_person_id → person; membership_id → membership |
-| payment | payment_id | receipt_no | contribution_id → contribution; paid_by_person_id → person; guarantee_id → guarantee |
+| payment | payment_id | receipt_no | contribution_id → contribution; paid_by_person_id → person; guarantee_id → guarantee; penalty_id → penalty |
 | penalty | penalty_id | -- | contribution_id → contribution |
 | payout | payout_id | round_id | round_id → round; received_by_person_id → person |
 | audit_event | event_id | -- | actor_person_id → person |
@@ -47,6 +47,7 @@
 - **`round.turn_id` is both UNIQUE and a foreign key**: one round pays one turn, one turn is paid by one round. This is the 1:1 relationship of the schedule.
 - **`contribution` has two "owners"**: the share (which unit owes) and the membership (who owes). They are different facts -- after a transfer the share is held by Dina but rounds 1-4 are still owed by Hana -- so both are kept, with a trigger that they belong to the same circle.
 - **`payment.guarantee_id` is nullable**: a normal payment is not covered by any guarantee; a guarantor payment must be covered by a guarantee for the owing membership (enforced by trigger `trg_guarantee_payment_valid`).
+- **`payment.penalty_id` is nullable**: when set, the payment settles that posted penalty, and a trigger requires it to belong to the same contribution. Without it a penalty could never be paid off.
 - **`payout.round_id` is UNIQUE**: a round can be paid out once. `received_by_person_id` is not derived because the physical receiver can differ from the turn holder; query 11 checks the two agree in our data.
 
 ## 4. Referential actions
@@ -69,4 +70,4 @@
 - Engine: SQLite 3 (file `gam3eya.db`). See `sql/01_schema.sql`.
 - Secondary indexes on all high-traffic foreign keys: `membership(person_id)`, `membership(circle_id)`, `share(current_membership_id)`, `share_transfer(share_id)`, `contribution(round_id)`, `contribution(responsible_membership_id)`, `payment(contribution_id)`, `penalty(contribution_id)`.
 - Constraints implemented in DDL: `NOT NULL`, `UNIQUE`, `CHECK` (enumerations, positive amounts, date formats, consistency of status/dropped_on and waived/waived_reason) and `FOREIGN KEY`.
-- Business rules that a CHECK cannot express are enforced with triggers: same-circle checks, transfer holder check, automatic late penalty, guarantee payment check. See `sql/01_schema.sql` lines 240-380.
+- Business rules that a CHECK cannot express are enforced with triggers: same-circle checks, transfer holder check, automatic late penalty, guarantee payment check. See the "Integrity triggers" section of `sql/01_schema.sql`.

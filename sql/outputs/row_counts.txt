@@ -9,7 +9,7 @@ turn_swap|142
 round|3800
 contribution|36166
 guarantee|144
-payment|36276
-penalty|5755
+payment|36277
+penalty|7886
 payout|3776
 audit_event|253

@@ -70,7 +70,7 @@
     <header class="doc-hero"><div class="doc-hero-inner"><span class="eyebrow">Deliverable 02 · Database design</span><h1>Database design</h1><p>Conceptual E-R, the logical model in relational notation, and two raw forms normalized all the way to 3NF.</p><div class="doc-actions"><a class="btn btn-secondary" href="queries.html">Proof queries</a><a class="btn btn-ghost" href="model.html">Design decisions</a></div></div></header><div class="doc-body"><article class="prose"><div class="toc">
 <ul>
 <li><a href="#1-the-picture-at-a-glance">1. The picture at a glance</a></li>
-<li><a href="#2-entities-with-their-main-attributes">2. Entities with their main attributes</a></li>
+<li><a href="#2-logical-detail-entities-with-their-main-attributes">2. Logical detail -- entities with their main attributes</a></li>
 <li><a href="#3-how-to-read-the-tricky-cardinalities">3. How to read the tricky cardinalities</a></li>
 <li><a href="#4-relationship-sentences">4. Relationship sentences</a></li>
 <li><a href="#1-relations">1. Relations</a></li>
@@ -95,7 +95,7 @@
 </div>
 <h2 id="conceptual-e-r-diagram">Conceptual E-R Diagram</h2>
 <blockquote>
-<p>Notation: Chen-style concepts drawn with Mermaid <code>erDiagram</code>.
+<p>Notation: <strong>crow's-foot</strong> (Mermaid <code>erDiagram</code>), not Chen. Section 1 is the conceptual view; section 2 is the logical detail (entities with attributes).
 <code>||</code> = exactly one, <code>|o</code> = zero or one, <code>o{</code> = zero or more, <code>|{</code> = one or more.
 Read a line as: <strong>left entity (left marker) -- right entity (right marker)</strong>.</p>
 </blockquote>
@@ -230,7 +230,7 @@ Read a line as: <strong>left entity (left marker) -- right entity (right marker)
     <text class="er-sub" x="700" y="370">links to PERSON (no spaghetti)</text>
   </g>
 </svg></div>
-<h3 id="2-entities-with-their-main-attributes">2. Entities with their main attributes</h3>
+<h3 id="2-logical-detail-entities-with-their-main-attributes">2. Logical detail -- entities with their main attributes</h3>
 <pre><code class="language-mermaid">erDiagram
     PERSON {
         INTEGER person_id PK
@@ -282,7 +282,6 @@ Read a line as: <strong>left entity (left marker) -- right entity (right marker)
     }
     TURN_SWAP {
         INTEGER swap_id PK
-        INTEGER circle_id FK
         INTEGER turn_a_id FK
         INTEGER turn_b_id FK
         TEXT swapped_on
@@ -297,6 +296,7 @@ Read a line as: <strong>left entity (left marker) -- right entity (right marker)
         TEXT due_date
         REAL pot_amount
         TEXT status
+        TEXT closed_on
     }
     CONTRIBUTION {
         INTEGER contribution_id PK
@@ -321,6 +321,7 @@ Read a line as: <strong>left entity (left marker) -- right entity (right marker)
         TEXT method
         INTEGER paid_by_person_id FK
         INTEGER guarantee_id FK
+        INTEGER penalty_id FK
         TEXT receipt_no UK
     }
     PENALTY {
@@ -356,10 +357,15 @@ Read a line as: <strong>left entity (left marker) -- right entity (right marker)
     CIRCLE ||--|{ SHARE : owns
     MEMBERSHIP ||--o{ SHARE : holds
     SHARE ||--o{ SHARE_TRANSFER : moves
-    MEMBERSHIP ||--o{ SHARE_TRANSFER : from_to
+    MEMBERSHIP ||--o{ SHARE_TRANSFER : transfers_out
+    MEMBERSHIP ||--o{ SHARE_TRANSFER : receives
+    PERSON ||--o{ SHARE_TRANSFER : approves
     CIRCLE ||--|{ TURN : has
-    SHARE ||--o{ TURN : placed_on
+    SHARE ||--o{ TURN : agreed_on
+    SHARE ||--o{ TURN : live_on
     TURN ||--o{ TURN_SWAP : swapped
+    PERSON ||--o{ TURN_SWAP : agrees
+    CIRCLE ||--o{ TURN_SWAP : contains
     CIRCLE ||--|{ ROUND : has
     TURN ||--o| ROUND : scheduled
     ROUND ||--|{ CONTRIBUTION : collects
@@ -371,6 +377,7 @@ Read a line as: <strong>left entity (left marker) -- right entity (right marker)
     CONTRIBUTION ||--o{ PAYMENT : settled
     PERSON ||--o{ PAYMENT : pays
     CONTRIBUTION ||--o{ PENALTY : charged
+    PENALTY |o--o{ PAYMENT : settled
     ROUND ||--o| PAYOUT : paid_out
     PERSON ||--o{ PAYOUT : receives
     PERSON ||--o{ AUDIT_EVENT : performs
@@ -413,7 +420,7 @@ Read a line as: <strong>left entity (left marker) -- right entity (right marker)
 <h2 id="logical-relational-model-3nf">Logical Relational Model (3NF)</h2>
 <blockquote>
 <p>Notation: <code>PK</code> = primary key · <code>UK</code> = unique (candidate) key · <code>FK →</code> = foreign key and its target relation.
-All 14 relations are in third normal form; the proof is in <a href="database.html"><code>05-normalization.md</code></a>.</p>
+All 14 relations are in third normal form; the proof and the documented controlled duplication are in <a href="database.html"><code>05-normalization.md</code></a>.</p>
 </blockquote>
 <h3 id="1-relations">1. Relations</h3>
 <table>
@@ -466,13 +473,13 @@ All 14 relations are in third normal form; the proof is in <a href="database.htm
 <td>7</td>
 <td><strong>turn_swap</strong></td>
 <td><code>swap_id</code> PK</td>
-<td><code>circle_id</code> FK → circle, <code>turn_a_id</code> FK → turn, <code>turn_b_id</code> FK → turn, <code>swapped_on</code>, <code>reason</code>, <code>agreed_by_id</code> FK → person</td>
+<td><code>turn_a_id</code> FK → turn, <code>turn_b_id</code> FK → turn, <code>swapped_on</code>, <code>reason</code>, <code>agreed_by_id</code> FK → person</td>
 </tr>
 <tr>
 <td>8</td>
 <td><strong>round</strong></td>
 <td><code>round_id</code> PK</td>
-<td><code>circle_id</code> FK → circle, <code>turn_id</code> FK → turn, UK, <code>round_no</code>, <code>due_date</code>, <code>pot_amount</code>, <code>status</code>, UK (<code>circle_id</code>, <code>round_no</code>)</td>
+<td><code>circle_id</code> FK → circle, <code>turn_id</code> FK → turn (UK), <code>round_no</code>, <code>due_date</code>, <code>pot_amount</code>, <code>status</code>, <code>closed_on</code>, UK (<code>circle_id</code>, <code>round_no</code>)</td>
 </tr>
 <tr>
 <td>9</td>
@@ -490,7 +497,7 @@ All 14 relations are in third normal form; the proof is in <a href="database.htm
 <td>11</td>
 <td><strong>payment</strong></td>
 <td><code>payment_id</code> PK</td>
-<td><code>contribution_id</code> FK → contribution, <code>amount</code>, <code>paid_on</code>, <code>method</code>, <code>paid_by_person_id</code> FK → person, <code>guarantee_id</code> FK → guarantee, <code>receipt_no</code> UK, <code>note</code></td>
+<td><code>contribution_id</code> FK → contribution, <code>amount</code>, <code>paid_on</code>, <code>method</code>, <code>paid_by_person_id</code> FK → person, <code>guarantee_id</code> FK → guarantee, <code>penalty_id</code> FK → penalty, <code>receipt_no</code> UK, <code>note</code></td>
 </tr>
 <tr>
 <td>12</td>
@@ -563,7 +570,7 @@ All 14 relations are in third normal form; the proof is in <a href="database.htm
 <td>turn_swap</td>
 <td>swap_id</td>
 <td>--</td>
-<td>circle_id → circle; turn_a/b_id → turn; agreed_by_id → person</td>
+<td>turn_a/b_id → turn; agreed_by_id → person</td>
 </tr>
 <tr>
 <td>round</td>
@@ -587,7 +594,7 @@ All 14 relations are in third normal form; the proof is in <a href="database.htm
 <td>payment</td>
 <td>payment_id</td>
 <td>receipt_no</td>
-<td>contribution_id → contribution; paid_by_person_id → person; guarantee_id → guarantee</td>
+<td>contribution_id → contribution; paid_by_person_id → person; guarantee_id → guarantee; penalty_id → penalty</td>
 </tr>
 <tr>
 <td>penalty</td>
@@ -615,6 +622,7 @@ All 14 relations are in third normal form; the proof is in <a href="database.htm
 <li><strong><code>round.turn_id</code> is both UNIQUE and a foreign key</strong>: one round pays one turn, one turn is paid by one round. This is the 1:1 relationship of the schedule.</li>
 <li><strong><code>contribution</code> has two "owners"</strong>: the share (which unit owes) and the membership (who owes). They are different facts -- after a transfer the share is held by Dina but rounds 1-4 are still owed by Hana -- so both are kept, with a trigger that they belong to the same circle.</li>
 <li><strong><code>payment.guarantee_id</code> is nullable</strong>: a normal payment is not covered by any guarantee; a guarantor payment must be covered by a guarantee for the owing membership (enforced by trigger <code>trg_guarantee_payment_valid</code>).</li>
+<li><strong><code>payment.penalty_id</code> is nullable</strong>: when set, the payment settles that posted penalty, and a trigger requires it to belong to the same contribution. Without it a penalty could never be paid off.</li>
 <li><strong><code>payout.round_id</code> is UNIQUE</strong>: a round can be paid out once. <code>received_by_person_id</code> is not derived because the physical receiver can differ from the turn holder; query 11 checks the two agree in our data.</li>
 </ul>
 <h3 id="4-referential-actions">4. Referential actions</h3>
@@ -695,7 +703,7 @@ All 14 relations are in third normal form; the proof is in <a href="database.htm
 <li>Engine: SQLite 3 (file <code>gam3eya.db</code>). See <code>sql/01_schema.sql</code>.</li>
 <li>Secondary indexes on all high-traffic foreign keys: <code>membership(person_id)</code>, <code>membership(circle_id)</code>, <code>share(current_membership_id)</code>, <code>share_transfer(share_id)</code>, <code>contribution(round_id)</code>, <code>contribution(responsible_membership_id)</code>, <code>payment(contribution_id)</code>, <code>penalty(contribution_id)</code>.</li>
 <li>Constraints implemented in DDL: <code>NOT NULL</code>, <code>UNIQUE</code>, <code>CHECK</code> (enumerations, positive amounts, date formats, consistency of status/dropped_on and waived/waived_reason) and <code>FOREIGN KEY</code>.</li>
-<li>Business rules that a CHECK cannot express are enforced with triggers: same-circle checks, transfer holder check, automatic late penalty, guarantee payment check. See <code>sql/01_schema.sql</code> lines 240-380.</li>
+<li>Business rules that a CHECK cannot express are enforced with triggers: same-circle checks, transfer holder check, automatic late penalty, guarantee payment check. See the "Integrity triggers" section of <code>sql/01_schema.sql</code>.</li>
 </ul>
 <hr />
 <h2 id="normalization-from-the-organizers-notebook-to-3nf">Normalization -- from the organizer's notebook to 3NF</h2>
@@ -744,11 +752,11 @@ Notation: <code>X → Y</code> means X functionally determines Y. A <strong>prim
 <td>01000000003</td>
 <td>1</td>
 <td>Mahmoud Aly</td>
-<td>May</td>
-<td>2026-05-01</td>
+<td>Aug</td>
+<td>2026-08-01</td>
 <td>1000</td>
-<td>2026-05-13</td>
-<td>RC1-R05-S03</td>
+<td>2026-08-15</td>
+<td>RC1-R05-S03-051</td>
 <td>140</td>
 <td>no</td>
 </tr>
@@ -760,12 +768,12 @@ Notation: <code>X → Y</code> means X functionally determines Y. A <strong>prim
 <td>01000000011</td>
 <td><strong>2</strong></td>
 <td>-</td>
-<td>Apr</td>
-<td>2026-04-01</td>
+<td>Jul</td>
+<td>2026-07-01</td>
 <td>1000</td>
-<td>2026-03-30</td>
-<td>RC1-R04-S11</td>
-<td>0</td>
+<td>2026-07-08</td>
+<td>RC1-R04-S11-047</td>
+<td>70</td>
 <td>no</td>
 </tr>
 <tr>
@@ -780,7 +788,7 @@ Notation: <code>X → Y</code> means X functionally determines Y. A <strong>prim
 <td>2026-07-01</td>
 <td>500</td>
 <td>2026-09-01</td>
-<td>...</td>
+<td>RC1-R04-S10-046</td>
 <td>300</td>
 <td>no</td>
 </tr>
@@ -789,13 +797,16 @@ Notation: <code>X → Y</code> means X functionally determines Y. A <strong>prim
 <p><strong>Why it is not 1NF:</strong> <code>turn_order</code> and <code>swaps</code> hold lists, the member block repeats, and the month block repeats inside the member block. A cell can hold several values, and there is no single row identity.</p>
 <h4 id="a1-first-normal-form-1nf-atomic-cells-one-row-per-member-per-month">A.1 -- First normal form (1NF): atomic cells, one row per member per month</h4>
 <ol>
-<li>Flatten the nested groups: one row per <strong>(circle, member, month)</strong>.</li>
+<li>Flatten the nested groups: one row per <strong>(circle, member, share, month, receipt)</strong>.
+   The key needs all five: a member can hold more than one share (Karim holds two),
+   one share owes once per month, and a month can produce several payment rows
+   (partial payments), each with its own receipt.</li>
 <li>Lists become rows: turn order becomes one row per turn; swaps become one row per swap.</li>
-<li>Give every row a key. The payment row is identified by <code>receipt_no</code>; the contribution row by <code>(circle, member, month)</code>; the turn row by <code>(circle, turn_no)</code>.</li>
+<li>Give every row a key. The payment row is identified by <code>receipt_no</code>; the contribution row by <code>(circle, member, share, month)</code>; together the flat row is <code>(circle, member, share, month, receipt_no)</code>. The turn row is <code>(circle, turn_no)</code>.</li>
 </ol>
 <p>Resulting 1NF (redundancy still everywhere -- the circle amount is repeated in every row):</p>
 <pre><code>FLAT(circle_name, monthly_amount, start_date, organizer_name, organizer_phone,
-     member_name, member_phone, shares_held, guarantor_name, guarantor_phone,
+     member_name, member_phone, share_no, shares_held, guarantor_name, guarantor_phone,
      month_no, due_date, paid_amount, paid_on, receipt_no, penalty_amount, penalty_waived,
      turn_no, turn_member_name, swap_no, swap_date, swap_turn_a, swap_turn_b)
 
@@ -813,7 +824,7 @@ circle_name, member_name → shares_held, guarantor_name
 guarantor_name → guarantor_phone
 </code></pre>
 <h4 id="a2-second-normal-form-2nf-no-partial-dependency-on-a-composite-key">A.2 -- Second normal form (2NF): no partial dependency on a composite key</h4>
-<p>The main key is <code>(circle_name, member_name, month_no)</code>. Several attributes depend on only <em>part</em> of it:</p>
+<p>The main key is <code>(circle_name, member_name, share_no, month_no, receipt_no)</code>. Several attributes depend on only <em>part</em> of it:</p>
 <table>
 <thead>
 <tr>
@@ -845,7 +856,7 @@ guarantor_name → guarantor_phone
 </tr>
 <tr>
 <td><code>receipt_no → paid_amount, paid_on</code></td>
-<td>receipt is its own key</td>
+<td>depends on receipt only, and receipt is part of the key</td>
 <td><code>payment</code></td>
 </tr>
 </tbody>
@@ -881,11 +892,11 @@ PENALTY(circle_name, member_name, month_no, penalty_amount, penalty_waived)
 <tr>
 <td><code>circle_name → monthly_amount</code> and <code>ROUND → due_date</code> plus <code>due_amount = monthly_amount</code></td>
 <td>round → circle → amount</td>
-<td>do not copy the amount into the round; derive it</td>
+<td>do not copy the <em>collection</em> amount into the round; the round keeps only <code>pot_amount</code>, the committed pot</td>
 </tr>
 <tr>
 <td><code>receipt_no → member_name</code> inside PAYMENT</td>
-<td>payment → receipt → member</td>
+<td>not a 3NF violation: receipt is a candidate key, so the determinant is prime. The copy is still redundant</td>
 <td>payment keeps <code>contribution_id</code>; the member comes from the contribution</td>
 </tr>
 <tr>
@@ -898,11 +909,6 @@ PENALTY(circle_name, member_name, month_no, penalty_amount, penalty_waived)
 <td>the notebook identifies people by name</td>
 <td>introduce <code>person_id</code>; phone/national ID are candidate keys</td>
 </tr>
-<tr>
-<td><code>penalty_waived → penalty_amount</code>?</td>
-<td>waiver is a decision about a penalty</td>
-<td>keep waiver as attributes of the penalty row, not of the contribution</td>
-</tr>
 </tbody>
 </table>
 <p>After 3NF (the relations that come from the notebook page):</p>
@@ -911,9 +917,9 @@ circle(circle_id, name, monthly_contribution, penalty_per_late_day, start_date, 
 membership(membership_id, circle_id, person_id, joined_on, status, dropped_on)
 share(share_id, circle_id, share_no, current_membership_id, holder_since)
 guarantee(guarantee_id, guarantor_person_id, membership_id, started_on, ended_on, status, note)
-round(round_id, circle_id, turn_id, round_no, due_date, pot_amount, status)
+round(round_id, circle_id, turn_id, round_no, due_date, pot_amount, status, closed_on)
 contribution(contribution_id, round_id, share_id, responsible_membership_id, amount_due)
-payment(payment_id, contribution_id, amount, paid_on, method, paid_by_person_id, guarantee_id, receipt_no, note)
+payment(payment_id, contribution_id, amount, paid_on, method, paid_by_person_id, guarantee_id, penalty_id, receipt_no, note)
 penalty(penalty_id, contribution_id, amount, reason, imposed_on, waived, waived_reason)
 </code></pre>
 <hr />
@@ -1000,9 +1006,9 @@ circle_name, month_no → payout_date, payout_amount, method   (when paid)
 <p>Candidate keys: <code>(circle_name, turn_no)</code> for turns, <code>(circle_name, swap_no)</code> for swaps, <code>(circle_name, month_no)</code> for payouts. Partial dependencies removed:</p>
 <ul>
 <li><code>member_name → member_phone</code> leaves TURN_ROW → <code>person</code>.</li>
-<li><code>circle_name → pot_amount</code> leaves SWAP_ROW/PAYOUT_ROW → <code>circle</code> (or derived from shares × amount).</li>
+<li><code>pot_amount</code> is a circle attribute (<code>shares × amount</code>) and is not an attribute of SWAP_ROW or PAYOUT_ROW at all, so it is moved to <code>circle</code> rather than removed from a key.</li>
 <li><code>turn_a, turn_b</code> are turn references, not copies of member names → <code>turn_swap</code> stores turn IDs.</li>
-<li><code>agreed_by_name → agreed_by_phone</code> → <code>person</code>.</li>
+<li><code>agreed_by_name → agreed_by_phone</code> is a transitive dependency between non-prime attributes, so it belongs to 3NF (below), not 2NF; it still ends in <code>person</code>.</li>
 </ul>
 <pre><code>TURN(circle_name, turn_no, member_name)
 SWAP(circle_name, swap_no, swap_date, turn_a, turn_b, agreed_by_name)
@@ -1010,7 +1016,7 @@ PAYOUT(circle_name, month_no, due_date, recipient_name, payout_date, payout_amou
 </code></pre>
 <h4 id="b3-3nf">B.3 -- 3NF</h4>
 <ul>
-<li><code>turn_no → member_name</code> is the <em>agreed</em> holder only until a swap. The live holder is not a base fact: it is the agreed share plus the applied swaps. Storing both <code>agreed_member</code> and <code>current_member</code> would be a transitive/derived dependency and two sources of truth. We store <code>original_share_id</code>, <code>current_share_id</code> (a materialized state) <strong>and</strong> the immutable <code>turn_swap</code> log. The log explains the state; query 3 reconstructs the order.</li>
+<li><code>turn_no → member_name</code> is the <em>agreed</em> holder only until a swap. The live holder is not a base fact: it is the agreed share plus the applied swaps. Storing both <code>agreed_member</code> and <code>current_member</code> would be a transitive/derived dependency. We do store <code>original_share_id</code>, <code>current_share_id</code> (a materialized state) <strong>and</strong> the immutable <code>turn_swap</code> log -- a deliberate pair: the log explains the state, and <code>trg_swap_apply</code> moves the state whenever a swap is logged, so the two cannot drift. Query 3 reconstructs the order from either.</li>
 <li><code>recipient_name</code> depends on the turn, which depends on the swaps at payout time -- another derived value. The payout stores the <em>actual</em> receiver and is checked against the turn (query 11).</li>
 <li><code>pot_amount = shares × monthly_amount</code> is derivable but is stored per round because the pot is a commitment (the organizer may pay a fixed amount even when collection is short). This is a deliberate, documented redundancy, not an accident.</li>
 <li><code>member_phone</code> moves to <code>person</code>, <code>agreed_by_phone</code> too.</li>
@@ -1018,8 +1024,8 @@ PAYOUT(circle_name, month_no, due_date, recipient_name, payout_date, payout_amou
 </ul>
 <p>Final:</p>
 <pre><code>turn(turn_id, circle_id, turn_no, original_share_id, current_share_id)
-turn_swap(swap_id, circle_id, turn_a_id, turn_b_id, swapped_on, reason, agreed_by_id)
-round(round_id, circle_id, turn_id, round_no, due_date, pot_amount, status)
+turn_swap(swap_id, turn_a_id, turn_b_id, swapped_on, reason, agreed_by_id)  -- the circle is the turns'
+round(round_id, circle_id, turn_id, round_no, due_date, pot_amount, status, closed_on)
 payout(payout_id, round_id, amount, paid_on, method, received_by_person_id, note)
 </code></pre>
 <hr />
@@ -1056,8 +1062,8 @@ payout(payout_id, round_id, amount, paid_on, method, received_by_person_id, note
 <tr>
 <td>share</td>
 <td>share_id; (circle_id, share_no)</td>
-<td>share_id → all; (circle_id, share_no) → share_id</td>
-<td>yes</td>
+<td>share_id → all; (circle_id, share_no) → share_id; share_id → current_membership_id → circle_id</td>
+<td><strong>no, documented</strong>: <code>circle_id</code> is derivable from the holder, kept for the natural key and checked by <code>trg_share_circle_match</code></td>
 </tr>
 <tr>
 <td>share_transfer</td>
@@ -1068,14 +1074,14 @@ payout(payout_id, round_id, amount, paid_on, method, received_by_person_id, note
 <tr>
 <td>turn</td>
 <td>turn_id; (circle_id, turn_no)</td>
-<td>turn_id → all; (circle_id, turn_no) → turn_id</td>
-<td>yes</td>
+<td>turn_id → all; (circle_id, turn_no) → turn_id; turn_id → share_id → circle_id</td>
+<td><strong>no, documented</strong>: <code>circle_id</code> is derivable from its shares, kept for <code>UNIQUE(circle_id, turn_no)</code> and checked by <code>trg_turn_circle_match</code></td>
 </tr>
 <tr>
 <td>turn_swap</td>
 <td>swap_id</td>
 <td>swap_id → all</td>
-<td>yes</td>
+<td>yes (no copied circle)</td>
 </tr>
 <tr>
 <td>round</td>
@@ -1122,7 +1128,44 @@ payout(payout_id, round_id, amount, paid_on, method, received_by_person_id, note
 </tbody>
 </table>
 <p><strong>Derived values that are intentionally not stored:</strong> contribution paid status, balances, member totals, pot shortfall, and the live turn order beyond the materialized <code>turn.current_share_id</code>. They live in views (<code>sql/03_views.sql</code>), which cannot create update anomalies.</p>
-<p><strong>Controlled redundancy that is documented:</strong> <code>round.pot_amount</code> (a commitment, not the sum of collection), <code>turn.current_share_id</code> (materialized state of the swap log), and <code>payout.received_by_person_id</code> (the physical receiver, checked against the turn). Each is explained in the solution document, section 7. The swap log and the live order are written together in one transaction by the app (and by the seed); a bare <code>INSERT INTO turn_swap</code> does not move the order by itself.</p></article></div>
+<p><strong>Controlled redundancy that is documented</strong> (and enforced, not trusted):</p>
+<table>
+<thead>
+<tr>
+<th>Kept twice</th>
+<th>Why</th>
+<th>What keeps them equal</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>share.circle_id</code> next to <code>current_membership_id → membership.circle_id</code></td>
+<td>the natural key <code>(circle_id, share_no)</code> and circle-level filtering</td>
+<td><code>trg_share_circle_match</code> (insert and update)</td>
+</tr>
+<tr>
+<td><code>turn.circle_id</code> next to its two shares</td>
+<td><code>UNIQUE(circle_id, turn_no)</code> and fast per-circle reads</td>
+<td><code>trg_turn_circle_match</code> (insert and update)</td>
+</tr>
+<tr>
+<td><code>turn.current_share_id</code> next to the <code>turn_swap</code> log</td>
+<td>live order without replaying 142 swaps</td>
+<td><code>trg_swap_apply</code> exchanges the shares when a swap is logged; <code>trg_turn_share_unique</code> forbids two turns on one share</td>
+</tr>
+<tr>
+<td><code>round.pot_amount</code> next to <code>shares × monthly_contribution</code></td>
+<td>the pot is a commitment, not the sum of collection</td>
+<td><code>trg_payout_valid</code> pays exactly this amount</td>
+</tr>
+<tr>
+<td><code>payout.received_by_person_id</code> next to the round's turn holder</td>
+<td>records the physical receiver</td>
+<td><code>trg_payout_valid</code></td>
+</tr>
+</tbody>
+</table>
+<p>So the honest summary is: <strong>12 relations are fully in 3NF; <code>share</code> and <code>turn</code> each keep one circle column on purpose</strong>, and every copy above is protected by a trigger instead of a promise. This is why the project says "3NF with documented, trigger-enforced denormalisation" rather than claiming every table is perfectly normalized.</p></article></div>
   </main>
 
   <footer class="site-footer">

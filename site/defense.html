@@ -95,7 +95,7 @@ A spreadsheet stores a cell, not a rule. It cannot stop a payment against a none
 <p><strong>A4. What is the difference between a round and a cycle?</strong>
 A <strong>round</strong> is one month of one circle: contributions for every share and one pot. A <strong>cycle</strong> is the whole set of rounds that pays every share once (12 rounds in circle 1). → <code>round</code> table</p>
 <p><strong>A5. What did you assume because the client was not available?</strong>
-Fourteen assumptions, each listed: fixed pot, 10 EGP/day penalty capped at 300, share transfers move future rounds only, one membership per person per circle, EGP only, and so on. → <a href="model.html">solution document §3-4</a></p>
+Fifteen assumptions, each listed: fixed pot, the circle rate per late day capped at 300, share transfers move future rounds only, one membership per person per circle, EGP only, and so on. → <a href="model.html">solution document §3-4</a></p>
 <h3 id="b-entity-classes">B. Entity classes</h3>
 <p><strong>B1. Why 14 entities? Could it be smaller?</strong>
 A smaller model (members, months, payments) cannot express two shares per member, a guarantor, a dropout, or a swap history. We split things only when they have their own identity or history. We also rejected extra entities: no <code>status</code> table (a CHECK is enough), no <code>current_order</code> table (it would duplicate turns). → <a href="model.html">solution document §5</a></p>
@@ -129,8 +129,8 @@ The notebook page: a circle record with a repeating member block, and inside it 
 Candidate keys: <code>membership_id</code> and <code>(circle_id, person_id)</code>. Every non-key attribute (<code>joined_on</code>, <code>status</code>, <code>dropped_on</code>) depends on the whole <code>(circle_id, person_id)</code> pair, not part of it, and not on another non-key attribute. Every determinant is a candidate key, so it is also in BCNF. → <a href="database.html">normalization §C</a></p>
 <p><strong>D3. Why is <code>round.pot_amount</code> not a 3NF violation?</strong>
 <code>pot_amount</code> is <em>derivable</em> from the circle's contribution × shares, but it is stored as a commitment: the organizer promises that pot even when collection is short. It is a documented controlled redundancy, and query 5 exists precisely to measure the difference. → <a href="model.html">solution document D8</a></p>
-<p><strong>D4. Is anything in BCNF but not 3NF?</strong>
-No -- if a relation is in BCNF it is in 3NF. The audit shows every determinant is a superkey, so all 14 are in BCNF (a stronger result than required).</p>
+<p><strong>D4. Is anything in 3NF but not BCNF?</strong>
+Yes: <code>share</code> (and <code>turn</code> the same way). <code>share_id -&gt; current_membership_id -&gt; circle_id</code> has a non-prime determinant, so the relation is not BCNF even though its key dependencies are fine. It is a documented, trigger-enforced denormalisation (<code>trg_share_circle_match</code>), not an accident. The other twelve relations are in BCNF.</p>
 <p><strong>D5. Where could a multi-valued dependency hide?</strong>
 If one table held both "a member's guarantors" and "a member's shares", two independent multi-valued facts would share a row -- that is 4NF territory. We split them into <code>guarantee</code> and <code>share</code>, so no MVD remains.</p>
 <p><strong>D6. What about the derived balance?</strong>
@@ -149,7 +149,7 @@ After a payment is inserted, if the payment date is after the round's due date a
 <p><strong>E4. Why views instead of stored totals?</strong>
 A stored total is a second copy of the truth and drifts after every payment. <code>v_contribution_balance</code> computes due + penalties - paid from base rows, so it cannot be wrong.</p>
 <p><strong>E5. How did you test it?</strong>
-<code>tools/run_all.sh</code> rebuilds from scratch, runs <code>PRAGMA foreign_key_check</code>, executes all 12 queries and saves the output; six integrity checks return zero; the app was exercised in a browser (payment, swap, waiver, settings); Lighthouse 100/100/100.</p>
+<code>tools/run_all.sh</code> rebuilds from scratch, runs <code>PRAGMA foreign_key_check</code>, executes all 12 queries and saves the output; ten integrity checks return zero; the app was exercised in a browser (payment, swap, waiver, settings). Re-run Lighthouse before quoting any score -- it is not a committed result.</p>
 <p><strong>E6. What does <code>:as_of</code> do?</strong>
 It fixes the reporting date so "overdue" is reproducible. Passing 2026-12-09 gives the saved output; another date changes overdue counts, not facts. It is a CLI parameter, not stored data.</p>
 <h3 id="f-the-difficult-cases">F. The difficult cases</h3>

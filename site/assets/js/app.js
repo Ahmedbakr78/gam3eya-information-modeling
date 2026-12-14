@@ -45,6 +45,16 @@
   }
   function clone(o) { return JSON.parse(JSON.stringify(o)); }
   function sum(arr, fn) { return arr.reduce(function (a, x) { return a + (fn ? fn(x) : x); }, 0); }
+
+  function plural(n, one, many) { return n + ' ' + (n === 1 ? one : many); }
+
+  // A turn is "paid out" once its round has a payout: swapping it afterwards
+  // would rewrite history.
+  function turnHasPayout(turnId) {
+    return state.round.some(function (r) {
+      return r.turn_id === turnId && state.payout.some(function (po) { return po.round_id === r.round_id; });
+    });
+  }
   function group(arr, key) {
     var m = new Map();
     arr.forEach(function (x) {
@@ -573,14 +583,19 @@
     var outstanding = sum(mems, function (m) { var b = D.memberBalance.get(m.membership_id); return b ? b.outstanding : 0; });
     var potPaid = sum(state.payout.filter(function (p) { var r = D.idx.round.get(p.round_id); return r && r.circle_id === c.circle_id; }), function (p) { return p.amount; });
     var closed = rounds.filter(function (r) { return r.status === 'closed'; });
+    // M5: penalty money is not contribution money -- cap each contribution at
+    // what it owed so a penalty can never make a round look funded.
+    function roundCollected(r) {
+      return sum(D.contribByRound.get(r.round_id) || [], function (x) {
+        var b = D.balances.get(x.contribution_id) || { paid: 0 };
+        return Math.min(b.paid, x.amount_due);
+      });
+    }
     var shortfall = sum(closed, function (r) {
-      var collected = sum(D.contribByRound.get(r.round_id) || [], function (x) { return (D.balances.get(x.contribution_id) || { paid: 0 }).paid; });
-      return Math.max(0, r.pot_amount - collected);
+      return Math.max(0, r.pot_amount - roundCollected(r));
     });
     var closedPot = sum(closed, function (r) { return r.pot_amount; });
-    var closedCollected = sum(closed, function (r) {
-      return sum(D.contribByRound.get(r.round_id) || [], function (x) { return (D.balances.get(x.contribution_id) || { paid: 0 }).paid; });
-    });
+    var closedCollected = sum(closed, roundCollected);
     var collectionRate = closedPot ? Math.round(closedCollected / closedPot * 100) : 100;
     var circlePayments = state.payment.filter(function (p) { return paymentCircle(p) === c.circle_id; });
     var onTimeCount = circlePayments.filter(function (p) { var b = D.balances.get(p.contribution_id); return b && p.paid_on <= b.dueDate; }).length;
@@ -897,7 +912,11 @@
 
     var roundRows = rounds.map(function (r) {
       var contribs = D.contribByRound.get(r.round_id) || [];
-      var collected = sum(contribs, function (x) { return (D.balances.get(x.contribution_id) || { paid: 0 }).paid; });
+      // Cap at the amount due: penalty money is cash, but it does not fund the pot.
+      var collected = sum(contribs, function (x) {
+        var b = D.balances.get(x.contribution_id) || { paid: 0 };
+        return Math.min(b.paid, x.amount_due);
+      });
       var paidCount = contribs.filter(function (x) { return (D.balances.get(x.contribution_id) || { paid: 0 }).paid > 0; }).length;
       var po = state.payout.filter(function (p) { return p.round_id === r.round_id; })[0];
       var turn = D.idx.turn.get(r.turn_id);
@@ -921,7 +940,11 @@
         '</div>';
     }).join('') + '</div>';
 
-    var swapHistory = state.turn_swap.filter(function (s) { return s.circle_id === prefs.circleId; }).map(function (s) {
+    var circleTurnIds = {};
+    turns.forEach(function (t) { circleTurnIds[t.turn.turn_id] = true; });
+    var swapHistory = state.turn_swap.filter(function (s) {
+      return circleTurnIds[s.turn_a_id] || circleTurnIds[s.turn_b_id];
+    }).map(function (s) {
       var a = D.idx.turn.get(s.turn_a_id), b = D.idx.turn.get(s.turn_b_id);
       return '<div class="detail-row"><span class="dt">' + fmtDate(s.swapped_on) + ' · turns ' + a.turn_no + ' ↔ ' + b.turn_no + '</span><span class="dd">' + esc(s.reason) + '</span></div>';
     }).join('') || '<p class="faint">No swaps yet.</p>';
@@ -993,8 +1016,8 @@
     var rows = all.slice(0, penFilter.limit);
 
     var body = '<div class="kpi-grid" style="margin-bottom:14px">' +
-      kpi('Posted', money(posted), all.filter(function (r) { return !r.waived; }).length + ' penalties', '', 'alert') +
-      kpi('Waived', money(waived), all.filter(function (r) { return r.waived; }).length + ' penalties', '', 'check') +
+      kpi('Posted', money(posted), plural(all.filter(function (r) { return !r.waived; }).length, 'penalty', 'penalties'), '', 'alert') +
+      kpi('Waived', money(waived), plural(all.filter(function (r) { return r.waived; }).length, 'penalty', 'penalties'), '', 'check') +
       kpi('Rule', money(circle().penalty_per_late_day) + '/day', 'cap 300 · per contribution', '', 'clock') +
       '</div>' +
       '<div class="toolbar-mini" style="margin-bottom:10px">' +
@@ -1501,7 +1524,17 @@
       return '<option value="' + m.membership_id + '"' + (preselect && preselect.membership === m.membership_id ? ' selected' : '') + '>' + esc(p.full_name) + '</option>';
     }).join('');
     var methodOptions = ['cash', 'bank_transfer', 'wallet', 'guarantor'].map(function (m) { return '<option value="' + m + '">' + m.replace('_', ' ') + '</option>'; }).join('');
-    var personOptions = state.person.map(function (p) { return '<option value="' + p.person_id + '">' + esc(p.full_name) + '</option>'; }).join('');
+    // m20: "Paid by" only needs people who can pay here -- the circle's
+    // members, its guarantors and the organizer -- not all 2,010 people.
+    var payerIds = {};
+    payerIds[circle().organizer_id] = true;
+    membershipsOfCircle().forEach(function (m) { payerIds[m.person_id] = true; });
+    state.guarantee.forEach(function (g) {
+      var mem = D.idx.membership.get(g.membership_id);
+      if (mem && mem.circle_id === prefs.circleId) payerIds[g.guarantor_person_id] = true;
+    });
+    var personOptions = state.person.filter(function (p) { return payerIds[p.person_id]; })
+      .map(function (p) { return '<option value="' + p.person_id + '">' + esc(p.full_name) + '</option>'; }).join('');
 
     openModal({
       title: 'Record a payment',
@@ -1551,7 +1584,8 @@
   }
 
   function swapModal() {
-    var turns = D.turns.filter(function (t) { return t.circle.circle_id === prefs.circleId; }).sort(function (a, b) { return a.turn.turn_no - b.turn.turn_no; });
+    var turns = D.turns.filter(function (t) { return t.circle.circle_id === prefs.circleId && !turnHasPayout(t.turn.turn_id); }).sort(function (a, b) { return a.turn.turn_no - b.turn.turn_no; });
+    if (turns.length < 2) { toast('Nothing to swap', 'Two turns that have not been paid out are needed.', 'danger'); return; }
     var options = turns.map(function (t) {
       return '<option value="' + t.turn.turn_id + '">Turn ' + t.turn.turn_no + ' · ' + esc(t.person.full_name) + ' (share ' + t.share.share_no + ')</option>';
     }).join('');
@@ -1617,7 +1651,7 @@
     if (p.method === 'guarantor') {
       var obligation = D.idx.contribution.get(p.contribution_id);
       var activeGuarantee = obligation ? query(
-        "SELECT guarantee_id FROM guarantee WHERE membership_id = ? AND status = 'active' ORDER BY started_on DESC, guarantee_id DESC LIMIT 1",
+        "SELECT guarantee_id FROM guarantee WHERE membership_id = ? AND status IN ('active','called') ORDER BY started_on DESC, guarantee_id DESC LIMIT 1",
         [obligation.responsible_membership_id])[0] : null;
       guaranteeId = activeGuarantee ? activeGuarantee.guarantee_id : null;
     }
@@ -1645,12 +1679,15 @@
     var ta = query('SELECT * FROM turn WHERE turn_id = ?', [a])[0];
     var tb = query('SELECT * FROM turn WHERE turn_id = ?', [b])[0];
     if (!ta || !tb || ta.circle_id !== tb.circle_id) { toast('Turns must be in one circle', '', 'danger'); return false; }
+    if (turnHasPayout(a) || turnHasPayout(b)) {
+      toast('Already paid out', 'A turn that has received its pot cannot be swapped: that would rewrite history.', 'danger');
+      return false;
+    }
     try {
       transaction(function () {
-        run('UPDATE turn SET current_share_id = ? WHERE turn_id = ?', [tb.current_share_id, a]);
-        run('UPDATE turn SET current_share_id = ? WHERE turn_id = ?', [ta.current_share_id, b]);
-        run('INSERT INTO turn_swap (circle_id, turn_a_id, turn_b_id, swapped_on, reason, agreed_by_id) VALUES (?,?,?,?,?,?)',
-          [ta.circle_id, a, b, date, reason, circle().organizer_id]);
+        // trg_swap_apply exchanges the two turns' shares; the app only logs it.
+        run('INSERT INTO turn_swap (turn_a_id, turn_b_id, swapped_on, reason, agreed_by_id) VALUES (?,?,?,?,?)',
+          [a, b, date, reason, circle().organizer_id]);
         auditSql('web_swap', 'turn_swap', query('SELECT MAX(swap_id) AS id FROM turn_swap')[0].id,
           'Turns ' + ta.turn_no + ' and ' + tb.turn_no + ' swapped.');
       });
@@ -1728,12 +1765,20 @@
     var rounds = roundsOfCircle();
     var next = rounds.filter(function (r) { return r.status === 'scheduled'; }).sort(function (a, b) { return a.round_no - b.round_no; })[0];
     if (!next) { toast('No scheduled round left', 'Every round is already open or closed.', 'danger'); return; }
-    var current = rounds.filter(function (r) { return r.status === 'collecting'; })[0];
+    // M4: a round that was paid out is finished too -- close it so the
+    // organizer-shortfall figure sees it.
+    var openRounds = rounds.filter(function (r) { return r.status === 'collecting' || r.status === 'paid_out'; })
+      .sort(function (a, b) { return a.round_no - b.round_no; });
+    var current = openRounds[0];
     if (current && prefs.confirmActions && !window.confirm('Close round ' + current.round_no + ' and open round ' + next.round_no + '?')) return;
     var shares = sharesOfCircle();
+    var today = todayIso();
     try {
       transaction(function () {
-        if (current) run("UPDATE round SET status = 'closed' WHERE round_id = ?", [current.round_id]);
+        openRounds.forEach(function (r) {
+          run("UPDATE round SET status = 'closed', closed_on = CASE WHEN ? < due_date THEN due_date ELSE ? END WHERE round_id = ?",
+            [today, today, r.round_id]);
+        });
         run("UPDATE round SET status = 'collecting' WHERE round_id = ?", [next.round_id]);
         var existing = query('SELECT COUNT(*) AS n FROM contribution WHERE round_id = ?', [next.round_id])[0].n;
         if (!existing) {
@@ -1798,7 +1843,8 @@
 
   function transferShareModal() {
     var shares = sharesOfCircle();
-    var mems = membershipsOfCircle();
+    // M7: a dropped member can no longer receive a share.
+    var mems = membershipsOfCircle().filter(function (m) { return m.status !== 'dropped'; });
     if (!shares.length || mems.length < 2) { toast('Nothing to transfer', 'A circle needs shares and at least two memberships.', 'danger'); return; }
     var shareOptions = shares.map(function (sh) {
       var holder = D.idx.membership.get(sh.current_membership_id);
@@ -2242,16 +2288,22 @@
       if (totalShares < 2) throw new Error('A circle needs at least two shares.');
 
       var circleId;
+      // M6: the organizer may already exist (e.g. also listed as a member).
+      // Look people up by phone before creating them.
+      function findOrCreatePerson(name, phone, joined) {
+        var row = query('SELECT person_id FROM person WHERE phone = ?', [phone])[0];
+        if (row) return row.person_id;
+        run('INSERT INTO person (full_name, phone, joined_on) VALUES (?,?,?)', [name, phone, joined]);
+        return query('SELECT last_insert_rowid() AS id')[0].id;
+      }
       transaction(function () {
-        run('INSERT INTO person (full_name, phone, joined_on) VALUES (?,?,?)', [orgName, orgPhone, start]);
-        var orgId = query('SELECT last_insert_rowid() AS id')[0].id;
+        var orgId = findOrCreatePerson(orgName, orgPhone, start);
         run('INSERT INTO circle (name, monthly_contribution, penalty_per_late_day, start_date, status, organizer_id) VALUES (?,?,?,?,?,?)',
           [name, monthly, penalty, start, 'active', orgId]);
         circleId = query('SELECT last_insert_rowid() AS id')[0].id;
 
         members.forEach(function (m) {
-          run('INSERT INTO person (full_name, phone, joined_on) VALUES (?,?,?)', [m.name, m.phone, start]);
-          var pid = query('SELECT last_insert_rowid() AS id')[0].id;
+          var pid = findOrCreatePerson(m.name, m.phone, start);
           run('INSERT INTO membership (circle_id, person_id, joined_on, status) VALUES (?,?,?,?)', [circleId, pid, start, 'active']);
           var mid = query('SELECT last_insert_rowid() AS id')[0].id;
           for (var k = 0; k < m.shares; k++) {

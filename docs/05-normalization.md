@@ -24,23 +24,26 @@ Example fragment (Gam'eya El-Nour):
 
 | circle | amount | organizer | member | phone | shares | guarantor | month | due | paid | paid_on | receipt | penalty | waived |
 |--------|--------|-----------|--------|-------|--------|-----------|-------|-----|------|---------|---------|---------|--------|
-| El-Nour | 1000 | Sanaa | Khaled Hassan | 01000000003 | 1 | Mahmoud Aly | May | 2026-05-01 | 1000 | 2026-05-13 | RC1-R05-S03 | 140 | no |
-| El-Nour | 1000 | Sanaa | Karim Fouad | 01000000011 | **2** | - | Apr | 2026-04-01 | 1000 | 2026-03-30 | RC1-R04-S11 | 0 | no |
-| El-Nour | 1000 | Sanaa | Hana Mostafa | 01000000010 | 1 | Sanaa | Jul | 2026-07-01 | 500 | 2026-09-01 | ... | 300 | no |
+| El-Nour | 1000 | Sanaa | Khaled Hassan | 01000000003 | 1 | Mahmoud Aly | Aug | 2026-08-01 | 1000 | 2026-08-15 | RC1-R05-S03-051 | 140 | no |
+| El-Nour | 1000 | Sanaa | Karim Fouad | 01000000011 | **2** | - | Jul | 2026-07-01 | 1000 | 2026-07-08 | RC1-R04-S11-047 | 70 | no |
+| El-Nour | 1000 | Sanaa | Hana Mostafa | 01000000010 | 1 | Sanaa | Jul | 2026-07-01 | 500 | 2026-09-01 | RC1-R04-S10-046 | 300 | no |
 
 **Why it is not 1NF:** `turn_order` and `swaps` hold lists, the member block repeats, and the month block repeats inside the member block. A cell can hold several values, and there is no single row identity.
 
 ### A.1 -- First normal form (1NF): atomic cells, one row per member per month
 
-1. Flatten the nested groups: one row per **(circle, member, month)**.
+1. Flatten the nested groups: one row per **(circle, member, share, month, receipt)**.
+   The key needs all five: a member can hold more than one share (Karim holds two),
+   one share owes once per month, and a month can produce several payment rows
+   (partial payments), each with its own receipt.
 2. Lists become rows: turn order becomes one row per turn; swaps become one row per swap.
-3. Give every row a key. The payment row is identified by `receipt_no`; the contribution row by `(circle, member, month)`; the turn row by `(circle, turn_no)`.
+3. Give every row a key. The payment row is identified by `receipt_no`; the contribution row by `(circle, member, share, month)`; together the flat row is `(circle, member, share, month, receipt_no)`. The turn row is `(circle, turn_no)`.
 
 Resulting 1NF (redundancy still everywhere -- the circle amount is repeated in every row):
 
 ```
 FLAT(circle_name, monthly_amount, start_date, organizer_name, organizer_phone,
-     member_name, member_phone, shares_held, guarantor_name, guarantor_phone,
+     member_name, member_phone, share_no, shares_held, guarantor_name, guarantor_phone,
      month_no, due_date, paid_amount, paid_on, receipt_no, penalty_amount, penalty_waived,
      turn_no, turn_member_name, swap_no, swap_date, swap_turn_a, swap_turn_b)
 
@@ -63,7 +66,7 @@ guarantor_name → guarantor_phone
 
 ### A.2 -- Second normal form (2NF): no partial dependency on a composite key
 
-The main key is `(circle_name, member_name, month_no)`. Several attributes depend on only *part* of it:
+The main key is `(circle_name, member_name, share_no, month_no, receipt_no)`. Several attributes depend on only *part* of it:
 
 | Partial dependency | Violation | Move to |
 |--------------------|-----------|---------|
@@ -71,7 +74,7 @@ The main key is `(circle_name, member_name, month_no)`. Several attributes depen
 | `member_name → member_phone` | depends on member only | `person` |
 | `circle_name, month_no → due_date` | depends on circle + month, not member | `round` |
 | `circle_name, member_name → shares_held, guarantor_name` | depends on circle + member, not month | `membership` |
-| `receipt_no → paid_amount, paid_on` | receipt is its own key | `payment` |
+| `receipt_no → paid_amount, paid_on` | depends on receipt only, and receipt is part of the key | `payment` |
 
 After 2NF:
 
@@ -90,11 +93,10 @@ PENALTY(circle_name, member_name, month_no, penalty_amount, penalty_waived)
 |------------------------|----------------------|-----|
 | `organizer_name → organizer_phone` inside CIRCLE | circle → organizer → phone | organizer is a person; store `organizer_id`, phone lives in person |
 | `guarantor_name → guarantor_phone` inside MEMBERSHIP | member → guarantor → phone | guarantor is a person and a separate relationship (`guarantee`) |
-| `circle_name → monthly_amount` and `ROUND → due_date` plus `due_amount = monthly_amount` | round → circle → amount | do not copy the amount into the round; derive it |
-| `receipt_no → member_name` inside PAYMENT | payment → receipt → member | payment keeps `contribution_id`; the member comes from the contribution |
+| `circle_name → monthly_amount` and `ROUND → due_date` plus `due_amount = monthly_amount` | round → circle → amount | do not copy the *collection* amount into the round; the round keeps only `pot_amount`, the committed pot |
+| `receipt_no → member_name` inside PAYMENT | not a 3NF violation: receipt is a candidate key, so the determinant is prime. The copy is still redundant | payment keeps `contribution_id`; the member comes from the contribution |
 | `turn_no → member_name` in TURN_FLAT | turn → member, but swaps change it | split the *agreed* share from the *live* share and keep swaps in their own table |
 | `member_name → member_phone` with names not unique | the notebook identifies people by name | introduce `person_id`; phone/national ID are candidate keys |
-| `penalty_waived → penalty_amount`? | waiver is a decision about a penalty | keep waiver as attributes of the penalty row, not of the contribution |
 
 After 3NF (the relations that come from the notebook page):
 
@@ -104,9 +106,9 @@ circle(circle_id, name, monthly_contribution, penalty_per_late_day, start_date, 
 membership(membership_id, circle_id, person_id, joined_on, status, dropped_on)
 share(share_id, circle_id, share_no, current_membership_id, holder_since)
 guarantee(guarantee_id, guarantor_person_id, membership_id, started_on, ended_on, status, note)
-round(round_id, circle_id, turn_id, round_no, due_date, pot_amount, status)
+round(round_id, circle_id, turn_id, round_no, due_date, pot_amount, status, closed_on)
 contribution(contribution_id, round_id, share_id, responsible_membership_id, amount_due)
-payment(payment_id, contribution_id, amount, paid_on, method, paid_by_person_id, guarantee_id, receipt_no, note)
+payment(payment_id, contribution_id, amount, paid_on, method, paid_by_person_id, guarantee_id, penalty_id, receipt_no, note)
 penalty(penalty_id, contribution_id, amount, reason, imposed_on, waived, waived_reason)
 ```
 
@@ -160,9 +162,9 @@ circle_name, month_no → payout_date, payout_amount, method   (when paid)
 Candidate keys: `(circle_name, turn_no)` for turns, `(circle_name, swap_no)` for swaps, `(circle_name, month_no)` for payouts. Partial dependencies removed:
 
 - `member_name → member_phone` leaves TURN_ROW → `person`.
-- `circle_name → pot_amount` leaves SWAP_ROW/PAYOUT_ROW → `circle` (or derived from shares × amount).
+- `pot_amount` is a circle attribute (`shares × amount`) and is not an attribute of SWAP_ROW or PAYOUT_ROW at all, so it is moved to `circle` rather than removed from a key.
 - `turn_a, turn_b` are turn references, not copies of member names → `turn_swap` stores turn IDs.
-- `agreed_by_name → agreed_by_phone` → `person`.
+- `agreed_by_name → agreed_by_phone` is a transitive dependency between non-prime attributes, so it belongs to 3NF (below), not 2NF; it still ends in `person`.
 
 ```
 TURN(circle_name, turn_no, member_name)
@@ -172,7 +174,7 @@ PAYOUT(circle_name, month_no, due_date, recipient_name, payout_date, payout_amou
 
 ### B.3 -- 3NF
 
-- `turn_no → member_name` is the *agreed* holder only until a swap. The live holder is not a base fact: it is the agreed share plus the applied swaps. Storing both `agreed_member` and `current_member` would be a transitive/derived dependency and two sources of truth. We store `original_share_id`, `current_share_id` (a materialized state) **and** the immutable `turn_swap` log. The log explains the state; query 3 reconstructs the order.
+- `turn_no → member_name` is the *agreed* holder only until a swap. The live holder is not a base fact: it is the agreed share plus the applied swaps. Storing both `agreed_member` and `current_member` would be a transitive/derived dependency. We do store `original_share_id`, `current_share_id` (a materialized state) **and** the immutable `turn_swap` log -- a deliberate pair: the log explains the state, and `trg_swap_apply` moves the state whenever a swap is logged, so the two cannot drift. Query 3 reconstructs the order from either.
 - `recipient_name` depends on the turn, which depends on the swaps at payout time -- another derived value. The payout stores the *actual* receiver and is checked against the turn (query 11).
 - `pot_amount = shares × monthly_amount` is derivable but is stored per round because the pot is a commitment (the organizer may pay a fixed amount even when collection is short). This is a deliberate, documented redundancy, not an accident.
 - `member_phone` moves to `person`, `agreed_by_phone` too.
@@ -182,8 +184,8 @@ Final:
 
 ```
 turn(turn_id, circle_id, turn_no, original_share_id, current_share_id)
-turn_swap(swap_id, circle_id, turn_a_id, turn_b_id, swapped_on, reason, agreed_by_id)
-round(round_id, circle_id, turn_id, round_no, due_date, pot_amount, status)
+turn_swap(swap_id, turn_a_id, turn_b_id, swapped_on, reason, agreed_by_id)  -- the circle is the turns'
+round(round_id, circle_id, turn_id, round_no, due_date, pot_amount, status, closed_on)
 payout(payout_id, round_id, amount, paid_on, method, received_by_person_id, note)
 ```
 
@@ -198,10 +200,10 @@ Rule applied: for every functional dependency `X → A`, either X is a superkey,
 | person | person_id; phone; national_id | person_id → all; phone → person_id; national_id → person_id | yes -- all determinants are candidate keys |
 | circle | circle_id; name | circle_id → all; name → circle_id | yes |
 | membership | membership_id; (circle_id, person_id) | membership_id → all; (circle_id, person_id) → status, dropped_on | yes |
-| share | share_id; (circle_id, share_no) | share_id → all; (circle_id, share_no) → share_id | yes |
+| share | share_id; (circle_id, share_no) | share_id → all; (circle_id, share_no) → share_id; share_id → current_membership_id → circle_id | **no, documented**: `circle_id` is derivable from the holder, kept for the natural key and checked by `trg_share_circle_match` |
 | share_transfer | transfer_id | transfer_id → all | yes (only key determinant) |
-| turn | turn_id; (circle_id, turn_no) | turn_id → all; (circle_id, turn_no) → turn_id | yes |
-| turn_swap | swap_id | swap_id → all | yes |
+| turn | turn_id; (circle_id, turn_no) | turn_id → all; (circle_id, turn_no) → turn_id; turn_id → share_id → circle_id | **no, documented**: `circle_id` is derivable from its shares, kept for `UNIQUE(circle_id, turn_no)` and checked by `trg_turn_circle_match` |
+| turn_swap | swap_id | swap_id → all | yes (no copied circle) |
 | round | round_id; (circle_id, round_no); turn_id | round_id → all; turn_id → round_id; (circle_id, round_no) → round_id | yes |
 | contribution | contribution_id; (round_id, share_id) | contribution_id → all; (round_id, share_id) → responsible_membership_id, amount_due | yes |
 | guarantee | guarantee_id | guarantee_id → all | yes (no phone/name copied) |
@@ -212,4 +214,14 @@ Rule applied: for every functional dependency `X → A`, either X is a superkey,
 
 **Derived values that are intentionally not stored:** contribution paid status, balances, member totals, pot shortfall, and the live turn order beyond the materialized `turn.current_share_id`. They live in views (`sql/03_views.sql`), which cannot create update anomalies.
 
-**Controlled redundancy that is documented:** `round.pot_amount` (a commitment, not the sum of collection), `turn.current_share_id` (materialized state of the swap log), and `payout.received_by_person_id` (the physical receiver, checked against the turn). Each is explained in the solution document, section 7. The swap log and the live order are written together in one transaction by the app (and by the seed); a bare `INSERT INTO turn_swap` does not move the order by itself.
+**Controlled redundancy that is documented** (and enforced, not trusted):
+
+| Kept twice | Why | What keeps them equal |
+|------------|-----|-----------------------|
+| `share.circle_id` next to `current_membership_id → membership.circle_id` | the natural key `(circle_id, share_no)` and circle-level filtering | `trg_share_circle_match` (insert and update) |
+| `turn.circle_id` next to its two shares | `UNIQUE(circle_id, turn_no)` and fast per-circle reads | `trg_turn_circle_match` (insert and update) |
+| `turn.current_share_id` next to the `turn_swap` log | live order without replaying 142 swaps | `trg_swap_apply` exchanges the shares when a swap is logged; `trg_turn_share_unique` forbids two turns on one share |
+| `round.pot_amount` next to `shares × monthly_contribution` | the pot is a commitment, not the sum of collection | `trg_payout_valid` pays exactly this amount |
+| `payout.received_by_person_id` next to the round's turn holder | records the physical receiver | `trg_payout_valid` |
+
+So the honest summary is: **12 relations are fully in 3NF; `share` and `turn` each keep one circle column on purpose**, and every copy above is protected by a trigger instead of a promise. This is why the project says "3NF with documented, trigger-enforced denormalisation" rather than claiming every table is perfectly normalized.

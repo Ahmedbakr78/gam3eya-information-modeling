@@ -167,36 +167,38 @@ insert("turn",
        turns)
 
 swaps = [
-    (1, 1, 2, 9, "2026-04-20", "Mona and Tarek agreed to exchange turns.", 13),
-    (2, 1, 5, 11, "2026-07-15", "Karim needed an earlier pot for a workshop; Youssef accepted the later turn.", 13),
+    (1, 2, 9, "2026-04-20", "Mona and Tarek agreed to exchange turns.", 13),
+    (2, 5, 11, "2026-07-15", "Karim needed an earlier pot for a workshop; Youssef accepted the later turn.", 13),
 ]
 insert("turn_swap",
-       ["swap_id", "circle_id", "turn_a_id", "turn_b_id", "swapped_on", "reason", "agreed_by_id"],
+       ["swap_id", "turn_a_id", "turn_b_id", "swapped_on", "reason", "agreed_by_id"],
        swaps)
 
-A("-- Apply the swaps to the live order (the swap log above stays as history).")
-A("UPDATE turn SET current_share_id = 9  WHERE turn_id = 2;   -- Tarek now goes 2nd")
-A("UPDATE turn SET current_share_id = 2  WHERE turn_id = 9;   -- Mona now goes 9th")
-A("UPDATE turn SET current_share_id = 11 WHERE turn_id = 5;   -- Karim now goes 5th")
-A("UPDATE turn SET current_share_id = 5  WHERE turn_id = 11;  -- Youssef now goes 11th")
+A("-- trg_swap_apply exchanges the two turns' current shares, so the live")
+A("-- order always follows the swap log (no manual UPDATE is needed).")
 A("")
 
 # ---------------------------------------------------------------------------
 # Rounds
 # ---------------------------------------------------------------------------
 rounds = []
+closed_rounds = []  # (round_id, closed_on) -- closed at the end, after all payments
 rid = 1
 for n in range(1, 13):
     due = add_months(date(2026, 4, 1), n - 1)
-    status = "closed" if n <= 8 else ("collecting" if n == 9 else "scheduled")
-    rounds.append((rid, 1, n, n, iso(due), 12000, status))
+    status = "collecting" if n == 9 else "scheduled"
+    rounds.append((rid, 1, n, n, iso(due), 12000, status, None))
+    if n <= 8:
+        closed_rounds.append((rid, iso(due + timedelta(days=30))))
     rid += 1
 for n in range(1, 7):
     due = add_months(date(2025, 2, 1), n - 1)
-    rounds.append((rid, 2, 12 + n, n, iso(due), 3000, "closed"))
+    rounds.append((rid, 2, 12 + n, n, iso(due), 3000, "collecting", None))
+    closed_rounds.append((rid, iso(due + timedelta(days=30))))
     rid += 1
 insert("round",
-       ["round_id", "circle_id", "turn_id", "round_no", "due_date", "pot_amount", "status"],
+       ["round_id", "circle_id", "turn_id", "round_no", "due_date", "pot_amount",
+        "status", "closed_on"],
        rounds)
 
 # ---------------------------------------------------------------------------
@@ -324,22 +326,39 @@ def payer_for(contrib, share_no, round_no):
     return share_no
 
 
+def clamp_to_join(pdate, joined):
+    """A payment can never be dated before the owing membership joined."""
+    joined = joined if isinstance(joined, str) else iso(joined)
+    return joined if pdate < joined else pdate
+
+
+def joined_for(share_no, round_no):
+    # share 10 is Hana's until round 4 and Dina's from round 5 (transfer 2026-08-01)
+    if share_no == 10 and round_no >= 5:
+        return date(2026, 8, 1)
+    return date(2026, 4, 1)
+
+
 for n in range(1, 10):
     for s in range(1, 13):
         cid_ = contribution_id(n, s)
         due = add_months(date(2026, 4, 1), n - 1)
         if (n, s) in unpaid:
             continue
+        joined = joined_for(s, n)
         if (n, s) in overrides:
             for kind, amount, method, payer, guar in overrides[(n, s)]:
                 pdate = payment_date(kind, due) if kind.startswith(("due", "fixed")) else iso(due - timedelta(days=2))
-                pay(cid_, amount, pdate, method, payer, f"RC1-R{n:02d}-S{s:02d}-{pid:03d}", guar)
+                pay(cid_, amount, clamp_to_join(pdate, joined), method, payer,
+                    f"RC1-R{n:02d}-S{s:02d}-{pid:03d}", guar)
         else:
             payer = payer_for(cid_, s, n)
-            pay(cid_, 1000, iso(due - timedelta(days=2)), "bank_transfer", payer, f"RC1-R{n:02d}-S{s:02d}")
+            pay(cid_, 1000, clamp_to_join(iso(due - timedelta(days=2)), joined),
+                "bank_transfer", payer, f"RC1-R{n:02d}-S{s:02d}")
 
 # Circle 2: all paid, one late payment by Mahmoud
 c2_person = {13: 13, 14: 1, 15: 12, 16: 7, 17: 15, 18: 14}
+c2_joined = date(2025, 2, 1)
 for n in range(1, 7):
     due = add_months(date(2025, 2, 1), n - 1)
     for s in range(1, 7):
@@ -347,7 +366,8 @@ for n in range(1, 7):
         if n == 3 and s == 6:
             pay(cid_, 500, iso(due + timedelta(days=6)), "cash", 14, f"RC2-R{n:02d}-S{s:02d}")
         else:
-            pay(cid_, 500, iso(due - timedelta(days=2)), "bank_transfer", c2_person[s + 12], f"RC2-R{n:02d}-S{s:02d}")
+            pay(cid_, 500, clamp_to_join(iso(due - timedelta(days=2)), c2_joined),
+                "bank_transfer", c2_person[s + 12], f"RC2-R{n:02d}-S{s:02d}")
 
 insert("payment",
        ["payment_id", "contribution_id", "amount", "paid_on", "method",
@@ -363,6 +383,16 @@ A("   SET waived = 1,")
 A("       waived_reason = 'First offence; waived by the organizer after Nourhan paid immediately.'")
 A(" WHERE contribution_id = (SELECT contribution_id FROM contribution")
 A("                           WHERE round_id = 2 AND share_id = 6);")
+A("")
+
+A("-- The first penalty is settled by its own payment (payment.penalty_id).")
+A("INSERT INTO payment (contribution_id, amount, paid_on, method, paid_by_person_id,")
+A("                     penalty_id, receipt_no, note)")
+A("SELECT pe.contribution_id, pe.amount, date(pe.imposed_on, '+4 days'), 'cash', 3,")
+A("       pe.penalty_id, 'RC1-PEN-001', 'Late-payment penalty settled separately.'")
+A("  FROM penalty pe")
+A("  JOIN contribution co ON co.contribution_id = pe.contribution_id")
+A(" WHERE co.round_id = 2 AND co.share_id = 3 AND pe.waived = 0;")
 A("")
 
 # ---------------------------------------------------------------------------
@@ -397,6 +427,14 @@ insert("payout",
 # ---------------------------------------------------------------------------
 # Audit events
 # ---------------------------------------------------------------------------
+# Entity ids are real: a 0 would point at nothing. The guarantor payments are
+# looked up by the guarantee they settle; the waived penalty is addressed by
+# its contribution because penalty ids are created by a trigger at load time.
+pay_by_guarantee = {}
+for _row in payments:
+    if _row[6] is not None:
+        pay_by_guarantee.setdefault(_row[6], _row[0])
+
 audit = [
     (1, "2026-04-01 10:00:00", 13, "opened_circle", "circle", 1,
      "Notebook digitised for Gam'eya El-Nour."),
@@ -406,13 +444,13 @@ audit = [
      "Turns 5 and 11 exchanged."),
     (4, "2026-08-01 12:00:00", 13, "share_transfer", "share_transfer", 1,
      "Hana left; Dina replaced her on share 10."),
-    (5, "2026-08-15 19:00:00", 14, "guarantor_paid", "payment", 0,
+    (5, "2026-08-15 19:00:00", 14, "guarantor_paid", "payment", pay_by_guarantee[1],
      "Mahmoud covered Khaled's round 5."),
-    (6, "2026-09-01 17:00:00", 13, "guarantor_paid", "payment", 0,
+    (6, "2026-09-01 17:00:00", 13, "guarantor_paid", "payment", pay_by_guarantee[3],
      "Sanaa covered half of Hana's round 4."),
-    (7, "2026-09-10 21:00:00", 13, "waived_penalty", "penalty", 0,
+    (7, "2026-09-10 21:00:00", 13, "waived_penalty", "contribution", contribution_id(2, 6),
      "Nourhan's first late penalty waived."),
-    (8, "2026-11-20 16:00:00", 15, "guarantor_paid", "payment", 0,
+    (8, "2026-11-20 16:00:00", 15, "guarantor_paid", "payment", pay_by_guarantee[2],
      "Layla covered Youssef's round 7."),
     (9, "2026-12-09 09:00:00", 13, "exported_statement", "circle", 1,
      "End-of-year statement exported for all members."),
@@ -461,7 +499,7 @@ _next_turn = len(turns) + 1
 _next_round = len(rounds) + 1
 _next_contribution = len(contributions) + 1
 _next_guarantee = len(guarantees) + 1
-_next_payment = len(payments) + 1
+_next_payment = len(payments) + 2  # +1: the penalty payment inserted above takes len+1
 _next_payout = len(payouts) + 1
 _next_swap = len(swaps) + 1
 _next_transfer = 2
@@ -471,7 +509,7 @@ ext_persons, ext_circles, ext_memberships = [], [], []
 ext_shares, ext_turns, ext_rounds, ext_contributions = [], [], [], []
 ext_guarantees, ext_payments, ext_payouts = [], [], []
 ext_swaps, ext_transfers, ext_audits = [], [], []
-ext_turn_updates, ext_waivers = [], []
+ext_waivers, ext_closed_rounds = [], []
 
 person_of_membership = {m[0]: m[2] for m in memberships}
 population = [p[0] for p in persons]
@@ -612,14 +650,8 @@ for ci_idx, (cname, monthly, n_shares, start, late_rate) in enumerate(PLANS, sta
     if n_shares >= 6 and ci_idx % 3 == 0:
         a, b = _rng.sample(range(1, n_shares + 1), 2)
         s_date = iso(add_months(start, min(opened - 1, 4)))
-        ext_swaps.append((_next_swap, co, turn_ids[a - 1], turn_ids[b - 1], s_date,
+        ext_swaps.append((_next_swap, turn_ids[a - 1], turn_ids[b - 1], s_date,
                           "The two members agreed to exchange turns.", organizer))
-        ext_turn_updates.append(
-            "UPDATE turn SET current_share_id = %d WHERE turn_id = %d;"
-            % (share_ids[b - 1], turn_ids[a - 1]))
-        ext_turn_updates.append(
-            "UPDATE turn SET current_share_id = %d WHERE turn_id = %d;"
-            % (share_ids[a - 1], turn_ids[b - 1]))
         turn_share[a], turn_share[b] = b, a
         ext_audits.append((_next_audit, s_date + " 18:00:00", organizer, "applied_swap",
                            "turn_swap", _next_swap, "Turns %d and %d exchanged." % (a, b)))
@@ -640,7 +672,7 @@ for ci_idx, (cname, monthly, n_shares, start, late_rate) in enumerate(PLANS, sta
         new_mem = _next_membership
         _next_membership += 1
         person_of_membership[new_mem] = repl
-        ext_memberships.append((new_mem, co, repl, iso(start),
+        ext_memberships.append((new_mem, co, repl, t_date,
                                 "completed" if completed else "active", None))
         ext_transfers.append(
             (_next_transfer, share_ids[t_share - 1], old_mem, new_mem, t_date,
@@ -656,17 +688,19 @@ for ci_idx, (cname, monthly, n_shares, start, late_rate) in enumerate(PLANS, sta
                 ext_memberships[i] = (row[0], row[1], row[2], row[3], "dropped", t_date)
                 break
         holder[t_share] = new_mem
-        transfer = {"share_no": t_share, "round": t_round, "old": old_mem, "new": new_mem}
+        transfer = {"share_no": t_share, "round": t_round, "old": old_mem,
+                    "new": new_mem, "joined": t_date}
 
     # --- rounds ---------------------------------------------------------------
     round_ids = []
     for n in range(1, n_shares + 1):
         due = add_months(start, n - 1)
-        r_status = ("closed" if due < CURRENT_MONTH
-                    else "collecting" if due == CURRENT_MONTH else "scheduled")
+        r_status = ("collecting" if due <= CURRENT_MONTH else "scheduled")
         round_ids.append(_next_round)
         ext_rounds.append((_next_round, co, turn_ids[n - 1], n, iso(due),
-                           monthly * n_shares, r_status))
+                           monthly * n_shares, r_status, None))
+        if due < CURRENT_MONTH:
+            ext_closed_rounds.append((_next_round, iso(due + timedelta(days=30))))
         _next_round += 1
 
     # --- a guarantee in some circles -------------------------------------------
@@ -680,7 +714,7 @@ for ci_idx, (cname, monthly, n_shares, start, late_rate) in enumerate(PLANS, sta
             guarantee_of[mem] = gid
             ext_guarantees.append(
                 (gid, _rng.choice(others), mem, iso(start),
-                 iso(add_months(start, n_shares - 1)) if completed else None,
+                 iso(add_months(start, n_shares)) if completed else None,
                  "released" if completed else "active",
                  "Stands behind the member for the circle period."))
 
@@ -698,45 +732,51 @@ for ci_idx, (cname, monthly, n_shares, start, late_rate) in enumerate(PLANS, sta
             ext_contributions.append((cid_, round_ids[n - 1], share_ids[s - 1], resp, monthly))
             payer = person_of_membership[resp]
             label = "RC%02d-R%02d-S%02d" % (co, n, s)
+            joined = (transfer["joined"]
+                      if transfer and s == transfer["share_no"] and n >= transfer["round"]
+                      else iso(start))
 
             r = _rng.random()
             if is_current:
                 if r < 0.50:
-                    ext_pay(cid_, monthly, iso(due - timedelta(days=2)),
+                    ext_pay(cid_, monthly, clamp_to_join(iso(due - timedelta(days=2)), joined),
                             _rng.choice(["bank_transfer", "cash", "wallet"]),
                             payer, None, label)
                 elif r < 0.62:
-                    ext_pay(cid_, round(monthly * 0.5, 2), iso(due - timedelta(days=1)),
+                    ext_pay(cid_, round(monthly * 0.5, 2),
+                            clamp_to_join(iso(due - timedelta(days=1)), joined),
                             "cash", payer, None, label)
             else:
                 if r < 0.78:
-                    ext_pay(cid_, monthly, iso(due - timedelta(days=2)),
+                    ext_pay(cid_, monthly, clamp_to_join(iso(due - timedelta(days=2)), joined),
                             _rng.choice(["bank_transfer", "cash", "wallet"]),
                             payer, None, label)
                 elif r < 0.88:
                     late = _rng.randint(2, 20)
-                    ext_pay(cid_, monthly, iso(due + timedelta(days=late)),
+                    ext_pay(cid_, monthly, clamp_to_join(iso(due + timedelta(days=late)), joined),
                             _rng.choice(["cash", "wallet"]), payer, None, label)
                     ext_waivers.append((round_ids[n - 1], share_ids[s - 1]))
                 elif r < 0.94:
-                    ext_pay(cid_, round(monthly * 0.4, 2), iso(due - timedelta(days=1)),
+                    ext_pay(cid_, round(monthly * 0.4, 2),
+                            clamp_to_join(iso(due - timedelta(days=1)), joined),
                             "cash", payer, None, label)
                     late = _rng.randint(3, 12)
                     guar = guarantee_of.get(resp)
                     if guar and _rng.random() < 0.4:
                         gp = next(g[1] for g in ext_guarantees if g[0] == guar)
                         ext_pay(cid_, round(monthly * 0.6, 2),
-                                iso(due + timedelta(days=late)),
+                                clamp_to_join(iso(due + timedelta(days=late)), joined),
                                 "guarantor", gp, guar, label)
                     else:
                         ext_pay(cid_, round(monthly * 0.6, 2),
-                                iso(due + timedelta(days=late)),
+                                clamp_to_join(iso(due + timedelta(days=late)), joined),
                                 "cash", payer, None, label)
                     ext_waivers.append((round_ids[n - 1], share_ids[s - 1]))
                 elif guarantee_of.get(resp) and _rng.random() < 0.3:
                     gid = guarantee_of[resp]
                     gp = next(g[1] for g in ext_guarantees if g[0] == gid)
-                    ext_pay(cid_, monthly, iso(due + timedelta(days=_rng.randint(2, 10))),
+                    ext_pay(cid_, monthly,
+                            clamp_to_join(iso(due + timedelta(days=_rng.randint(2, 10))), joined),
                             "guarantor", gp, gid, label)
 
     # --- payouts for closed rounds -----------------------------------------------
@@ -775,14 +815,12 @@ insert("turn",
        ["turn_id", "circle_id", "turn_no", "original_share_id", "current_share_id"],
        ext_turns)
 insert("turn_swap",
-       ["swap_id", "circle_id", "turn_a_id", "turn_b_id", "swapped_on",
+       ["swap_id", "turn_a_id", "turn_b_id", "swapped_on",
         "reason", "agreed_by_id"],
        ext_swaps)
-for _line in ext_turn_updates:
-    A(_line)
-A("")
 insert("round",
-       ["round_id", "circle_id", "turn_id", "round_no", "due_date", "pot_amount", "status"],
+       ["round_id", "circle_id", "turn_id", "round_no", "due_date", "pot_amount",
+        "status", "closed_on"],
        ext_rounds)
 insert("contribution",
        ["contribution_id", "round_id", "share_id", "responsible_membership_id", "amount_due"],
@@ -810,6 +848,13 @@ insert("payout",
 insert("audit_event",
        ["event_id", "happened_at", "actor_person_id", "action", "entity", "entity_id", "details"],
        ext_audits)
+
+A("-- Close the finished rounds last: trg_round_close_penalties then posts one")
+A("-- penalty for every member who still owed when the round closed.")
+for _rid, _closed in closed_rounds + ext_closed_rounds:
+    A("UPDATE round SET status = 'closed', closed_on = '%s' WHERE round_id = %d;"
+      % (_closed, _rid))
+A("")
 
 A("-- Done: the teaching story plus the generated wider book.")
 A("-- Counts are in sql/outputs/row_counts.txt after the build.")

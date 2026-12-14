@@ -20,7 +20,7 @@ A spreadsheet stores a cell, not a rule. It cannot stop a payment against a none
 A **round** is one month of one circle: contributions for every share and one pot. A **cycle** is the whole set of rounds that pays every share once (12 rounds in circle 1). → `round` table
 
 **A5. What did you assume because the client was not available?**
-Fourteen assumptions, each listed: fixed pot, 10 EGP/day penalty capped at 300, share transfers move future rounds only, one membership per person per circle, EGP only, and so on. → [solution document §3-4](01-solution-document.md)
+Fifteen assumptions, each listed: fixed pot, the circle rate per late day capped at 300, share transfers move future rounds only, one membership per person per circle, EGP only, and so on. → [solution document §3-4](01-solution-document.md)
 
 ## B. Entity classes
 
@@ -73,8 +73,8 @@ Candidate keys: `membership_id` and `(circle_id, person_id)`. Every non-key attr
 **D3. Why is `round.pot_amount` not a 3NF violation?**
 `pot_amount` is *derivable* from the circle's contribution × shares, but it is stored as a commitment: the organizer promises that pot even when collection is short. It is a documented controlled redundancy, and query 5 exists precisely to measure the difference. → [solution document D8](01-solution-document.md)
 
-**D4. Is anything in BCNF but not 3NF?**
-No -- if a relation is in BCNF it is in 3NF. The audit shows every determinant is a superkey, so all 14 are in BCNF (a stronger result than required).
+**D4. Is anything in 3NF but not BCNF?**
+Yes: `share` (and `turn` the same way). `share_id -> current_membership_id -> circle_id` has a non-prime determinant, so the relation is not BCNF even though its key dependencies are fine. It is a documented, trigger-enforced denormalisation (`trg_share_circle_match`), not an accident. The other twelve relations are in BCNF.
 
 **D5. Where could a multi-valued dependency hide?**
 If one table held both "a member's guarantors" and "a member's shares", two independent multi-valued facts would share a row -- that is 4NF territory. We split them into `guarantee` and `share`, so no MVD remains.
@@ -101,7 +101,7 @@ After a payment is inserted, if the payment date is after the round's due date a
 A stored total is a second copy of the truth and drifts after every payment. `v_contribution_balance` computes due + penalties - paid from base rows, so it cannot be wrong.
 
 **E5. How did you test it?**
-`tools/run_all.sh` rebuilds from scratch, runs `PRAGMA foreign_key_check`, executes all 12 queries and saves the output; six integrity checks return zero; the app was exercised in a browser (payment, swap, waiver, settings); Lighthouse 100/100/100.
+`tools/run_all.sh` rebuilds from scratch, runs `PRAGMA foreign_key_check`, executes all 12 queries and saves the output; ten integrity checks return zero; the app was exercised in a browser (payment, swap, waiver, settings). Re-run Lighthouse before quoting any score -- it is not a committed result.
 
 **E6. What does `:as_of` do?**
 It fixes the reporting date so "overdue" is reproducible. Passing 2026-12-09 gives the saved output; another date changes overdue counts, not facts. It is a CLI parameter, not stored data.

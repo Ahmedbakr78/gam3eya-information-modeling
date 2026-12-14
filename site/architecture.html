@@ -154,24 +154,30 @@ All diagrams are Mermaid; GitHub renders them, and the website renders them loca
 </code></pre>
 <p>The web app runs the same trigger inside SQLite-in-the-browser: <code>recordPayment</code> inserts the payment row and the database posts the capped penalty -- the app only reports it. See <a href="https://github.com/Ahmedbakr78/gam3eya-information-modeling/blob/main/site/assets/js/app.js"><code>site/assets/js/app.js</code></a>.</p>
 <h3 id="4-membership-and-share-lifecycle">4. Membership and share lifecycle</h3>
+<p><code>membership.status</code> is the enum <code>active | dropped | completed</code>:</p>
 <pre><code class="language-mermaid">stateDiagram-v2
-    [*] --&gt; Active: joins a circle
-    Active --&gt; Dropped: leaves mid-cycle
-    Dropped --&gt; Replaced: share transfer to a new membership
-    Replaced --&gt; Active: replacement takes the share
-    Active --&gt; Completed: circle ends
-    Dropped --&gt; Completed: settles old arrears
-    Completed --&gt; [*]
+    [*] --&gt; active: joins a circle
+    active --&gt; dropped: leaves mid-cycle
+    active --&gt; completed: circle ends
+    dropped --&gt; completed: settles old arrears
+    completed --&gt; [*]
 </code></pre>
-<p>A share has its own life:</p>
+<p>A replacement is a <strong>new membership</strong>: the share moves to it (a transfer), the old one stays <code>dropped</code>. A share has no status column at all -- its holder is history in <code>share_transfer</code>, not a state machine.</p>
+<p>The other two enums:</p>
 <pre><code class="language-mermaid">stateDiagram-v2
-    [*] --&gt; Held: share created
-    Held --&gt; Held: turn swapped (order changes, holder does not)
-    Held --&gt; Held: round contribution paid
-    Held --&gt; Transferred: dropout / replacement
-    Transferred --&gt; Held: new holder
-    Held --&gt; Settled: the share's turn was paid out
-    Settled --&gt; Held: remaining rounds still due
+    [*] --&gt; scheduled
+    scheduled --&gt; collecting: round opened
+    collecting --&gt; paid_out: pot paid
+    paid_out --&gt; closed: round closed (penalties posted)
+    collecting --&gt; closed: closed without a payout
+    closed --&gt; [*]
+</code></pre>
+<pre><code class="language-mermaid">stateDiagram-v2
+    [*] --&gt; active: guarantee agreed
+    active --&gt; released: settled or period ended
+    active --&gt; called: guarantor asked to pay
+    called --&gt; released: guarantor paid
+    released --&gt; [*]
 </code></pre>
 <h3 id="5-who-produces-what">5. Who produces what</h3>
 <table>

@@ -9,7 +9,7 @@ Thanks for looking at the Gam'eya model. This is primarily a course project, but
    - `sql/02_seed.sql` comes from `tools/generate_seed.py`
    - `site/assets/js/demo-data.js` comes from `tools/export_demo_data.py`
    - `site/*.html` comes from `site/_layout.html`, `site/src/` and the `docs/*.md` files via `tools/build_site.py`
-3. **Prove it.** A change to the schema or the data must keep `./tools/run_all.sh` green and the six integrity checks at zero.
+3. **Prove it.** A change to the schema or the data must keep `./tools/run_all.sh` green and the ten integrity checks at zero.
 4. **Keep the story coherent.** The sample data is a story, not random rows. If you change a person, a share or a round, update the affected narrative in the docs.
 
 ## Local workflow

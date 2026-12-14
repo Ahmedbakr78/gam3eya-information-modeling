@@ -44,7 +44,7 @@ A real SQLite database running in the browser (sql.js, WebAssembly). The file is
 | **Penalties** | Posted and waived penalties, searchable and filterable; waive with a reason |
 | **Guarantees** | Guarantor -> member cards with the period, exposure and amount already covered |
 | **Statements** | One member's whole ledger: every round, payment, penalty, balance and running total |
-| **Proofs (Q1-Q4)** | The four required queries and the six integrity checks, run live; open or copy the SQL |
+| **Proofs (Q1-Q4)** | The four required queries and the ten integrity checks, run live; open or copy the SQL |
 | **Activity log** | The `audit_event` trail with search and paging |
 | **Account & settings** | Profile, appearance, behaviour, data management, session facts, shortcuts and the complete feature list |
 

@@ -10,9 +10,10 @@
 
 -- ===========================================================================
 -- Q1 (required) -- Members who have received the pot but have not fully paid.
--- A member is "at risk" when pot money received in a circle exceeds nothing
--- while their outstanding balance (contributions + penalties - payments) is
--- still positive. Net position = pot received - outstanding.
+-- For each person and circle: pot received (payouts), money charged
+-- (contributions + unwaived penalties), money paid, still owed (charged -
+-- paid) and net position (pot received - still owed). A member is listed
+-- while anything is still owed.
 -- ===========================================================================
 WITH pot_received AS (
     SELECT po.received_by_person_id AS person_id,
@@ -22,25 +23,30 @@ WITH pot_received AS (
     JOIN round  r ON r.round_id = po.round_id
     GROUP BY po.received_by_person_id, r.circle_id
 ),
-owed AS (
+charged AS (
     SELECT m.person_id,
            m.circle_id,
-           SUM(b.balance) AS outstanding
+           SUM(b.amount_due)      AS total_due,
+           SUM(b.penalty_total)   AS total_penalties,
+           SUM(b.amount_paid)     AS total_paid,
+           SUM(b.balance)         AS outstanding
     FROM v_contribution_balance b
     JOIN membership m ON m.membership_id = b.responsible_membership_id
     GROUP BY m.person_id, m.circle_id
 )
-SELECT p.full_name                                   AS member,
-       c.name                                        AS circle,
-       printf('%,.2f', pr.pot_received)              AS pot_received,
-       printf('%,.2f', COALESCE(o.outstanding, 0))    AS still_owed,
-       printf('%,.2f', pr.pot_received - COALESCE(o.outstanding, 0)) AS net_position
+SELECT p.full_name                                        AS member,
+       c.name                                             AS circle,
+       printf('%,.2f', pr.pot_received)                    AS pot_received,
+       printf('%,.2f', COALESCE(ch.total_due + ch.total_penalties, 0)) AS charged,
+       printf('%,.2f', COALESCE(ch.total_paid, 0))         AS paid,
+       printf('%,.2f', COALESCE(ch.outstanding, 0))        AS still_owed,
+       printf('%,.2f', pr.pot_received - COALESCE(ch.outstanding, 0)) AS net_position
 FROM pot_received pr
 JOIN person p ON p.person_id = pr.person_id
 JOIN circle c ON c.circle_id = pr.circle_id
-LEFT JOIN owed o ON o.person_id = pr.person_id AND o.circle_id = pr.circle_id
-WHERE COALESCE(o.outstanding, 0) > 0
-ORDER BY o.outstanding DESC;
+LEFT JOIN charged ch ON ch.person_id = pr.person_id AND ch.circle_id = pr.circle_id
+WHERE COALESCE(ch.outstanding, 0) > 0
+ORDER BY ch.outstanding DESC;
 
 -- ===========================================================================
 -- Q2 (required) -- Total owed by each member in each circle.
@@ -79,7 +85,8 @@ ORDER BY turn_no;
 -- Counts, worst lateness and posted penalties are grouped per member.
 -- ===========================================================================
 WITH classified AS (
-    SELECT b.responsible_person AS member,
+    SELECT b.responsible_person_id AS member_id,
+           b.responsible_person AS member,
            b.circle_name,
            b.balance,
            b.penalty_total,
@@ -111,7 +118,7 @@ SELECT member,
        printf('%,.2f', SUM(penalty_total))             AS penalties
 FROM classified
 WHERE state NOT IN ('paid_on_time', 'pending')
-GROUP BY member, circle_name
+GROUP BY member_id, member, circle_name
 ORDER BY overdue_now DESC, late_but_paid DESC, member;
 
 -- ===========================================================================
@@ -189,7 +196,8 @@ SELECT b.round_no                                    AS round,
        COALESCE((SELECT group_concat(pe.reason || CASE WHEN pe.waived = 1 THEN ' [WAIVED]' ELSE '' END, '; ')
                    FROM penalty pe WHERE pe.contribution_id = b.contribution_id), '-') AS penalty_notes
 FROM v_contribution_balance b
-WHERE b.responsible_person = 'Tarek Nabil'
+-- Tarek Nabil is person 9; filtering by id keeps same-named people apart.
+WHERE b.responsible_person_id = 9
 ORDER BY b.round_no;
 
 -- ===========================================================================
@@ -211,7 +219,8 @@ HAVING COUNT(*) > 1;
 -- ===========================================================================
 -- Q10 -- Penalty ledger: posted, waived and still accruing.
 -- Part A: every posted penalty.  Part B: penalties not yet posted for
--- contributions that are overdue and still unpaid (10 EGP/day, cap 300).
+-- contributions that are overdue and still unpaid (days overdue x the
+-- circle's own rate, capped at 300 -- circles use 5, 10 or 15).
 -- ===========================================================================
 SELECT pe.penalty_id,
        p.full_name                                   AS member,
@@ -262,10 +271,12 @@ FROM contribution co JOIN round r ON r.round_id = co.round_id
 JOIN share s ON s.share_id = co.share_id
 WHERE r.circle_id <> s.circle_id
 UNION ALL
-SELECT 'payment exceeds contribution amount', COUNT(*)
+SELECT 'payment exceeds amount due plus unwaived penalties', COUNT(*)
 FROM (SELECT contribution_id, SUM(amount) AS paid FROM payment GROUP BY contribution_id) p
 JOIN contribution co ON co.contribution_id = p.contribution_id
 WHERE p.paid > co.amount_due
+      + COALESCE((SELECT SUM(amount) FROM penalty pe
+                   WHERE pe.contribution_id = co.contribution_id AND pe.waived = 0), 0)
 UNION ALL
 SELECT 'duplicate share numbers in a circle', COUNT(*)
 FROM (SELECT circle_id, share_no FROM share GROUP BY circle_id, share_no HAVING COUNT(*) > 1)
@@ -275,7 +286,23 @@ FROM share s JOIN membership m ON m.membership_id = s.current_membership_id
 WHERE m.circle_id <> s.circle_id
 UNION ALL
 SELECT 'round paid out more than once', COUNT(*)
-FROM (SELECT round_id FROM payout GROUP BY round_id HAVING COUNT(*) > 1);
+FROM (SELECT round_id FROM payout GROUP BY round_id HAVING COUNT(*) > 1)
+UNION ALL
+SELECT 'two turns point at the same share', COUNT(*)
+FROM (SELECT circle_id, current_share_id FROM turn
+      GROUP BY circle_id, current_share_id HAVING COUNT(*) > 1)
+UNION ALL
+SELECT 'a payment names a penalty of another contribution', COUNT(*)
+FROM payment p JOIN penalty pe ON pe.penalty_id = p.penalty_id
+WHERE pe.contribution_id <> p.contribution_id
+UNION ALL
+SELECT 'a share was transferred to a dropped member', COUNT(*)
+FROM share_transfer st JOIN membership m ON m.membership_id = st.to_membership_id
+WHERE m.status = 'dropped'
+UNION ALL
+SELECT 'a person guarantees their own membership', COUNT(*)
+FROM guarantee g JOIN membership m ON m.membership_id = g.membership_id
+WHERE g.guarantor_person_id = m.person_id;
 
 -- ===========================================================================
 -- Q12 -- The current round (round 9): who has paid and who still owes?

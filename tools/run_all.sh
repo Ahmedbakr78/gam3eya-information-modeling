@@ -1,11 +1,11 @@
 #!/usr/bin/env bash
 # SPDX-License-Identifier: AGPL-3.0-only
 # Build the database from scratch, run the proof queries and save the outputs.
-# Usage: ./tools/run_all.sh [path/to/db]
+# Usage: ./tools/run_all.sh [path/to/db] [output/dir]
 set -euo pipefail
 cd "$(dirname "$0")/.."
 DB="${1:-gam3eya.db}"
-OUT="sql/outputs"
+OUT="${2:-sql/outputs}"
 mkdir -p "$OUT"
 
 echo "==> building $DB"

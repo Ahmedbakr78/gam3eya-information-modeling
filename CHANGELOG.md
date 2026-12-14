@@ -8,12 +8,34 @@ Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versio
 ### Added
 
 - SPDX license headers on the first-party source files and a [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md) covering the bundled MIT components (sql.js, Mermaid).
+- `round.closed_on`, `payment.penalty_id` and 20 new integrity triggers (27 in total, every validation also on `UPDATE`).
+- `swap_stage`, an internal buffer used by `trg_swap_apply` (not a model table).
 
 ### Changed
 
-- `sql/README.md` is now a full object catalogue: every table with its row count and key, the five views, the seven triggers, the indexes and the twelve queries.
+- `sql/README.md` is now a full object catalogue: every table with its row count and key, the five views, the 27 triggers, the indexes and the twelve queries.
 - `site/README.md` now documents all ten app views, the write operations, keyboard shortcuts and the app data flow.
 - The site footer links to the AGPL-3.0 license.
+- `tools/run_all.sh` accepts an output directory; `run.sh` suggests a virtualenv for `markdown` and finds the LAN IP on macOS as well as Linux.
+- The normalization document now states the controlled duplication honestly: 12 relations are fully in 3NF, `share` and `turn` keep one trigger-checked circle column each.
+
+### Fixed
+
+- **Database audit, Stage 1**
+  - C1: a late payment in a zero-rate circle no longer fails on the `amount > 0` rule.
+  - C2: a payment can settle a penalty (`payment.penalty_id`); Q11 now allows amount due plus unwaived penalties.
+  - C3: closing a round posts a penalty for members who still owe, so people who never pay are no longer invisible.
+  - C5: `turn_swap` no longer stores `circle_id`; `share`/`turn` circle copies are checked by triggers.
+  - M1: recording a swap exchanges the two turns' shares; two turns can no longer point at one share.
+  - M2: every validation trigger also runs on edits.
+  - M3: a payout must go to the round's turn holder, for exactly the pot, no earlier than the due date.
+  - M7: transfers to dropped members and self-guarantees are rejected.
+  - M8: a guarantor payment must name a guarantee.
+  - M9: a payment may not exceed amount due plus unwaived penalties.
+  - m18: no payment predates its membership, guarantee periods contain their payments, and audit events reference real entity ids.
+- **Queries (m19):** Q1 shows charged, paid, still owed and net explicitly; Q4 groups by `person_id`; Q8 filters by `person_id`; Q10's penalty-rate comment is correct.
+- **App, Stage 2:** paid-out turns cannot be swapped (C4); opening a round also closes `paid_out` rounds (M4); the shortfall figure ignores penalty money (M5); creating a circle looks people up by phone first (M6); transfers exclude dropped members and `called` guarantees still count (M7/M8); the payer list is scoped to the circle and plural labels are fixed (m20).
+- **Docs, Stage 3:** the 1NF key is corrected and the 2NF step redone; five misclassified dependencies are reclassified and the non-dependency deleted; the E-R diagram gains the approver, agreer, swap-circle, second turn-share and second transfer-member links with role names and is relabelled as crow's-foot (the detailed part as logical); state diagrams match the schema enums; the backwards BCNF question is corrected; the unverified Lighthouse claim is removed; the "10 EGP/day" wording now says the circle's rate (5, 10 or 15); duplicated relationship sentences removed; example rows use real receipts and dates; a "Sources and tools used" section is added; "one circle = one cycle" is stated as assumption 15; every query-result figure is regenerated.
 
 ## [1.7.0] - 2026-12-13
 

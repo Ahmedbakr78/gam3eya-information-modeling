@@ -2,7 +2,7 @@
 
 > Information Modeling project · Gam'eya business problem
 > Team members: Ahmed Abobakr and the team
-> Database: SQLite 3 · 14 relations in 3NF · 2,010 people · 422 circles · 3,800 shares · 3,800 turns · 36,166 contributions · 36,276 payments
+> Database: SQLite 3 · 14 relations in 3NF · 2,010 people · 422 circles · 3,800 shares · 3,800 turns · 36,166 contributions · 36,277 payments
 > Web app: [`site/`](../site/index.html) · SQL: [`sql/`](../sql/01_schema.sql)
 
 ---
@@ -40,7 +40,7 @@ The client was not available during the project, so the answers below are simula
 | 4 | Who owes a contribution: the person who held the share when the round started, or the current holder? | **Assumed:** the membership registered at the time. Old arrears stay with the leaver; future rounds move with the share. We model this with `contribution.responsible_membership_id`. |
 | 5 | Can turn order change after the circle starts? | **Assumed:** yes, if both members and the organizer agree. Every swap must be recorded with date, reason and who agreed -- history is never deleted. |
 | 6 | Is the pot always the same amount? | **Assumed:** yes. The organizer hands over the full 12,000 EGP on the agreed date even if collection that month is short; the shortfall is her risk (query 5 measures it). |
-| 7 | How are penalties calculated? | **Assumed:** 10 EGP per late day, capped at 300 EGP per contribution. The organizer may waive a penalty only with a written reason. |
+| 7 | How are penalties calculated? | **Assumed:** the circle's own rate per late day (5, 10 or 15 EGP in the sample), capped at 300 EGP per contribution. The organizer may waive a penalty only with a written reason. |
 | 8 | Can a contribution be paid in several instalments? | **Assumed:** yes, and each instalment gets a receipt number. A contribution is settled when the sum of its payments reaches the amount due. |
 | 9 | What does a guarantor do? | **Assumed:** a guarantor promises to cover a named member. They may pay all or part of a late amount; their payment is recorded against the same contribution with method `guarantor`. |
 | 10 | Can the same person be in two circles at once? | **Assumed:** yes. A person may be a member of several circles; Sanaa organizes circles and is also a member in others. |
@@ -59,12 +59,13 @@ The client was not available during the project, so the answers below are simula
 6. **The payout is fixed** (shares × monthly contribution). A shortfall is the organizer's risk, not a reduction for the recipient.
 7. **The pot belongs to the turn, not the share.** A swap moves the *turn* (the right to a month), so the share that sits on turn 2 receives round 2's pot.
 8. **Swaps are applied in order and kept forever.** `turn.current_share_id` is the live order; `turn_swap` is the immutable history.
-9. **Penalty rule:** 10 EGP/day, cap 300, per contribution, only once per contribution, waived only with a reason. A penalty is a charge, not a payment.
+9. **Penalty rule:** the circle's rate per late day (5, 10 or 15 in the sample), cap 300, per contribution; the automatic rules post at most one penalty per contribution, and a penalty can be waived only with a reason or settled by a payment that names it. A penalty is a charge, not a payment.
 10. **A guarantor is a person, not a company**, and a guarantee has a period. A guarantee may be called (the guarantor is asked to pay) and is released when settled.
 11. **Penalties are separate from principal.** A member can have paid the whole contribution and still owe a penalty; the two are never merged in the model.
 12. **Money is stored as REAL** for readability in this teaching database. A production system should use integer piasters (see design decision D11).
 13. **The organizer records facts; the database enforces consistency.** Penalty posting is automatic (trigger), but waiving is a human decision with a reason.
 14. **Dates are ISO-8601 text** (`YYYY-MM-DD`) because SQLite has no DATE type; a CHECK constraint enforces the format.
+15. **One circle = one cycle.** There is no separate `cycle` entity: a gam'eya runs one full rotation and is then `completed`; another cycle starts as a new circle. This is an explicit assumption, not an omission.
 
 ## 5. Entity classes -- definition and identity
 
@@ -83,7 +84,7 @@ For every entity class: *what makes something an instance* and *what makes one i
 | 9 | **contribution** | The obligation of one share in one round: an amount due and the membership responsible for it. | `contribution_id`; naturally (`round_id`, `share_id`). The responsible membership is a fact of the contribution, not of the share today. |
 | 10 | **guarantee** | A period during which one person promises to cover one membership. | `guarantee_id`; naturally guarantor + membership + start date. A member may have several guarantors over time. |
 | 11 | **payment** | Money actually received against one contribution, with a method, a payer and a receipt. | `payment_id`; naturally `receipt_no`. Two payments of 1,000 are different because they have different receipts/dates. |
-| 12 | **penalty** | A charge on one contribution for a reason (normally lateness), posted or waived. | `penalty_id`; naturally contribution + reason + date. The same contribution can be charged more than once in principle. |
+| 12 | **penalty** | A charge on one contribution for a reason (normally lateness), posted or waived. | `penalty_id`; naturally contribution + reason + date. The table allows more than one penalty per contribution; the automatic rules post at most one, and a payment can settle it. |
 | 13 | **payout** | The pot handed over for one round. | `payout_id`; naturally `round_id` -- a round is paid out at most once. |
 | 14 | **audit_event** | A recorded change or action: who did what to which entity and when. | `event_id`; there is no natural key -- an event is identified by its time + actor + action + target (kept as attributes). |
 
@@ -99,11 +100,12 @@ For every entity class: *what makes something an instance* and *what makes one i
 Notation: the first sentence gives the minimum/maximum for the left side looking right; the second gives the right side looking left. `1` = exactly one, `0..1` = may, `1..N` = one or more.
 
 **R1. Circle -- Organizer (Person).**
-A circle must have exactly one organizer, and a person may organize zero, one or more circles.
-A person may organize zero, one or more circles, and every circle has exactly one organizer.
+A circle must have exactly one organizer, and that organizer is one person.
+A person may organize zero, one or more circles.
 
 **R2. Circle -- Membership -- Person.**
-A circle must have one or more memberships (a circle with no members cannot run), and each membership belongs to exactly one circle; a person may have zero, one or more memberships (in different circles), and each membership belongs to exactly one person.
+A circle must have one or more memberships (a circle with no members cannot run), and each membership belongs to exactly one circle.
+A person may have zero, one or more memberships (in different circles), and each membership belongs to exactly one person.
 
 **R3. Membership -- Share (held by).**
 A membership may hold zero, one or more shares (zero after transferring the last one), while every share is held by exactly one membership at any moment.
@@ -168,7 +170,7 @@ A person may perform zero, one or more audited actions, and every audit event is
 | D3 | **`turn` entity plus immutable `turn_swap` log.** | A single `round.recipient_id` updated when the order changes. | Updating the order destroys history and makes "who agreed to this?" unanswerable. The log keeps both the agreed and live order. |
 | D4 | **`contribution.responsible_membership_id`.** | Derive responsibility from today's share holder or from transfer dates. | The share holder today is not the person who owed yesterday's round: Hana kept 4 rounds and Dina took 5. Deriving from dates assumes every transfer is effective on a round boundary and that arrears move -- both false. |
 | D5 | **`payment` as its own entity** (many per contribution). | `paid_amount` / `is_paid` columns on contribution. | Partial payments, guarantor payers, receipt numbers and payment methods are all lost with a flag. Several people can pay the same contribution. |
-| D6 | **`penalty` as its own entity.** | `penalty_amount` column on contribution. | A penalty can be waived later, needs a reason, and a contribution may be charged more than once. A column cannot hold that history. |
+| D6 | **`penalty` as its own entity.** | `penalty_amount` column on contribution. | A penalty can be waived later, needs a reason, and the table allows more than one per contribution. A column cannot hold that history. |
 | D7 | **`guarantee` as an M:N relationship with a period.** | `guarantor_id` column on membership. | One guarantor per member is too restrictive, and a guarantee is released or called over time. |
 | D8 | **Pot fixed per round; payout recorded separately.** | Pot = actual collection of the month. | The client's rule is that the recipient gets the full pot on time; the organizer carries the shortfall. Query 5 exposes the shortfall instead of hiding it. |
 | D9 | **`payout.received_by_person_id` recorded explicitly.** | Derive the receiver from the round's turn. | The money may be physically collected by someone else (a spouse, a guarantor). The stored receiver is checked against the turn holder by query 11. |
@@ -210,3 +212,15 @@ A person may perform zero, one or more audited actions, and every audit event is
 | Architecture & data flow | `docs/08-architecture.md` |
 | Defense guide (Q&A + change drill) | `docs/09-defense-guide.md` |
 | Web app (light/dark, mobile, real SQLite) | `site/index.html`, `site/app.html` |
+
+## 10. Sources and tools used
+
+| Source / tool | How it was used |
+|---------------|-----------------|
+| [SQLite 3](https://sqlite.org) | The database engine the schema targets and the CLI that builds `gam3eya.db` |
+| [sql.js](https://github.com/sql-js/sql.js) | SQLite compiled to WebAssembly, so the app runs the real database in the browser (MIT) |
+| [Mermaid](https://mermaid.js.org) | The diagrams in this document and the website (MIT) |
+| [Python-Markdown](https://python-markdown.github.io) | Renders `docs/*.md` into the website pages (BSD-3-Clause) |
+| [OpenCode](https://opencode.ai) + AI coding agents | Pair-programming, code review and the documentation audit; every generated number was re-checked against the database |
+
+The business scenario is a fictionalised gam'eya: the people, circles and payments are synthetic, generated deterministically by `tools/generate_seed.py`. No real customer data is used.

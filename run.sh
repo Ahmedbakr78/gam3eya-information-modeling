@@ -60,7 +60,7 @@ if [ "$BUILD" -eq 1 ]; then
   command -v python3 >/dev/null 2>&1 || fail "python3 is required but was not found."
   command -v sqlite3 >/dev/null 2>&1 || fail "sqlite3 is required but was not found."
   python3 -c "import markdown" >/dev/null 2>&1 || \
-    fail "The Python package 'markdown' is missing. Install it with: python3 -m pip install markdown"
+    fail "The Python package 'markdown' is missing. Homebrew/Debian Python is externally managed, so install it in a virtualenv: python3 -m venv .venv && . .venv/bin/activate && python3 -m pip install markdown"
 
   step "1/5  Generating the sample book (tools/generate_seed.py)"
   python3 tools/generate_seed.py
@@ -88,7 +88,14 @@ if [ "$SERVE" -eq 1 ]; then
   printf '  Home : http://localhost:%s/index.html\n' "$PORT"
   printf '  App  : http://localhost:%s/app.html\n' "$PORT"
   if [ "$HOST" = "0.0.0.0" ]; then
-    IP="$(hostname -I 2>/dev/null | awk '{print $1}')"
+    # macOS has no `hostname -I`; Linux has no `ipconfig`.
+    IP=""
+    if command -v ipconfig >/dev/null 2>&1; then
+      IP="$(ipconfig getifaddr en0 2>/dev/null || true)"
+    fi
+    if [ -z "$IP" ] && command -v hostname >/dev/null 2>&1; then
+      IP="$(hostname -I 2>/dev/null | awk '{print $1}')"
+    fi
     [ -n "$IP" ] && printf '  Phone: http://%s:%s/app.html  (same Wi-Fi)\n' "$IP" "$PORT"
   fi
   printf '\n'

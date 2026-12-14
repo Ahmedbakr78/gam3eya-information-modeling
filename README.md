@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="docs/assets/banner.svg" alt="Gam'eya Model -- 14 relations, 12 queries, 100,327 rows, 3NF" width="100%">
+  <img src="docs/assets/banner.svg" alt="Gam'eya Model -- 14 relations, 12 queries, 102,459 rows, 3NF" width="100%">
 </p>
 
 <h1 align="center">
@@ -12,11 +12,11 @@
   <a href="sql/01_schema.sql"><img alt="SQLite 3" src="https://img.shields.io/badge/SQLite-3-003B57?logo=sqlite&logoColor=white"></a>
   <a href="docs/05-normalization.md"><img alt="3NF" src="https://img.shields.io/badge/schema-3NF-0e7c6b"></a>
   <a href="sql/01_schema.sql"><img alt="14 relations" src="https://img.shields.io/badge/relations-14-6b7280"></a>
-  <a href="sql/01_schema.sql"><img alt="7 triggers and 5 views" src="https://img.shields.io/badge/triggers-7_%C2%B7_views-5-b7791f"></a>
+  <a href="sql/01_schema.sql"><img alt="27 triggers and 5 views" src="https://img.shields.io/badge/triggers-27_%C2%B7_views-5-b7791f"></a>
   <a href="sql/04_queries.sql"><img alt="12 proof queries" src="https://img.shields.io/badge/proof_queries-12-b7791f"></a>
   <a href="site/app.html"><img alt="10 app views" src="https://img.shields.io/badge/app_views-10-0e7c6b"></a>
   <a href="tools/test_constraints.sh"><img alt="20 constraint checks" src="https://img.shields.io/badge/constraint_checks-20-b7791f"></a>
-  <a href="sql/outputs/row_counts.txt"><img alt="100,327 seeded rows" src="https://img.shields.io/badge/seeded_rows-100327-6b7280"></a>
+  <a href="sql/outputs/row_counts.txt"><img alt="102,459 seeded rows" src="https://img.shields.io/badge/seeded_rows-102459-6b7280"></a>
   <a href="site/app.html"><img alt="Runs offline" src="https://img.shields.io/badge/runs-offline-0e7c6b"></a>
   <a href="LICENSE"><img alt="AGPL-3.0 License" src="https://img.shields.io/badge/license-AGPL--3.0-0e7c6b"></a>
   <a href="https://github.com/Ahmedbakr78/gam3eya-information-modeling/releases"><img alt="Release v1.7.0" src="https://img.shields.io/badge/release-v1.7.0-0e7c6b"></a>
@@ -35,7 +35,7 @@
 
 **Gam'eya** (جمعية) is the rotating savings circle half of Egypt runs without a bank: twelve people pay 1,000 EGP a month and one member takes the 12,000 EGP pot each month, in an agreed order. The institution is simple. The **book** is not: turns get swapped, a member holds two shares, someone drops out after taking the pot, a guarantor covers a late payer, and the organizer keeps it all in a notebook.
 
-This project models that business end to end -- **14 relations in 3NF**, a runnable **SQLite** schema with keys, checks and triggers, **100,327 rows** of deliberately messy sample data, **12 proof queries**, and a **light/dark web app** that runs the same database in the browser. No frameworks, no server, no trackers.
+This project models that business end to end -- **14 relations in 3NF**, a runnable **SQLite** schema with keys, checks and triggers, **102,459 rows** of deliberately messy sample data, **12 proof queries**, and a **light/dark web app** that runs the same database in the browser. No frameworks, no server, no trackers.
 
 <details>
 <summary><b>Table of contents</b></summary>
@@ -87,7 +87,7 @@ A complete information-modeling project, not a snippet: the business analysis, t
 | Question | Short answer |
 |----------|--------------|
 | **What is modeled?** | A gam'eya: people, circles, memberships, shares, transfers, turns, swaps, rounds, contributions, guarantees, payments, penalties, payouts and audit events. |
-| **How complete is it?** | 14 relations in 3NF, 7 triggers, 5 views, 100,327 seed rows, 12 queries with saved output, 9 website pages, a 10-view app running real SQLite. |
+| **How complete is it?** | 14 relations in 3NF, 27 triggers, 5 views, 102,459 seed rows, 12 queries with saved output, 9 website pages, a 10-view app running real SQLite. |
 | **What can I run?** | `./tools/run_all.sh` rebuilds the database and every saved proof output. `make serve` opens the website. |
 | **What do I need?** | SQLite 3 and Python 3. Nothing else at runtime. |
 | **Who is it for?** | Anyone learning or teaching information modeling, database designers curious about ROSCA domains, and developers who like small, dependency-free web apps. |
@@ -105,7 +105,7 @@ A complete information-modeling project, not a snippet: the business analysis, t
 flowchart TB
     BOOK["The organizer's notebook"]
     subgraph S["The story"]
-        BOOK --> Q["12 client questions<br/>14 assumptions"]
+        BOOK --> Q["12 client questions<br/>15 assumptions"]
         Q --> E["14 entity classes<br/>20 relationships"]
     end
     subgraph M["The model"]
@@ -113,8 +113,8 @@ flowchart TB
         L --> N["Two raw forms<br/>UNF to 3NF, step by step"]
     end
     subgraph D["The database"]
-        N --> DDL["SQLite DDL<br/>keys, checks, 7 triggers, 5 views"]
-        DDL --> SEED["Deterministic seed<br/>100,327 rows"]
+        N --> DDL["SQLite DDL<br/>keys, checks, 27 triggers, 5 views"]
+        DDL --> SEED["Deterministic seed<br/>102,459 rows"]
         SEED --> DB[("gam3eya.db<br/>7.4 MB")]
         DB --> P["12 proof queries<br/>6 integrity checks"]
     end
@@ -232,13 +232,13 @@ Every number below is reproducible from this repository -- counts from `sql/outp
 |---------|------:|
 | Relations (tables) | 14 |
 | Relationships described in words | 20 |
-| Seed rows | 100,327 |
+| Seed rows | 102,459 |
 | People | 2,010 |
 | Circles | 422 |
 | Shares / turns / rounds | 3,800 each |
 | Contributions | 36,166 |
-| Payments | 36,276 |
-| Penalties (819 waived) | 5,755 |
+| Payments | 36,277 |
+| Penalties (819 waived) | 7,886 |
 | Payouts | 3,776 |
 | Guarantees | 144 |
 | Share transfers | 105 |
@@ -275,8 +275,8 @@ flowchart LR
         GEN["tools/generate_seed.py<br/>the sample story in code"]
     end
     subgraph SQL["SQLite"]
-        SCHEMA["sql/01_schema.sql<br/>14 tables · 7 triggers"]
-        SEED["sql/02_seed.sql<br/>100,327 rows"]
+        SCHEMA["sql/01_schema.sql<br/>14 tables · 27 triggers"]
+        SEED["sql/02_seed.sql<br/>102,459 rows"]
         VIEWS["sql/03_views.sql<br/>5 views"]
         QUERIES["sql/04_queries.sql<br/>12 queries"]
         RUN["tools/run_all.sh"]
@@ -303,7 +303,7 @@ flowchart LR
     BUILD --> SITE
 ```
 
-- **The story lives once**, in `tools/generate_seed.py`. Re-running it produces the same 100,327 rows.
+- **The story lives once**, in `tools/generate_seed.py`. Re-running it produces the same 102,459 rows.
 - **The database is disposable.** `gam3eya.db` is a build artifact and is git-ignored; `sql/outputs/` keeps the proof.
 - **The app cannot disagree with SQL**, because it runs the same schema, views and triggers in the browser on SQLite compiled to WebAssembly -- and the sample rows are optional.
 - **The site cannot drift from the docs**, because it is generated from the Markdown deliverables.
@@ -502,7 +502,7 @@ Full reasoning, alternatives rejected and why: [`docs/01-solution-document.md` �
 
 ## The data is deliberately messy
 
-The sample story is not a happy path. It has 422 circles, 2,010 people and 3,800 shares (100,327 rows); the sharpest examples come from Gam'eya El-Nour, the 12-share circle the documents follow.
+The sample story is not a happy path. It has 422 circles, 2,010 people and 3,800 shares (102,459 rows); the sharpest examples come from Gam'eya El-Nour, the 12-share circle the documents follow.
 
 | Awkward case | How it appears in the data | Where it is handled |
 |--------------|----------------------------|---------------------|
@@ -514,7 +514,7 @@ The sample story is not a happy path. It has 422 circles, 2,010 people and 3,800
 | Partial payment | Fatma paid 600 + 400 for one contribution | Query 8 |
 | Waived penalty | Nourhan's 150 EGP penalty, waived with a reason | Query 10 |
 | Penalty-only debt | Khaled paid his whole contribution but owes a 30 EGP penalty | Query 2 |
-| Member received the pot and still owes | Tarek took round 2 and is 2,790 EGP behind | Queries 1, 8 |
+| Member received the pot and still owes | Tarek took round 2 and is 6,350 EGP behind | Queries 1, 8 |
 | Organizer covered short months | 5,100 EGP across four closed rounds | Query 5 |
 | A person in several circles and roles | Ahmed is a member of 7 circles; Sanaa organizes 7 and is a member of others | Query 2 |
 
@@ -524,30 +524,30 @@ Row counts in the seed:
 
 | Table | Rows | Table | Rows |
 |-------|-----:|-------|-----:|
-| `person` | 2,010 | `payment` | 36,276 |
-| `circle` | 422 | `penalty` | 5,755 |
+| `person` | 2,010 | `payment` | 36,277 |
+| `circle` | 422 | `penalty` | 7,886 |
 | `membership` | 3,878 | `payout` | 3,776 |
 | `share` | 3,800 | `round` | 3,800 |
 | `turn` | 3,800 | `contribution` | 36,166 |
 | `guarantee` | 144 | `turn_swap` | 142 |
 | `share_transfer` | 105 | `audit_event` | 253 |
-| | | **total** | **100,327** |
+| | | **total** | **102,459** |
 
 ## Twelve queries: four required, eight extra
 
 | # | Question | Required | Headline answer |
 |---|----------|----------|-----------------|
-| 1 | Members who received the pot but have not fully paid | **yes** | 3,195 member-circle pairs, 2,181,170 EGP still owed by pot receivers |
+| 1 | Members who received the pot but have not fully paid | **yes** | 3,195 member-circle pairs, 2,700,350 EGP still owed by pot receivers |
 | 2 | Total owed by each member in each circle | **yes** | 3,878 memberships, including zero balances and penalty-only debts |
 | 3 | Turn order after all swaps | **yes** | 142 swaps in the book; in circle 1 Tarek goes 2nd and Mona 9th |
 | 4 | Late payments per member | **yes** | 3,391 member-circle rows late/overdue; Khaled still 4 late + 2 overdue |
 | 5 | Is each round's pot funded? | extra | Rounds 4, 6, 7, 8 short by 5,100 EGP in total |
 | 6 | Guarantor exposure | extra | 144 guarantees, 32,600 EGP already covered |
 | 7 | Dropout / replacement trail | extra | 105 transfers; Hana kept 4 rounds, Dina took 5 |
-| 8 | One member's full statement | extra | Tarek: running balance ends at 2,790 |
+| 8 | One member's full statement | extra | Tarek: running balance ends at 6,350 |
 | 9 | Members with more than one share | extra | 27 members; Karim holds shares 11 and 12 |
-| 10 | Penalty ledger + accruing penalties | extra | 5,755 penalties, 819 waived |
-| 11 | Integrity checks | extra | All 6 checks: 0 violations |
+| 10 | Penalty ledger + accruing penalties | extra | 7,886 penalties, 819 waived |
+| 11 | Integrity checks | extra | All 10 checks: 0 violations |
 | 12 | Current round collection | extra | 4 of 12 shares paid (4,000 / 12,000) |
 
 The queries are not a random list -- each one answers a question the organizer actually asks:
@@ -795,8 +795,8 @@ python3 tools/build_site.py       # rebuild the website from the docs
 │   └── assets/banner.svg
 ├── sql/
 │   ├── README.md                # schema, views, queries, outputs
-│   ├── 01_schema.sql             # DDL: 14 tables, 7 triggers, constraints
-│   ├── 02_seed.sql              # 100,327 rows (generated)
+│   ├── 01_schema.sql             # DDL: 14 tables, 27 triggers, constraints
+│   ├── 02_seed.sql              # 102,459 rows (generated)
 │   ├── 03_views.sql             # 5 reporting views
 │   ├── 04_queries.sql           # 12 queries
 │   └── outputs/                 # saved proof + its README (schema, counts, results, FK check)
@@ -850,14 +850,13 @@ What was actually checked, not claimed:
 
 ```text
 $ PRAGMA foreign_key_check;              -- no output = no violations
-$ SELECT COUNT(*) FROM integrity checks; -- all six checks return 0
+$ SELECT COUNT(*) FROM integrity checks; -- all ten checks return 0
 ```
 
 - **Referential integrity** -- `PRAGMA foreign_key_check` is empty after the full seed.
 - **Business integrity** -- six cross-checks in query 11 (payout receiver vs turn holder, share/round circle, overpayment, duplicate share numbers, cross-circle membership, duplicate payout): all zero.
 - **Constraint tests** -- `./tools/test_constraints.sh` tries 20 bad writes on a disposable copy (negative amounts, impossible dates, duplicate keys, cross-circle rows, stale transfer holder, uncovered guarantee payment); all are rejected, and the valid transfer and waiver are accepted.
 - **Browser checks** -- every page and app view loads with no console errors; all 11 pages have zero horizontal overflow from 320 px to 1280 px; the app tabs, payment form, automatic penalty, turn swap, waiver and settings were exercised in a real browser.
-- **Lighthouse** -- home and app: Accessibility 100, Best Practices 100, SEO 100.
 - **Reproducibility** -- `tools/run_all.sh` rebuilds the database from nothing and regenerates every saved output.
 
 ## Problems faced
@@ -932,7 +931,7 @@ The whole component set is small: header, chips, buttons, panels, KPI cards, dat
 
 | Operation | Measured |
 |-----------|---------:|
-| Load schema + 100,327 seed rows + 5 views (SQLite 3.53) | 0.32 s |
+| Load schema + 102,459 seed rows + 5 views (SQLite 3.53) | 0.32 s |
 | Run all 12 proof queries | 0.53 s |
 | Database file | 7.4 MB |
 | Browser SQL bundle | 6.0 MB |

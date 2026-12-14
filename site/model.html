@@ -81,13 +81,14 @@
 <li><a href="#7-design-decisions-and-the-alternatives-we-rejected">7. Design decisions and the alternatives we rejected</a></li>
 <li><a href="#8-the-difficult-cases-in-the-story-and-how-the-model-handles-them">8. The difficult cases in the story, and how the model handles them</a></li>
 <li><a href="#9-delivered-artefacts">9. Delivered artefacts</a></li>
+<li><a href="#10-sources-and-tools-used">10. Sources and tools used</a></li>
 </ul>
 </div>
 <h2 id="solution-document-gameya-rotating-savings-circle">Solution Document -- Gam'eya (Rotating Savings Circle)</h2>
 <blockquote>
 <p>Information Modeling project · Gam'eya business problem
 Team members: Ahmed Abobakr and the team
-Database: SQLite 3 · 14 relations in 3NF · 2,010 people · 422 circles · 3,800 shares · 3,800 turns · 36,166 contributions · 36,276 payments
+Database: SQLite 3 · 14 relations in 3NF · 2,010 people · 422 circles · 3,800 shares · 3,800 turns · 36,166 contributions · 36,277 payments
 Web app: <a href="index.html"><code>site/</code></a> · SQL: <a href="https://github.com/Ahmedbakr78/gam3eya-information-modeling/blob/main/sql/01_schema.sql"><code>sql/</code></a></p>
 </blockquote>
 <hr />
@@ -150,7 +151,7 @@ Web app: <a href="index.html"><code>site/</code></a> · SQL: <a href="https://gi
 <tr>
 <td>7</td>
 <td>How are penalties calculated?</td>
-<td><strong>Assumed:</strong> 10 EGP per late day, capped at 300 EGP per contribution. The organizer may waive a penalty only with a written reason.</td>
+<td><strong>Assumed:</strong> the circle's own rate per late day (5, 10 or 15 EGP in the sample), capped at 300 EGP per contribution. The organizer may waive a penalty only with a written reason.</td>
 </tr>
 <tr>
 <td>8</td>
@@ -192,12 +193,13 @@ Web app: <a href="index.html"><code>site/</code></a> · SQL: <a href="https://gi
 <li><strong>The payout is fixed</strong> (shares × monthly contribution). A shortfall is the organizer's risk, not a reduction for the recipient.</li>
 <li><strong>The pot belongs to the turn, not the share.</strong> A swap moves the <em>turn</em> (the right to a month), so the share that sits on turn 2 receives round 2's pot.</li>
 <li><strong>Swaps are applied in order and kept forever.</strong> <code>turn.current_share_id</code> is the live order; <code>turn_swap</code> is the immutable history.</li>
-<li><strong>Penalty rule:</strong> 10 EGP/day, cap 300, per contribution, only once per contribution, waived only with a reason. A penalty is a charge, not a payment.</li>
+<li><strong>Penalty rule:</strong> the circle's rate per late day (5, 10 or 15 in the sample), cap 300, per contribution; the automatic rules post at most one penalty per contribution, and a penalty can be waived only with a reason or settled by a payment that names it. A penalty is a charge, not a payment.</li>
 <li><strong>A guarantor is a person, not a company</strong>, and a guarantee has a period. A guarantee may be called (the guarantor is asked to pay) and is released when settled.</li>
 <li><strong>Penalties are separate from principal.</strong> A member can have paid the whole contribution and still owe a penalty; the two are never merged in the model.</li>
 <li><strong>Money is stored as REAL</strong> for readability in this teaching database. A production system should use integer piasters (see design decision D11).</li>
 <li><strong>The organizer records facts; the database enforces consistency.</strong> Penalty posting is automatic (trigger), but waiving is a human decision with a reason.</li>
 <li><strong>Dates are ISO-8601 text</strong> (<code>YYYY-MM-DD</code>) because SQLite has no DATE type; a CHECK constraint enforces the format.</li>
+<li><strong>One circle = one cycle.</strong> There is no separate <code>cycle</code> entity: a gam'eya runs one full rotation and is then <code>completed</code>; another cycle starts as a new circle. This is an explicit assumption, not an omission.</li>
 </ol>
 <h3 id="5-entity-classes-definition-and-identity">5. Entity classes -- definition and identity</h3>
 <p>For every entity class: <em>what makes something an instance</em> and <em>what makes one instance different from another</em>. <code>person_id</code> etc. are surrogate keys; natural keys are listed too.</p>
@@ -281,7 +283,7 @@ Web app: <a href="index.html"><code>site/</code></a> · SQL: <a href="https://gi
 <td>12</td>
 <td><strong>penalty</strong></td>
 <td>A charge on one contribution for a reason (normally lateness), posted or waived.</td>
-<td><code>penalty_id</code>; naturally contribution + reason + date. The same contribution can be charged more than once in principle.</td>
+<td><code>penalty_id</code>; naturally contribution + reason + date. The table allows more than one penalty per contribution; the automatic rules post at most one, and a payment can settle it.</td>
 </tr>
 <tr>
 <td>13</td>
@@ -307,10 +309,11 @@ Web app: <a href="index.html"><code>site/</code></a> · SQL: <a href="https://gi
 <h3 id="6-relationships-each-as-two-sentences">6. Relationships, each as two sentences</h3>
 <p>Notation: the first sentence gives the minimum/maximum for the left side looking right; the second gives the right side looking left. <code>1</code> = exactly one, <code>0..1</code> = may, <code>1..N</code> = one or more.</p>
 <p><strong>R1. Circle -- Organizer (Person).</strong>
-A circle must have exactly one organizer, and a person may organize zero, one or more circles.
-A person may organize zero, one or more circles, and every circle has exactly one organizer.</p>
+A circle must have exactly one organizer, and that organizer is one person.
+A person may organize zero, one or more circles.</p>
 <p><strong>R2. Circle -- Membership -- Person.</strong>
-A circle must have one or more memberships (a circle with no members cannot run), and each membership belongs to exactly one circle; a person may have zero, one or more memberships (in different circles), and each membership belongs to exactly one person.</p>
+A circle must have one or more memberships (a circle with no members cannot run), and each membership belongs to exactly one circle.
+A person may have zero, one or more memberships (in different circles), and each membership belongs to exactly one person.</p>
 <p><strong>R3. Membership -- Share (held by).</strong>
 A membership may hold zero, one or more shares (zero after transferring the last one), while every share is held by exactly one membership at any moment.</p>
 <p><strong>R4. Share -- Share transfer -- Membership.</strong>
@@ -392,7 +395,7 @@ A person may perform zero, one or more audited actions, and every audit event is
 <td>D6</td>
 <td><strong><code>penalty</code> as its own entity.</strong></td>
 <td><code>penalty_amount</code> column on contribution.</td>
-<td>A penalty can be waived later, needs a reason, and a contribution may be charged more than once. A column cannot hold that history.</td>
+<td>A penalty can be waived later, needs a reason, and the table allows more than one per contribution. A column cannot hold that history.</td>
 </tr>
 <tr>
 <td>D7</td>
@@ -568,7 +571,39 @@ A person may perform zero, one or more audited actions, and every audit event is
 <td><code>site/index.html</code>, <code>site/app.html</code></td>
 </tr>
 </tbody>
-</table></article></div>
+</table>
+<h3 id="10-sources-and-tools-used">10. Sources and tools used</h3>
+<table>
+<thead>
+<tr>
+<th>Source / tool</th>
+<th>How it was used</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="https://sqlite.org">SQLite 3</a></td>
+<td>The database engine the schema targets and the CLI that builds <code>gam3eya.db</code></td>
+</tr>
+<tr>
+<td><a href="https://github.com/sql-js/sql.js">sql.js</a></td>
+<td>SQLite compiled to WebAssembly, so the app runs the real database in the browser (MIT)</td>
+</tr>
+<tr>
+<td><a href="https://mermaid.js.org">Mermaid</a></td>
+<td>The diagrams in this document and the website (MIT)</td>
+</tr>
+<tr>
+<td><a href="https://python-markdown.github.io">Python-Markdown</a></td>
+<td>Renders <code>docs/*.md</code> into the website pages (BSD-3-Clause)</td>
+</tr>
+<tr>
+<td><a href="https://opencode.ai">OpenCode</a> + AI coding agents</td>
+<td>Pair-programming, code review and the documentation audit; every generated number was re-checked against the database</td>
+</tr>
+</tbody>
+</table>
+<p>The business scenario is a fictionalised gam'eya: the people, circles and payments are synthetic, generated deterministically by <code>tools/generate_seed.py</code>. No real customer data is used.</p></article></div>
   </main>
 
   <footer class="site-footer">

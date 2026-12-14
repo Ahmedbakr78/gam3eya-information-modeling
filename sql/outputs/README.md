@@ -6,7 +6,7 @@ These four files are the evidence that the database was built and the model work
 |------|------------------|----------------|
 | `queries_output.txt` | The console output of all 12 proof queries (18,808 lines, 2.3 MB), each result preceded by a `=== Qn ... ===` heading | Search for `=== Q` to jump between queries |
 | `schema.sql` | The exact schema of the built database (`.schema`) | Compare with `sql/01_schema.sql` -- it is the same DDL after SQLite normalizes it |
-| `row_counts.txt` | One line per table: `table\|rows` | Totals to 100,327 rows |
+| `row_counts.txt` | One line per table: `table\|rows` | Totals to 102,459 rows |
 | `foreign_key_check.txt` | The output of `PRAGMA foreign_key_check` | Empty = no foreign-key violations |
 
 ## Rules

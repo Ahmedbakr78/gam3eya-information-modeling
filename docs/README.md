@@ -4,7 +4,7 @@ The written deliverables, kept as Markdown so GitHub renders them and `tools/bui
 
 | File | What it is | Also on the site |
 |------|------------|------------------|
-| [`01-solution-document.md`](01-solution-document.md) | The business problem, 12 client questions, 14 assumptions, entity identities, 20 relationships as two sentences, 14 design decisions | `model.html` |
+| [`01-solution-document.md`](01-solution-document.md) | The business problem, 12 client questions, 15 assumptions, entity identities, 20 relationships as two sentences, 14 design decisions | `model.html` |
 | [`03-er-diagram.md`](03-er-diagram.md) | Conceptual E-R in Mermaid, plus a cardinality reading guide | `database.html` |
 | [`04-logical-model.md`](04-logical-model.md) | Relational notation with PK/FK, keys, referential actions, physical layer | `database.html` |
 | [`05-normalization.md`](05-normalization.md) | Two raw forms UNF → 1NF → 2NF → 3NF, plus a 3NF audit of all 14 relations | `database.html` |
