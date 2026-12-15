@@ -33,7 +33,7 @@ python3 ../tools/build_site.py   # or: make site  (from the repo root)
 
 ## The ledger app (app.html)
 
-A real SQLite database running in the browser (sql.js, WebAssembly). The file is stored in IndexedDB; nothing is uploaded. Ten views:
+A real SQLite database running in the browser (sql.js, WebAssembly). The file is stored in IndexedDB; nothing is uploaded. Eleven views:
 
 | View | What it does |
 |------|--------------|
@@ -46,15 +46,18 @@ A real SQLite database running in the browser (sql.js, WebAssembly). The file is
 | **Statements** | One member's whole ledger: every round, payment, penalty, balance and running total |
 | **Proofs (Q1-Q4)** | The four required queries and the ten integrity checks, run live; open or copy the SQL |
 | **Activity log** | The `audit_event` trail with search and paging |
-| **Account & settings** | Profile, appearance, behaviour, data management, session facts, shortcuts and the complete feature list |
+| **Account & settings** | Profile, appearance, behaviour, data management, session facts, shortcuts and the searchable 68-feature list |
+| **SQL console** | A read-only SQL box: run your own `SELECT`/`WITH`/`PRAGMA`/`EXPLAIN`/`VALUES` statement with `Ctrl + Enter`, eight one-click samples, row count and timing, and CSV export of the result |
 
-What you can do from the app: record a payment (full or partial), swap two turns, waive a penalty with a reason, pay out a pot, open the next round, transfer a share, add a guarantee, edit circle settings, create a circle from scratch, load the course sample, export/import `.sqlite`, export JSON or CSV, download or copy the schema, and clear the database.
+What you can do from the app: record a payment (full or partial), swap two turns, waive a penalty with a reason, pay out a pot, open the next round, transfer a share, add/ call / release a guarantee, undo the last change, mask every amount with privacy mode, edit circle settings, create a circle from scratch, load the course sample, export/import `.sqlite`, export JSON or CSV, download or copy the schema, copy diagnostics, and clear the database.
 
-Keyboard: `T` theme · `P` payment · `S` swap · `G` guarantee · `R` refresh · `/` search · `1-9, 0` jump to a view · `?` the full list · `Esc` close.
+Appearance: white light mode and deep ink dark mode (or auto), seven accents, three presets (Paper, Ink, High contrast), normal or large text, rounded or square corners, compact density, high contrast, privacy mode, compact icon-only sidebar, motion off by default.
+
+Keyboard: `T` theme · `H` privacy · `P` payment · `S` swap · `G` guarantee · `U` undo · `Q` SQL console · `R` refresh · `/` search · `1-9, 0` jump to a view · `?` the full list · `Esc` close.
 
 ```mermaid
 flowchart LR
-    UI["app.html<br/>10 views"] --> JS["app.js<br/>render + SQL"]
+    UI["app.html<br/>11 views · 68 features"] --> JS["app.js<br/>render + SQL"]
     JS --> DB["SQLite<br/>WebAssembly"]
     DB --> IDB[("IndexedDB<br/>the .sqlite file")]
     JS --> BUNDLE["app-sql.js<br/>schema + views + sample"]
@@ -68,13 +71,13 @@ flowchart LR
 
 - `assets/css/style.css` -- tokens, light/dark themes, high contrast, components, responsive rules, print styles. No framework.
 - `assets/js/site.js` -- theme (light/dark/auto), mobile menu, reading progress, copy buttons, keyboard shortcut.
-- `assets/js/app.js` -- the ledger app (10 views, real SQLite in the browser, IndexedDB persistence, an in-app feature list).
+- `assets/js/app.js` -- the ledger app (11 views, real SQLite in the browser, IndexedDB persistence, undo snapshots, read-only SQL console, an in-app 68-feature list).
 - `assets/js/app-sql.js` -- **generated** from the SQL files by `../tools/export_app_sql.py`; do not edit.
 - `assets/js/vendor/sql.js/` -- SQLite compiled to WebAssembly (MIT) plus its license.
 - `assets/js/vendor/mermaid.min.js` -- vendored Mermaid (MIT, license next to it) so documentation diagrams render offline.
 - `assets/README.md` -- the full asset inventory and token notes.
 
-The visual language: warm paper in light mode, deep ink in dark mode, five accents (teal, indigo, amber, rose, green), a serif display face, a system UI sans, and monospace for SQL and IDs. Every icon is inline SVG.
+The visual language: a crisp white and cool-grey light mode, a deep ink dark mode, seven accents (teal, indigo, amber, rose, green, sky, violet), a serif display face, a system UI sans, and monospace for SQL and IDs. Every icon is inline SVG. Mobile keeps a pill tab strip with labels, toolbars wrap instead of hiding buttons, and the page scrolls only vertically.
 
 ## Rules
 

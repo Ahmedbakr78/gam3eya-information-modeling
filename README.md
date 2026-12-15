@@ -14,12 +14,13 @@
   <a href="sql/01_schema.sql"><img alt="14 relations" src="https://img.shields.io/badge/relations-14-6b7280"></a>
   <a href="sql/01_schema.sql"><img alt="27 triggers and 5 views" src="https://img.shields.io/badge/triggers-27_%C2%B7_views-5-b7791f"></a>
   <a href="sql/04_queries.sql"><img alt="12 proof queries" src="https://img.shields.io/badge/proof_queries-12-b7791f"></a>
-  <a href="site/app.html"><img alt="10 app views" src="https://img.shields.io/badge/app_views-10-0e7c6b"></a>
+  <a href="site/app.html"><img alt="11 app views" src="https://img.shields.io/badge/app_views-11-0e7c6b"></a>
+  <a href="site/app.html"><img alt="68 app features" src="https://img.shields.io/badge/features-68-0e7c6b"></a>
   <a href="tools/test_constraints.sh"><img alt="42 constraint checks" src="https://img.shields.io/badge/constraint_checks-42-b7791f"></a>
   <a href="sql/outputs/row_counts.txt"><img alt="102,459 seeded rows" src="https://img.shields.io/badge/seeded_rows-102459-6b7280"></a>
   <a href="site/app.html"><img alt="Runs offline" src="https://img.shields.io/badge/runs-offline-0e7c6b"></a>
   <a href="LICENSE"><img alt="AGPL-3.0 License" src="https://img.shields.io/badge/license-AGPL--3.0-0e7c6b"></a>
-  <a href="https://github.com/Ahmedbakr78/gam3eya-information-modeling/releases"><img alt="Release v1.7.0" src="https://img.shields.io/badge/release-v1.7.0-0e7c6b"></a>
+  <a href="https://github.com/Ahmedbakr78/gam3eya-information-modeling/releases"><img alt="Release v1.8.0" src="https://img.shields.io/badge/release-v1.8.0-0e7c6b"></a>
 </p>
 
 <p align="center">
@@ -72,6 +73,7 @@ This project models that business end to end -- **14 relations in 3NF**, a runna
 - [Portability](#portability)
 - [Teaching notes](#teaching-notes)
 - [Releases and versioning](#releases-and-versioning)
+- [Topics and tags](#topics-and-tags)
 - [Roadmap](#roadmap)
 - [FAQ](#faq)
 - [Glossary](#glossary)
@@ -88,7 +90,7 @@ A complete information-modeling project, not a snippet: the business analysis, t
 | Question | Short answer |
 |----------|--------------|
 | **What is modeled?** | A gam'eya: people, circles, memberships, shares, transfers, turns, swaps, rounds, contributions, guarantees, payments, penalties, payouts and audit events. |
-| **How complete is it?** | 14 relations in 3NF, 27 triggers, 5 views, 102,459 seed rows, 12 queries with saved output, 10 website pages, a 10-view app running real SQLite. |
+| **How complete is it?** | 14 relations in 3NF, 27 triggers, 5 views, 102,459 seed rows, 12 queries with saved output, 10 website pages, an 11-view app with 68 features running real SQLite. |
 | **What can I run?** | `./tools/run_all.sh` rebuilds the database and every saved proof output. `make serve` opens the website. |
 | **What do I need?** | SQLite 3 and Python 3. Nothing else at runtime. |
 | **Who is it for?** | Anyone learning or teaching information modeling, database designers curious about ROSCA domains, and developers who like small, dependency-free web apps. |
@@ -102,15 +104,15 @@ A complete information-modeling project, not a snippet: the business analysis, t
 
 ## A look at it
 
-All four screenshots are real captures of the built site and app, not mockups:
+All six screenshots are real captures of the built site and app, not mockups:
 
 | The website | The ledger app -- light |
 |---|---|
 | ![The website home page](site/assets/img/screenshots/home.jpeg) | ![The ledger app dashboard in light mode](site/assets/img/screenshots/app-light.jpeg) |
-| **The ledger app -- dark** | **The database design** |
-| ![The ledger app dashboard in dark mode](site/assets/img/screenshots/app-dark.jpeg) | ![The database design page](site/assets/img/screenshots/database.jpeg) |
-| **The query results** | **The system design (bonus)** |
-| ![The query results page](site/assets/img/screenshots/queries.jpeg) | ![The system design page](site/assets/img/screenshots/system-design.jpeg) |
+| **The ledger app -- dark** | **The ledger app -- mobile (390 px)** |
+| ![The ledger app dashboard in dark mode](site/assets/img/screenshots/app-dark.jpeg) | ![The ledger app on a phone-width viewport](site/assets/img/screenshots/mobile.jpeg) |
+| **The database design** | **The system design (bonus)** |
+| ![The database design page](site/assets/img/screenshots/database.jpeg) | ![The system design page](site/assets/img/screenshots/system-design.jpeg) |
 
 
 ## The project in one picture
@@ -134,7 +136,7 @@ flowchart TB
     end
     subgraph W["The web"]
         DB --> BUNDLE["app-sql.js<br/>schema + views + sample"]
-        BUNDLE --> APP["Ledger app<br/>10 views, SQLite in the browser"]
+        BUNDLE --> APP["Ledger app<br/>11 views, 68 features, SQLite in the browser"]
         P --> SITE["Website<br/>9 pages"]
         APP --> SITE
     end
@@ -633,19 +635,23 @@ The full walk-through with the rejected alternatives is in [`docs/05-normalizati
 
 [`site/app.html`](site/app.html) is a working implementation of the book, not a screenshot:
 
-- **10 views** -- dashboard, members, rounds & turns, payments, penalties, guarantees, statements, proofs (Q1-Q4 recomputed in the browser), activity log, account & settings.
+- **11 views** -- dashboard, members, rounds & turns, payments, penalties, guarantees, statements, proofs (Q1-Q4 recomputed in the browser), activity log, account & settings, and a read-only SQL console.
 - **Real rules in the browser** -- recording a late payment runs the same SQL trigger, which posts the capped penalty; a swap rewrites the live turn order and logs history; a waiver requires a reason.
-- **Real ledger operations** -- record a pot payout, open the next round, transfer a share, add a guarantee and edit the circle settings, each as a SQL transaction with an audit event.
-- **The feature list lives in the app** -- Account & settings lists everything the app can do, grouped and checked; there is no separate Features page.
-- **Power controls** -- privacy mode (`H`) masks every amount on screen, a compact icon-only sidebar, a silent reload from the database, and one-click diagnostics for a bug report.
-- **Light / dark / auto**, five accent colours, compact density, motion off by default, and an as-of date that changes every overdue calculation.
-- **Real persistence** -- the SQLite file lives in IndexedDB; export/import the `.sqlite` file, load the optional sample, or clear it. No network.
-- **Mobile-first** -- the sidebar becomes a scrolling tab strip; tables scroll with hidden scrollbars; the page never scrolls sideways.
-- **Keyboard shortcuts** -- `T` theme, `H` privacy, `P` payment, `S` swap, `G` guarantee, `R` refresh, `?` the full list, `Esc` close.
+- **Real ledger operations** -- record a pot payout, open the next round, transfer a share, add a guarantee, call or release a guarantee, and edit the circle settings, each as a SQL transaction with an audit event.
+- **Undo last change** -- every write keeps the database image from before the transaction; the last ten stay in memory and one click (`U`) restores the previous state.
+- **SQL console** -- write your own read-only `SELECT`, `WITH`, `PRAGMA`, `EXPLAIN` or `VALUES` query, run it with `Ctrl + Enter`, see rows and timing, copy a sample query, or export the result as CSV. A guard blocks writes and multiple statements.
+- **The feature list lives in the app** -- Account & settings lists all **68 features** in 10 groups, with a search box and a live count; there is no separate Features page.
+- **Power controls** -- privacy mode (`H`) masks every amount on screen, a compact icon-only sidebar, a silent reload from the database, one-click diagnostics for a bug report, and undo snapshots.
+- **White light mode and deep ink dark mode** -- plus auto, seven accent colours (teal, indigo, amber, rose, green, sky, violet), three appearance presets (Paper, Ink, High contrast), normal or large text, rounded or square corners, compact density, motion off by default, and an as-of date that changes every overdue calculation.
+- **More controls** -- default payment method (cash, bank, wallet), statements oldest or newest round first, confirm destructive actions, zebra tables, tab counts, sticky or flowing sidebar, feature search, reset preferences.
+- **Real persistence** -- the SQLite file lives in IndexedDB; export/import the `.sqlite` file, export JSON, download or copy the DDL, load the optional sample, or clear it. No network.
+- **Mobile-first** -- the sidebar becomes a clean pill tab strip with labels, toolbars wrap instead of hiding buttons, tables scroll inside their box with hidden scrollbars, and the page never scrolls sideways.
+- **Silent reloads** -- views re-render instantly: no spinners, no page transitions, no jump, no scroll animation.
+- **Keyboard shortcuts** -- `T` theme, `H` privacy, `P` payment, `S` swap, `G` guarantee, `U` undo, `Q` SQL console, `R` refresh, `/` search, `1-0` views, `?` the full list, `Esc` close.
 
 ```mermaid
 flowchart LR
-    subgraph APP["app.html -- 10 views"]
+    subgraph APP["app.html -- 11 views"]
         DASH["dashboard"]
         MEMBERS["members"]
         ROUNDS["rounds and turns"]
@@ -655,14 +661,34 @@ flowchart LR
         STATEMENTS["statements"]
         PROOFS["proofs Q1-Q4"]
         ACTIVITY["activity log"]
-        SETTINGS["account and settings"]
+        SETTINGS["account and settings<br/>68-feature list"]
+        SQLVIEW["SQL console<br/>read-only"]
     end
     SEED["app-sql.js<br/>schema + views + optional sample"] --> APP
     STORE[("IndexedDB<br/>SQLite file")] <--> APP
     APP --> JSON["export / import .sqlite"]
-    APP --> RULES["SQL statements<br/>penalty · swap · waiver"]
+    APP --> RULES["SQL statements<br/>penalty · swap · waiver · guarantee"]
+    APP --> UNDO["undo snapshots<br/>last 10 writes"]
+    SQLVIEW --> STORE
     RULES --> STORE
 ```
+
+### The 68 features, by group
+
+| Group | Features | Examples |
+|-------|---------:|----------|
+| Circles & members | 6 | create a circle, switch circles, several shares per member, share transfer, guarantees with a period, member statements |
+| Rounds & turns | 5 | open the next round, live turn order, swap turns, pot payout, upcoming rounds |
+| Money | 6 | full or partial payments, automatic late penalty, waive with a reason, penalty ledger, guarantor payments, derived balances |
+| Proofs & checks | 4 | Q1-Q4 in the browser, see and copy the SQL, CSV export, integrity checks |
+| Account controls | 10 | theme, accents, density, motion, contrast, money and dates, reading options, privacy mode, compact sidebar, as-of date, start view and page size |
+| Data | 7 | local-first storage, export `.sqlite`, export JSON, import `.sqlite`, schema on demand, diagnostics, sample or empty |
+| Experience | 6 | silent reloads, keyboard shortcuts, mobile-first layout, offline use, console API, light and dark |
+| Power tools | 8 | SQL console, eight sample queries, query CSV, undo the last change, call a guarantee, release a guarantee, live integrity checks, safe SQL guard |
+| More appearance | 8 | seven accents, clean white mode, three presets, text size, corner style, quick theme button, feature search, grouped feature count |
+| More filters | 8 | circle picker search, member search and sort, payment filters, penalty filters, guarantee status filter, activity search, paging, print-ready statement |
+
+The full list is rendered and checked inside the app under **Account & settings**; it is generated from the same `FEATURES` array the code documents, so a feature cannot be listed twice or silently dropped.
 
 The browser app runs the real schema in SQLite (WebAssembly); [`tools/export_app_sql.py`](tools/export_app_sql.py) bundles the DDL, views and optional sample into it, so the app and the SQL can never disagree.
 
@@ -692,8 +718,9 @@ flowchart TD
 | `problems.html` | The problems log |
 | `app.html` | The interactive ledger |
 | `architecture.html` | Data flow, build pipeline, payment sequence and lifecycle diagrams |
+| `system-design.html` | Bonus system design: six services, patterns, critical flow and security |
 | `defense.html` | Expected discussion questions with answers and the change drill |
-| `about.html` | About, tools, credits and license |
+| `about.html` | About, tools, credits, topics and license |
 
 It is generated by [`tools/build_site.py`](tools/build_site.py) from the Markdown documents plus a shared layout, so the site cannot drift from the deliverables. The deployment workflow is in [`.github/workflows/pages.yml`](.github/workflows/pages.yml).
 
@@ -794,7 +821,8 @@ python3 tools/build_site.py       # rebuild the website from the docs
 ├── run.sh                        # build + serve the whole project
 ├── .github/
 │   ├── MAINTAINERS.md            # repo identity, topics and release playbook
-│   ├── releases/v1.7.0.md        # release notes by version
+│   ├── releases/v1.8.0.md        # release notes by version
+│   ├── releases/v1.7.0.md
 │   ├── workflows/ci.yml          # rebuild, query, link and constraint checks
 │   ├── workflows/pages.yml       # deploys site/ to GitHub Pages
 │   ├── ISSUE_TEMPLATE/
@@ -1011,6 +1039,7 @@ Versioning follows [Semantic Versioning](https://semver.org/), and the history f
 
 | Version | Date | Summary |
 |---------|------|---------|
+| **v1.8.0** | 2026-12-15 | Power edition: 11 views and 68 features -- read-only SQL console with eight samples and CSV export, undo the last change, call and release guarantees, clean white light mode and refined dark mode, seven accents, three presets, large text, square corners, privacy mode, compact sidebar, silent reload, diagnostics, feature search, redesigned mobile pill tabs and wrapped toolbars. |
 | **v1.7.0** | 2026-12-13 | Ten-view edition: activity log, in-app feature inventory, proof SQL viewer, integrity checks, more controls and filters, a mobile tab strip and silent rendering. The date CHECKs are hardened, the query log is labelled and the documentation numbers are audited against the data. |
 | **v1.6.0** | 2026-12-10 | Hundred-thousand-row edition: the sample book grows to 100,327 rows across 422 circles, names stay realistic, and the live dashboard gains cash-flow, arrears-ageing, collection-quality and database-snapshot diagrams. |
 | **v1.5.0** | 2026-12-09 | Full-app edition: pot payouts, opening the next round, share transfers, guarantees, circle settings and CSV export; the feature inventory now lives inside the app. The Features and Library pages are gone. |
@@ -1029,6 +1058,7 @@ flowchart LR
     V14 --> V15["v1.5<br/>full ledger operations"]
     V15 --> V16["v1.6<br/>100,327 rows"]
     V16 --> V17["v1.7<br/>10 views + schema audit"]
+    V17 --> V18["v1.8<br/>11 views · 68 features · SQL console"]
 ```
 
 The database schema is versioned with the repo; `sql/outputs/schema.sql` is the exact schema of the last verified build.
@@ -1090,6 +1120,32 @@ See the reading order above, or `docs/README.md` for the documentation map.
 | **UNF / 1NF / 2NF / 3NF** | Normal forms: from a raw repeating form to no partial or transitive dependencies. |
 | **View** | A saved query that derives a fact (balance, exposure, funding) instead of storing it. |
 | **Trigger** | Database code that enforces a rule when rows change. |
+
+## Topics and tags
+
+GitHub repository topics (About section) describe what this project is. Each one maps to something real in the repository:
+
+| Topic / tag | Why it fits | Where to look |
+|-------------|-------------|---------------|
+| `information-modeling` | The course subject: story to entity classes to relational model | `docs/01-solution-document.md` |
+| `data-modeling` | Conceptual E-R, 20 relationships, logical model | `docs/03-er-diagram.md`, `docs/04-logical-model.md` |
+| `database-design` | 14 relations, keys, checks, referential actions | `sql/01_schema.sql` |
+| `entity-relationship` / `er-diagram` | Crow's-foot E-R and the hand-drawn SVG | `docs/03-er-diagram.md`, `site/src/er-core.svg` |
+| `normalization` / `3nf` | Two raw forms taken UNF -> 1NF -> 2NF -> 3NF, then all 14 relations audited | `docs/05-normalization.md` |
+| `sql` / `sqlite` | Runnable SQLite schema, 27 triggers, 5 views, 12 queries | `sql/` |
+| `sqlite-wasm` / `indexeddb` | The same database runs in the browser and persists locally | `site/assets/js/app.js` |
+| `offline-first` | No network request at runtime; works from a folder | `site/` |
+| `vanilla-js` / `web-app` | Zero framework, zero CDN, zero tracker | `site/assets/` |
+| `gam3eya` / `rosca` / `rotating-savings` / `savings-circle` | The domain: Egyptian rotating savings circles | `docs/01-solution-document.md` |
+| `egypt` | The local institution and EGP sample data | `tools/generate_seed.py` |
+| `system-design` / `software-architecture` | Bonus: 6 services, patterns, events, security | `docs/10-system-design.md` |
+| `documentation` | Reports, E-R, problems log, defense guide | `docs/`, `README.md` |
+
+Suggested GitHub **About** text:
+
+> Gam'eya (ROSCA) information model: 14 relations in 3NF, SQLite schema, 102,459 sample rows, 12 proof queries, and an offline 11-view ledger app with 68 features running SQLite in the browser.
+
+Suggested **release tags**: `v1.0.0`, `v1.2.1`, `v1.7.0`, `v1.8.0` (see [Releases and versioning](#releases-and-versioning)).
 
 ## Community
 

@@ -1211,8 +1211,9 @@ html[data-theme="dark"] .panel-head { background: linear-gradient(180deg, var(--
 
 @media (max-width: 560px) {
   .app-tabs { gap: 4px; }
-  .app-tab { padding: 7px 10px; justify-content: flex-start; }
-  .app-tab > span:not(.tab-count) { display: inline; }
+  .app-tab { padding: 7px 10px; justify-content: center; }
+  .app-tab > span:not(.tab-count) { display: none; }
+  .app-tab[aria-selected="true"] > span:not(.tab-count) { display: inline; }
   .app-tab .tab-count { display: none; }
   .app-sidebar { position: static; }
   .app-circle { gap: 3px; }

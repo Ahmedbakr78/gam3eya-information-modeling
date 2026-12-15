@@ -3,14 +3,28 @@
 All notable changes to this project are documented here.
 Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versioning on [SemVer](https://semver.org/).
 
-## [Unreleased]
+## [1.8.0] - 2026-12-15
+
+Power edition: 11 views, 68 features, white light mode and refined dark mode.
 
 ### Added
 
+- **SQL console view** (11th view): run read-only `SELECT`, `WITH`, `PRAGMA`, `EXPLAIN` or `VALUES` statements with `Ctrl + Enter`, eight one-click sample queries, row count and timing, and CSV export of the result. A guard blocks writes and multiple statements.
+- **Undo last change**: every write stores the database image from before the transaction; the last ten snapshots stay in memory. Undo from the toolbar, the Account card, or `U`.
+- **Guarantee actions**: call an active guarantee and release a guarantee with an end date, both audited SQL updates.
+- **New appearance controls**: clean white light mode, refined deep ink dark mode, seven accents (added sky and violet), three presets (Paper, Ink, High contrast), normal/large text size, rounded/square corners.
+- **New behaviour controls**: default payment method (cash, bank, wallet), statements oldest or newest round first, privacy mode (`H`) that masks every amount, compact icon-only sidebar, silent reload, and one-click diagnostics.
+- **Searchable feature list**: the Account view lists all 68 features in 10 groups, with a search box, per-group counts and a live shown count.
+- **Mobile and layout fixes**: pill tab strip keeps its labels, toolbars wrap instead of hiding buttons, tighter tables and KPI grid, no visible scrollbars anywhere.
+- README, site guides and release notes updated for v1.8.0, plus a GitHub topics/About section and a new release badge.
 - SPDX license headers on the first-party source files and a [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md) covering the bundled MIT components (sql.js, Mermaid).
 - [`docs/10-system-design.md`](docs/10-system-design.md): the bonus system design -- six services and their table ownership, the architecture diagram, the Q2 cross-service query, six design patterns, the payment flow with a failure table, and the role/security model -- published as `system-design.html`.
 - Ledger app power controls: privacy mode (`H`) that masks every amount, a compact icon-only sidebar, a silent reload from the database, and one-click diagnostics; the in-app feature list and README describe them.
-- Real screenshots of the website and app (light and dark) in the README, and [`SUBMISSION.md`](SUBMISSION.md), a cover sheet plus one-page project summary.
+- Real screenshots of the website and app (light, dark and a 390 px phone view) in the README, and [`SUBMISSION.md`](SUBMISSION.md), a cover sheet plus one-page project summary.
+
+### Fixed
+
+- Mobile app navigation: a later rule forced every tab label back on at phone widths, so the compact icon strip never showed. Phones now show icons with only the active tab's label, and the measured layout has no horizontal overflow at 390 px.
 - `round.closed_on`, `payment.penalty_id` and 20 new integrity triggers (27 in total, every validation also on `UPDATE`).
 - `swap_stage`, an internal buffer used by `trg_swap_apply` (not a model table).
 
