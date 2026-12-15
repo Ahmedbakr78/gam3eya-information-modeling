@@ -212,6 +212,7 @@ A person may perform zero, one or more audited actions, and every audit event is
 | Architecture & data flow | `docs/08-architecture.md` |
 | Defense guide (Q&A + change drill) | `docs/09-defense-guide.md` |
 | System design (bonus) | `docs/10-system-design.md` |
+| Data dictionary | `docs/11-data-dictionary.md` |
 | Web app (light/dark, mobile, real SQLite) | `site/index.html`, `site/app.html` |
 
 ### The brief, item by item
@@ -230,7 +231,7 @@ A person may perform zero, one or more audited actions, and every audit event is
 | Everything explained and cited | §7, §10, `docs/06-problems-faced.md` | decisions with rejected alternatives; every tool listed |
 | 3NF | `docs/05-normalization.md` | two UNF → 3NF walks plus the audit of all 14 relations |
 | SQL script, sample data, saved outputs | `sql/01_schema.sql`, `sql/02_seed.sql`, `sql/outputs/` | `./tools/run_all.sh` reproduces all of them |
-| Report and documentation | `docs/` | 10 documents, the website generated from them |
+| Report and documentation | `docs/` | the numbered documents, the website generated from them |
 | Bonus: system design | `docs/10-system-design.md` | 6 services, architecture, patterns, critical flow, security |
 
 ## 10. Sources and tools used

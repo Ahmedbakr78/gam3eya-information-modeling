@@ -45,6 +45,7 @@ A gam'eya is a rotating savings circle: twelve people pay 1,000 EGP a month and 
 | Surprise-change drill | [`docs/09-defense-guide.md`](docs/09-defense-guide.md) §G |
 | Sources and tools used | [`docs/01-solution-document.md`](docs/01-solution-document.md) §10, [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md) |
 | **Bonus:** system design | [`docs/10-system-design.md`](docs/10-system-design.md) |
+| Data dictionary | [`docs/11-data-dictionary.md`](docs/11-data-dictionary.md) |
 | Website | [`site/index.html`](site/index.html) -- live at <https://ahmedbakr78.github.io/gam3eya-information-modeling/> |
 | Interactive app | [`site/app.html`](site/app.html) |
 
