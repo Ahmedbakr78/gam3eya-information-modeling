@@ -176,3 +176,27 @@ joined_on TEXT NOT NULL CHECK (joined_on IS date(joined_on))
 **What we did.** All output is formatted with `printf('%,.2f', ...)`, and the sample amounts are whole EGP so no visible error occurs. The production alternative is integer piasters (`amount_piastres INTEGER`) with formatting at the edge.
 
 **Why it is still open.** Changing the money type touches every table, query, view and the web app; it is the right call for a real system but a large refactor for this teaching model. Documented as a known limitation in the solution document (D11).
+
+---
+
+## P11. A member's statement mixed seven circles (solved)
+
+**What went wrong.** Query 8 ("one member's full statement") filtered only `responsible_person_id = 9`, not a circle. Tarek Nabil is a member of seven circles in the 422-circle book, so the saved output listed round 1 seven times, mixed circles inside one running balance, and ended at **6,350 EGP** -- a number that belonged to no circle. The README and the query-results document quoted that figure.
+
+**Why.** The comment said "filtering by id keeps same-named people apart" and stopped there: `person_id` was treated as the whole scope. The view `v_contribution_balance` has one row per contribution across every circle, and the window function had no `PARTITION BY circle_id`, so the running sum crossed circle boundaries.
+
+**What we did.** Added `AND b.circle_id = 1` (Gam'eya El-Nour) to Q8, renamed the heading to say "circle 1", regenerated the Q8 block of `sql/outputs/queries_output.txt` with the same SQLite CLI output format, and updated every document that quoted 6,350 (README, `07-query-results.md`, and the new Circle 1 story). Tarek's true circle-1 statement ends at **3,090 EGP** after round 9. We then audited the other eleven queries for the same missing scope: only Q8 had it.
+
+**What we learned.** A query is only as correct as its `WHERE` clause: a per-person report must name the circle too, or a window function silently merges unrelated ledgers.
+
+---
+
+## P12. Mermaid class diagrams showed a syntax error instead of a diagram (solved)
+
+**What went wrong.** The rendered site pages showed "Syntax error in text" where class diagrams should be, while the same Mermaid blocks rendered on GitHub and the flowchart diagrams worked.
+
+**Why.** The page script copied Mermaid source from `<pre class="mermaid">` with `innerHTML`. Mermaid HTML-escapes labels, so the class stereotype `<<interface>>` was parsed as HTML tags and lost before Mermaid saw it. A second issue made class diagrams too tall: the default renderer stretched them past the page and print area.
+
+**What we did.** The page script now reads `textContent` and writes the rendered SVG with the right container sizing; `data-kind` separates flowcharts from class diagrams; CSS caps class diagrams at 500 px on screen and 420 px in print; the renderer config is tight. All six system-design diagrams, seven architecture diagrams, the E-R diagram and the data-dictionary ownership diagram render with no console errors.
+
+**What we learned.** Never put code or diagram source through `innerHTML`: text content is data, HTML is markup. And test the rendered page, not only the diagram source syntax.

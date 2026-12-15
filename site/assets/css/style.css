@@ -1230,3 +1230,18 @@ html[data-theme="dark"] .panel-head { background: linear-gradient(180deg, var(--
   .data-table { font-size: 12.5px; }
   .data-table th, .data-table td { padding: 8px 9px; }
 }
+
+/* ---------- footer page links (all 12 pages) ---------- */
+.footer-pages {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 16px;
+  justify-content: center;
+  padding: 18px 20px 0;
+  font-size: 13.5px;
+}
+.footer-pages a { color: var(--muted); }
+.footer-pages a:hover { color: var(--accent); }
+@media (max-width: 640px) {
+  .footer-pages { gap: 4px 12px; padding: 14px 14px 0; font-size: 12.5px; }
+}

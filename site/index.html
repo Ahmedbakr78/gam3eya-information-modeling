@@ -170,11 +170,11 @@
         <div class="mock-bar"><span class="mock-dot"></span><span class="mock-dot"></span><span class="mock-dot"></span><span class="mock-title">gam3eya.db · Gam'eya El-Nour · round 9</span></div>
         <div class="mock-body">
           <div class="mock-kpis">
-            <div class="mock-kpi"><b>EGP 14,460</b><span>outstanding</span></div>
+            <div class="mock-kpi"><b>EGP 15,540</b><span>outstanding</span></div>
             <div class="mock-kpi"><b>EGP 5,100</b><span>covered by organizer</span></div>
             <div class="mock-kpi"><b>2</b><span>turn swaps</span></div>
           </div>
-          <div class="mock-row"><span class="avatar">TN</span><span class="grow"><b>Tarek Nabil</b><span>pot received · 3 rounds behind</span></span><span class="amount">6,350</span></div>
+          <div class="mock-row"><span class="avatar">TN</span><span class="grow"><b>Tarek Nabil</b><span>pot received · rounds 7-9 behind</span></span><span class="amount">3,090</span></div>
           <div class="mock-row"><span class="avatar">KH</span><span class="grow"><b>Khaled Hassan</b><span>4 late · 2 overdue</span></span><span class="amount">2,340</span></div>
           <div class="mock-row"><span class="avatar">YA</span><span class="grow"><b>Youssef Adel</b><span>guarantor covered round 7</span></span><span class="amount">2,300</span></div>
           <div class="mock-bars">
@@ -389,7 +389,7 @@
       <article class="card feature-card">
         <span class="feature-icon"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg></span>
         <h3>3,195 member-circle pairs took the pot and still owe</h3>
-        <p>EGP 2,700,350 outstanding from people who already received a payout. Zeinab Amr Naguib and Nourhan Rizk top the list at EGP 7,390 and 7,200; Tarek took round 2 and is still EGP 6,350 short.</p>
+        <p>EGP 2,700,350 outstanding from people who already received a payout. Zeinab Amr Naguib and Nourhan Rizk top the list at EGP 7,390 and 7,200; in circle 1, Tarek took round 2 and is still EGP 3,090 short.</p>
         <span class="feature-tag">Query 1</span>
       </article>
       <article class="card feature-card">
@@ -453,15 +453,32 @@
     <div class="grid grid-4">
       <a class="card feature-card" href="model.html"><span class="feature-icon">01</span><h3>Solution document</h3><p>Story, 12 client questions, 15 assumptions, entity identities, 20 relationships as two sentences, 14 design decisions with rejected alternatives.</p><span class="feature-tag">Read →</span></a>
       <a class="card feature-card" href="database.html"><span class="feature-icon">02</span><h3>Database design</h3><p>Conceptual E-R, logical model in 3NF, two full UNF → 3NF walkthroughs, runnable DDL with keys, checks and triggers.</p><span class="feature-tag">Read →</span></a>
-      <a class="card feature-card" href="problems.html"><span class="feature-icon">03</span><h3>Problems faced</h3><p>Eleven real problems from the build -- including three that are deliberately left unsolved with an explanation.</p><span class="feature-tag">Read →</span></a>
+      <a class="card feature-card" href="problems.html"><span class="feature-icon">03</span><h3>Problems faced</h3><p>Thirteen real problems from the build -- including three that are deliberately left unsolved with an explanation.</p><span class="feature-tag">Read →</span></a>
       <a class="card feature-card" href="queries.html"><span class="feature-icon">04</span><h3>Data &amp; queries</h3><p>102,459 seeded rows with awkward cases, 12 queries with saved output, and ten integrity checks that all return zero.</p><span class="feature-tag">Read →</span></a>
     </div>
     <div class="flex gap-1 wrap mt-2">
       <a class="chip chip-accent" href="architecture.html">Architecture &amp; data flow</a>
       <a class="chip" href="system-design.html">System design</a>
       <a class="chip" href="data-dictionary.html">Data dictionary</a>
+      <a class="chip" href="story.html">Circle 1 story</a>
       <a class="chip" href="defense.html">Defense guide</a>
       <a class="chip" href="app.html">Interactive ledger</a>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container">
+    <div class="section-head">
+      <span class="eyebrow">Beyond the brief</span>
+      <h2>The extra chapters.</h2>
+      <p>A bonus platform design, a column-by-column dictionary, and the human story of one circle told through its real rows.</p>
+    </div>
+    <div class="grid grid-4">
+      <a class="card feature-card" href="system-design.html"><span class="feature-icon">05</span><h3>System design (bonus)</h3><p>Six services and table ownership for all 14 relations, four patterns (API Gateway, Publish–Subscribe, State, Strategy), a cross-service query, the critical payment flow and security roles -- laid out to fit 8 printed pages.</p><span class="feature-tag">Explore →</span></a>
+      <a class="card feature-card" href="data-dictionary.html"><span class="feature-icon">06</span><h3>Data dictionary</h3><p>Every relation and column with meaning, constraints, triggers and owner service -- plus the 5 views and the 27 triggers grouped.</p><span class="feature-tag">Look up →</span></a>
+      <a class="card feature-card" href="story.html"><span class="feature-icon">07</span><h3>The story of Circle 1</h3><p>Gam'eya El-Nour in rows: two swaps, a dropout and replacement, a called guarantee, 5,100 EGP of organizer top-ups, pot funding and Tarek's 3,090 EGP statement.</p><span class="feature-tag">Read the story →</span></a>
+      <a class="card feature-card" href="architecture.html"><span class="feature-icon">08</span><h3>Architecture &amp; defense</h3><p>Seven architecture diagrams (data flow, build pipeline, payment sequence, lifecycles) and a defense guide with expected questions and a change-request drill.</p><span class="feature-tag">Go deeper →</span></a>
     </div>
   </div>
 </section>
@@ -484,6 +501,20 @@
   </main>
 
   <footer class="site-footer">
+    <nav class="footer-pages" aria-label="All pages">
+      <a href="index.html">Home</a>
+      <a href="model.html">Model</a>
+      <a href="database.html">Database</a>
+      <a href="queries.html">Queries</a>
+      <a href="problems.html">Problems</a>
+      <a href="architecture.html">Architecture</a>
+      <a href="system-design.html">System design</a>
+      <a href="data-dictionary.html">Data dictionary</a>
+      <a href="story.html">Circle 1 story</a>
+      <a href="defense.html">Defense guide</a>
+      <a href="app.html">Ledger app</a>
+      <a href="about.html">About</a>
+    </nav>
     <div class="footer-bottom">
       <span>© 2026 Ahmed Abobakr · Information Modeling project · <a href="https://github.com/Ahmedbakr78/gam3eya-information-modeling/blob/main/LICENSE" target="_blank" rel="noopener">AGPL-3.0</a></span>
     </div>

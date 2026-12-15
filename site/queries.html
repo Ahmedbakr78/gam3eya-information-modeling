@@ -142,10 +142,10 @@ Reporting date: <strong>2026-12-09</strong> (the <code>:as_of</code> parameter).
 </tr>
 <tr>
 <td>Q8</td>
-<td>One member's statement</td>
+<td>One member's statement (circle 1)</td>
 <td>extra</td>
-<td>A full ledger for Tarek.</td>
-<td>Running balance ends at 6,350 EGP after 9 rounds</td>
+<td>A full ledger for Tarek in Gam'eya El-Nour.</td>
+<td>Pot in round 2; running balance ends at 3,090 EGP after 9 rounds</td>
 </tr>
 <tr>
 <td>Q9</td>
@@ -179,7 +179,7 @@ Reporting date: <strong>2026-12-09</strong> (the <code>:as_of</code> parameter).
 </table>
 <h3 id="2-what-we-learn-from-the-answers">2. What we learn from the answers</h3>
 <ol>
-<li><strong>Receiving the pot is not the same as being square.</strong> 3,195 member-circle pairs took a pot and still owe 2,700,350 EGP in total. Tarek (circle 1) is the example the documents follow: pot in round 2, still 6,350 short after round 9.</li>
+<li><strong>Receiving the pot is not the same as being square.</strong> 3,195 member-circle pairs took a pot and still owe 2,700,350 EGP in total. Tarek (circle 1) is the example the documents follow: pot in round 2, still 3,090 short after round 9.</li>
 <li><strong>Organizers silently finance their circles.</strong> In the four already-paid rounds of circle 1 the collection was below the 12,000 pot, and the organizer paid the difference: 5,100 EGP. Round 9 is currently 8,000 short. A fair book must make this visible.</li>
 <li><strong>The same person can be late in two different ways.</strong> Khaled has 4 rounds paid late and 2 still overdue. A single "late" count hides the difference between <em>was late</em> and <em>is late</em>.</li>
 <li><strong>Guarantees work but leave exposure.</strong> Guarantors have paid 32,600 EGP across the book; Sanaa's guarantee for Hana was called and Hana still owes 880.</li>
@@ -197,6 +197,20 @@ Shaimaa Osman Abdel-Rahman       Gam'eya El-Kheir El-Gedida 4   18,000.00     19
 Aya Mohamed El-Masry             Gam'eya El-Kheir El-Gedida 16  18,000.00     18,990.00  13,500.00  5,490.00    12,510.00
 Rania Kamal                      Gam'eya El-Kheir El-Gedida 15  18,000.00     18,975.00  13,500.00  5,475.00    12,525.00
 </code></pre>
+<p><strong>Q8 -- Tarek's statement in circle 1 (9 rounds):</strong></p>
+<pre><code class="language-text">round  due_date    due       paid      penalties  balance_after  running_balance  payments          penalty_notes
+-----  ----------  --------  --------  ---------  -------------  ---------------  ----------------  -----------------------------
+1      2026-04-01  1,000.00  1,000.00  0.00       0.00           0.00             2026-04-01 1,000  -
+2      2026-05-01  1,000.00  1,000.00  0.00       0.00           0.00             2026-04-29 1,000  -
+3      2026-06-01  1,000.00  1,000.00  0.00       0.00           0.00             2026-05-30 1,000  -
+4      2026-07-01  1,000.00  1,000.00  0.00       0.00           0.00             2026-06-29 1,000  -
+5      2026-08-01  1,000.00  1,000.00  0.00       0.00           0.00             2026-07-30 1,000  -
+6      2026-09-01  1,000.00  1,000.00  0.00       0.00           0.00             2026-08-30 1,000  -
+7      2026-10-01  1,000.00  400.00    190.00     790.00         790.00           2026-10-20 400    Late payment (19 days)
+8      2026-11-01  1,000.00  0.00      300.00     1,300.00       2,090.00         -                 Round closed unpaid (30 days)
+9      2026-12-01  1,000.00  0.00      0.00       1,000.00       3,090.00         -                 -
+</code></pre>
+<p>Taking the round 2 pot (12,000 EGP on 2026-05-04) did not keep Tarek square: six on-time rounds, then a 400 partial payment in round 7, a closed unpaid round 8 and an open round 9 leave him 3,090 EGP behind. The first version of the query filtered only on <code>person_id</code> and merged all seven of Tarek's circles; the circle filter is the fix logged as P11.</p>
 <p><strong>Q11 -- integrity checks (all must be zero):</strong></p>
 <pre><code class="language-text">                      check_name                         violations
 -------------------------------------------------------  ----------
@@ -231,6 +245,20 @@ Salma Mahdy           8  2026-12-01  1,000.00  1,000.00  0.00       0.00      PA
   </main>
 
   <footer class="site-footer">
+    <nav class="footer-pages" aria-label="All pages">
+      <a href="index.html">Home</a>
+      <a href="model.html">Model</a>
+      <a href="database.html">Database</a>
+      <a href="queries.html">Queries</a>
+      <a href="problems.html">Problems</a>
+      <a href="architecture.html">Architecture</a>
+      <a href="system-design.html">System design</a>
+      <a href="data-dictionary.html">Data dictionary</a>
+      <a href="story.html">Circle 1 story</a>
+      <a href="defense.html">Defense guide</a>
+      <a href="app.html">Ledger app</a>
+      <a href="about.html">About</a>
+    </nav>
     <div class="footer-bottom">
       <span>© 2026 Ahmed Abobakr · Information Modeling project · <a href="https://github.com/Ahmedbakr78/gam3eya-information-modeling/blob/main/LICENSE" target="_blank" rel="noopener">AGPL-3.0</a></span>
     </div>

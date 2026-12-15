@@ -11,14 +11,19 @@ python3 -m http.server 8000 --directory site
 
 ## Pages
 
+The site has **12 pages**. Every page carries the same header and a footer with links to all twelve pages.
+
 | Page | Source | Content |
 |------|--------|---------|
-| `index.html` | `src/index.html` | Landing: story, stats, diagrams, query highlights |
+| `index.html` | `src/index.html` | Landing: story, stats, live app frame, feature cards and extra chapters |
 | `model.html` | `../docs/01-solution-document.md` | Solution document |
 | `database.html` | `../docs/03-er-diagram.md` + `04-logical-model.md` + `05-normalization.md` | Database design |
 | `queries.html` | `../docs/07-query-results.md` | Query results |
-| `problems.html` | `../docs/06-problems-faced.md` | Problems log |
+| `problems.html` | `../docs/06-problems-faced.md` | Problems log (13 entries) |
 | `architecture.html` | `../docs/08-architecture.md` | Architecture and data flow diagrams |
+| `system-design.html` | `../docs/10-system-design.md` | Bonus system design: six services, four patterns, payment flow, security |
+| `data-dictionary.html` | `../docs/11-data-dictionary.md` | Data dictionary: 14 relations, 5 views, 27 triggers |
+| `story.html` | `../docs/12-story-of-circle-one.md` | The Circle 1 story: cast, swaps, dropout, guarantees, pot funding, Tarek's statement |
 | `defense.html` | `../docs/09-defense-guide.md` | Defense guide |
 | `app.html` | `src/app.html` | The interactive ledger |
 | `about.html` | `src/about.html` | About, repository facts, topics, tools, license |

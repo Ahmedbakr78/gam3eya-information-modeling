@@ -14,7 +14,7 @@ Everything that lives in GitHub's settings rather than in a file: the About box,
 
 **About / description** (paste into the repo's About box):
 
-> Gam'eya (ROSCA) modeled end to end: 14 relations in 3NF, 102,459-row SQLite sample, 12 proof queries, 5 views, 27 triggers, and an offline SQLite-in-the-browser ledger app. Full docs, E-R diagrams and normalization proof.
+> Gam'eya (ROSCA) information model in 3NF: 14 relations, SQLite schema with 27 triggers, 102,459 sample rows, 12 proof queries, bonus system design (6 services, 4 patterns), full data dictionary, and an offline 11-view ledger app (68 features) running SQLite in the browser.
 
 **Topics** (20, the GitHub maximum):
 
@@ -22,8 +22,8 @@ Everything that lives in GitHub's settings rather than in a file: the About box,
 information-modeling  data-modeling     database-design   entity-relationship
 er-diagram             normalization    3nf               sql
 sqlite                 sqlite-wasm      indexeddb         offline-first
-vanilla-js             web-app          rosca             gam3eya
-rotating-savings       savings-circle   egypt             documentation
+vanilla-js             rosca             gam3eya           rotating-savings
+egypt                  fintech          system-design     software-architecture
 ```
 
 **Social preview:** upload `docs/assets/social-preview.png` in Settings -> General -> Social preview (1280x640).
@@ -32,16 +32,17 @@ Apply the description and topics with the GitHub CLI:
 
 ```bash
 gh repo edit Ahmedbakr78/gam3eya-information-modeling \
-  --description "Gam'eya (ROSCA) modeled end to end: 14 relations in 3NF, 102,459-row SQLite sample, 12 proof queries, 5 views, 27 triggers, and an offline SQLite-in-the-browser ledger app. Full docs, E-R diagrams and normalization proof." \
+  --description "Gam'eya (ROSCA) information model in 3NF: 14 relations, SQLite schema with 27 triggers, 102,459 sample rows, 12 proof queries, bonus system design (6 services, 4 patterns), full data dictionary, and an offline 11-view ledger app (68 features) running SQLite in the browser." \
   --homepage "https://ahmedbakr78.github.io/gam3eya-information-modeling/"
 
 gh repo edit Ahmedbakr78/gam3eya-information-modeling \
   --add-topic information-modeling --add-topic data-modeling --add-topic database-design \
   --add-topic entity-relationship --add-topic er-diagram --add-topic normalization \
   --add-topic 3nf --add-topic sql --add-topic sqlite --add-topic sqlite-wasm \
-  --add-topic indexeddb --add-topic offline-first --add-topic vanilla-js --add-topic web-app \
-  --add-topic rosca --add-topic gam3eya --add-topic rotating-savings --add-topic savings-circle \
-  --add-topic egypt --add-topic documentation
+  --add-topic indexeddb --add-topic offline-first --add-topic vanilla-js \
+  --add-topic rosca --add-topic gam3eya --add-topic rotating-savings \
+  --add-topic egypt --add-topic fintech --add-topic system-design \
+  --add-topic software-architecture
 ```
 
 To remove a topic that no longer fits: `--remove-topic <name>`.

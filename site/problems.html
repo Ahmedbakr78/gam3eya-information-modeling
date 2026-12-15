@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="color-scheme" content="light dark">
   <title>Problems faced · Gam'eya Model</title>
-  <meta name="description" content="Ten real problems from the build: cause, fix and lesson -- including three unsolved.">
+  <meta name="description" content="Thirteen real problems from the build: cause, fix and lesson -- including three unsolved.">
   <meta name="theme-color" content="#0e7c6b">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
@@ -80,6 +80,8 @@
 <li><a href="#p8-payout-receiver-vs-turn-holder-checked-by-a-query-not-by-the-database-partly-unsolved">P8. Payout receiver vs turn holder -- checked by a query, not by the database (partly unsolved)</a></li>
 <li><a href="#p9-guarantee-exposure-can-overstate-unsolved">P9. Guarantee exposure can overstate (unsolved)</a></li>
 <li><a href="#p10-money-as-real-is-not-exact-unsolved">P10. Money as REAL is not exact (unsolved)</a></li>
+<li><a href="#p11-a-members-statement-mixed-seven-circles-solved">P11. A member's statement mixed seven circles (solved)</a></li>
+<li><a href="#p12-mermaid-class-diagrams-showed-a-syntax-error-instead-of-a-diagram-solved">P12. Mermaid class diagrams showed a syntax error instead of a diagram (solved)</a></li>
 </ul>
 </div>
 <h2 id="problems-faced-a-real-log">Problems Faced -- a real log</h2>
@@ -186,10 +188,36 @@ WHEN b.amount_paid &gt; 0 AND :as_of &gt; b.due_date THEN 'partial_overdue'
 <p><strong>What went wrong.</strong> Amounts such as 0.10 cannot be represented exactly in binary floating point; totals can show 999.9999999999999 before formatting.</p>
 <p><strong>Why.</strong> <code>REAL</code> is an IEEE-754 double. The schema uses <code>REAL</code> for readability (<code>1000.0</code> instead of <code>100000</code>).</p>
 <p><strong>What we did.</strong> All output is formatted with <code>printf('%,.2f', ...)</code>, and the sample amounts are whole EGP so no visible error occurs. The production alternative is integer piasters (<code>amount_piastres INTEGER</code>) with formatting at the edge.</p>
-<p><strong>Why it is still open.</strong> Changing the money type touches every table, query, view and the web app; it is the right call for a real system but a large refactor for this teaching model. Documented as a known limitation in the solution document (D11).</p></article></div>
+<p><strong>Why it is still open.</strong> Changing the money type touches every table, query, view and the web app; it is the right call for a real system but a large refactor for this teaching model. Documented as a known limitation in the solution document (D11).</p>
+<hr />
+<h3 id="p11-a-members-statement-mixed-seven-circles-solved">P11. A member's statement mixed seven circles (solved)</h3>
+<p><strong>What went wrong.</strong> Query 8 ("one member's full statement") filtered only <code>responsible_person_id = 9</code>, not a circle. Tarek Nabil is a member of seven circles in the 422-circle book, so the saved output listed round 1 seven times, mixed circles inside one running balance, and ended at <strong>6,350 EGP</strong> -- a number that belonged to no circle. The README and the query-results document quoted that figure.</p>
+<p><strong>Why.</strong> The comment said "filtering by id keeps same-named people apart" and stopped there: <code>person_id</code> was treated as the whole scope. The view <code>v_contribution_balance</code> has one row per contribution across every circle, and the window function had no <code>PARTITION BY circle_id</code>, so the running sum crossed circle boundaries.</p>
+<p><strong>What we did.</strong> Added <code>AND b.circle_id = 1</code> (Gam'eya El-Nour) to Q8, renamed the heading to say "circle 1", regenerated the Q8 block of <code>sql/outputs/queries_output.txt</code> with the same SQLite CLI output format, and updated every document that quoted 6,350 (README, <code>07-query-results.md</code>, and the new Circle 1 story). Tarek's true circle-1 statement ends at <strong>3,090 EGP</strong> after round 9. We then audited the other eleven queries for the same missing scope: only Q8 had it.</p>
+<p><strong>What we learned.</strong> A query is only as correct as its <code>WHERE</code> clause: a per-person report must name the circle too, or a window function silently merges unrelated ledgers.</p>
+<hr />
+<h3 id="p12-mermaid-class-diagrams-showed-a-syntax-error-instead-of-a-diagram-solved">P12. Mermaid class diagrams showed a syntax error instead of a diagram (solved)</h3>
+<p><strong>What went wrong.</strong> The rendered site pages showed "Syntax error in text" where class diagrams should be, while the same Mermaid blocks rendered on GitHub and the flowchart diagrams worked.</p>
+<p><strong>Why.</strong> The page script copied Mermaid source from <code>&lt;pre class="mermaid"&gt;</code> with <code>innerHTML</code>. Mermaid HTML-escapes labels, so the class stereotype <code>&lt;&lt;interface&gt;&gt;</code> was parsed as HTML tags and lost before Mermaid saw it. A second issue made class diagrams too tall: the default renderer stretched them past the page and print area.</p>
+<p><strong>What we did.</strong> The page script now reads <code>textContent</code> and writes the rendered SVG with the right container sizing; <code>data-kind</code> separates flowcharts from class diagrams; CSS caps class diagrams at 500 px on screen and 420 px in print; the renderer config is tight. All six system-design diagrams, seven architecture diagrams, the E-R diagram and the data-dictionary ownership diagram render with no console errors.</p>
+<p><strong>What we learned.</strong> Never put code or diagram source through <code>innerHTML</code>: text content is data, HTML is markup. And test the rendered page, not only the diagram source syntax.</p></article></div>
   </main>
 
   <footer class="site-footer">
+    <nav class="footer-pages" aria-label="All pages">
+      <a href="index.html">Home</a>
+      <a href="model.html">Model</a>
+      <a href="database.html">Database</a>
+      <a href="queries.html">Queries</a>
+      <a href="problems.html">Problems</a>
+      <a href="architecture.html">Architecture</a>
+      <a href="system-design.html">System design</a>
+      <a href="data-dictionary.html">Data dictionary</a>
+      <a href="story.html">Circle 1 story</a>
+      <a href="defense.html">Defense guide</a>
+      <a href="app.html">Ledger app</a>
+      <a href="about.html">About</a>
+    </nav>
     <div class="footer-bottom">
       <span>© 2026 Ahmed Abobakr · Information Modeling project · <a href="https://github.com/Ahmedbakr78/gam3eya-information-modeling/blob/main/LICENSE" target="_blank" rel="noopener">AGPL-3.0</a></span>
     </div>

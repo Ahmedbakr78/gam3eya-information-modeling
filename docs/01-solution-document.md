@@ -188,7 +188,7 @@ A person may perform zero, one or more audited actions, and every audit event is
 | Turn swap | `turn.original_share_id` vs `current_share_id` + `turn_swap` | Query 3 |
 | Dropout and replacement | `share_transfer` + membership status + responsible membership on contributions | Query 7 |
 | Guarantor covers a late payer | `payment.paid_by_person_id` = guarantor, `method='guarantor'`, `guarantee_id` | Queries 6 and 10 |
-| Partial payment | Several `payment` rows for one contribution | Query 8 (Fatma in the data, Tarek in the statement) |
+| Partial payment | Several `payment` rows for one contribution | Statements view (Fatma, round 6: 600 + 400); Query 8 (Tarek paid 400 of 1,000 in round 7) |
 | Waived penalty | `penalty.waived = 1` + `waived_reason` | Query 10 |
 | Member received pot but still owes | Pot per person vs outstanding balance | Query 1 |
 | Organizer covers a short month | `v_pot_round`: collected - paid out | Query 5 |
@@ -213,6 +213,7 @@ A person may perform zero, one or more audited actions, and every audit event is
 | Defense guide (Q&A + change drill) | `docs/09-defense-guide.md` |
 | System design (bonus) | `docs/10-system-design.md` |
 | Data dictionary | `docs/11-data-dictionary.md` |
+| Circle 1 story | `docs/12-story-of-circle-one.md` |
 | Web app (light/dark, mobile, real SQLite) | `site/index.html`, `site/app.html` |
 
 ### The brief, item by item

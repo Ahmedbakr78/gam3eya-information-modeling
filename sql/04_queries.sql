@@ -181,8 +181,8 @@ JOIN membership mt ON mt.membership_id = st.to_membership_id
 JOIN person     pt ON pt.person_id = mt.person_id;
 
 -- ===========================================================================
--- Q8 -- One member's full statement (Tarek): every round, payments and
--- penalties, with the running balance after each round.
+-- Q8 -- One member's full statement (Tarek, circle 1): every round, payments
+-- and penalties, with the running balance after each round.
 -- ===========================================================================
 SELECT b.round_no                                    AS round,
        b.due_date,
@@ -196,8 +196,10 @@ SELECT b.round_no                                    AS round,
        COALESCE((SELECT group_concat(pe.reason || CASE WHEN pe.waived = 1 THEN ' [WAIVED]' ELSE '' END, '; ')
                    FROM penalty pe WHERE pe.contribution_id = b.contribution_id), '-') AS penalty_notes
 FROM v_contribution_balance b
--- Tarek Nabil is person 9; filtering by id keeps same-named people apart.
+-- Tarek Nabil is person 9 and circle 1 is Gam'eya El-Nour. Filtering by id and
+-- circle keeps same-named people and his other circles out of the statement.
 WHERE b.responsible_person_id = 9
+  AND b.circle_id = 1
 ORDER BY b.round_no;
 
 -- ===========================================================================

@@ -1,0 +1,997 @@
+<!doctype html>
+<html lang="en" data-theme="auto">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="light dark">
+  <title>Circle 1 story · Gam'eya Model</title>
+  <meta name="description" content="Gam'eya El-Nour told through its real rows: cast, swaps, dropout, guarantees, pot funding and Tarek's fixed statement.">
+  <meta name="theme-color" content="#0e7c6b">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Gam'eya">
+  <meta name="format-detection" content="telephone=no">
+  <link rel="icon" href="assets/img/favicon.ico" sizes="any">
+  <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="assets/img/favicon-180.png">
+  <link rel="manifest" href="site.webmanifest">
+  <link rel="stylesheet" href="assets/css/style.css">
+  <script>
+    /* Set the theme before first paint so there is no flash. */
+    (function () {
+      try {
+        var t = localStorage.getItem('gam3eya.theme') || 'auto';
+        document.documentElement.dataset.theme = t;
+        var dark = t === 'dark' || (t === 'auto' && window.matchMedia &&
+          window.matchMedia('(prefers-color-scheme: dark)').matches);
+        var meta = document.querySelector('meta[name="theme-color"]');
+        if (meta) meta.setAttribute('content', dark ? '#0a0e13' : '#0e7c6b');
+      } catch (e) { /* private mode */ }
+    })();
+  </script>
+</head>
+<body data-page="story">
+  <a class="skip-link" href="#main">Skip to content</a>
+  <div class="read-progress" id="read-progress" aria-hidden="true"></div>
+
+  <header class="site-header" id="site-header">
+    <div class="header-inner">
+      <a class="brand" href="index.html" aria-label="Gam'eya Model home">
+        <span class="brand-mark" aria-hidden="true">
+          <img src="assets/img/logo.png" alt="" width="34" height="34">
+        </span>
+        <span class="brand-text">Gam'eya <span class="brand-sub">Model</span></span>
+      </a>
+
+      <nav class="site-nav" id="site-nav" aria-label="Main">
+                <a href="index.html">Home</a>
+        <a href="model.html">Model</a>
+        <a href="database.html">Database</a>
+        <a href="queries.html">Queries</a>
+        <a href="problems.html">Problems</a>
+        <a href="app.html">Ledger app</a>
+        <a href="about.html">About</a>
+      </nav>
+
+      <div class="header-actions">
+        <button class="icon-btn theme-btn" id="theme-toggle" type="button" aria-label="Switch colour theme" title="Switch colour theme (T)">
+          <svg class="i i-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.6M12 18.9v2.6M2.5 12h2.6M18.9 12h2.6M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M18.7 5.3l-1.8 1.8M7.1 16.9l-1.8 1.8"/></svg>
+          <svg class="i i-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.2 14.5A8.5 8.5 0 0 1 9.5 3.8a8.5 8.5 0 1 0 10.7 10.7Z"/></svg>
+        </button>
+        <button class="icon-btn menu-btn" id="menu-toggle" type="button" aria-label="Open menu" aria-controls="site-nav" aria-expanded="false">
+          <svg class="i i-menu" viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 6.5h17M3.5 12h17M3.5 17.5h17"/></svg>
+          <svg class="i i-close" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 5 14 14M19 5 5 19"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main id="main">
+    <header class="doc-hero"><div class="doc-hero-inner"><span class="eyebrow">Deep dive · Circle 1 story</span><h1>The story of Circle 1</h1><p>Twelve people, twelve shares, two swaps, one dropout, three guarantees and nine opened rounds -- Gam'eya El-Nour told through its real rows and diagrams.</p><div class="doc-actions"><a class="btn btn-secondary" href="queries.html">Query results</a><a class="btn btn-ghost" href="app.html">Open the ledger</a></div></div></header><div class="doc-body"><article class="prose"><div class="toc">
+<ul>
+<li><a href="#1-the-circle-at-a-glance">1. The circle at a glance</a></li>
+<li><a href="#2-cast-shares-and-balances">2. Cast, shares and balances</a></li>
+<li><a href="#3-the-timeline">3. The timeline</a></li>
+<li><a href="#4-two-swaps-changed-the-order">4. Two swaps changed the order</a><ul>
+<li><a href="#the-turn-order-after-both-swaps-query-3">The turn order after both swaps (Query 3)</a></li>
+</ul>
+</li>
+<li><a href="#5-the-dropout-hana-leaves-dina-takes-share-10">5. The dropout: Hana leaves, Dina takes share 10</a></li>
+<li><a href="#6-guarantees-three-promises-one-called">6. Guarantees: three promises, one called</a></li>
+<li><a href="#7-follow-the-money-pot-funding-per-round">7. Follow the money: pot funding per round</a></li>
+<li><a href="#8-one-members-statement-tarek-nabil-query-8">8. One member's statement: Tarek Nabil (Query 8)</a></li>
+<li><a href="#9-today-round-9-in-progress-query-12">9. Today: round 9 in progress (Query 12)</a></li>
+<li><a href="#10-what-the-story-proves-about-the-model">10. What the story proves about the model</a></li>
+<li><a href="#11-reproduce-every-number">11. Reproduce every number</a></li>
+</ul>
+</div>
+<h2 id="the-story-of-circle-1">The Story of Circle 1</h2>
+<blockquote>
+<p>Gam'eya El-Nour, told through its real rows: twelve people, thirteen memberships, twelve shares, two swaps, one dropout, three guarantees, nine opened rounds -- and every number is a row in the database.</p>
+</blockquote>
+<p>This is the narrative behind the sample book. The other documents explain the <em>model</em>; this one follows <strong>one real circle</strong> from the seed (<a href="https://github.com/Ahmedbakr78/gam3eya-information-modeling/blob/main/tools/generate_seed.py"><code>tools/generate_seed.py</code></a>) from April to December 2026. Every table and diagram below can be reproduced with the saved SQL in <a href="https://github.com/Ahmedbakr78/gam3eya-information-modeling/blob/main/sql/04_queries.sql"><code>sql/04_queries.sql</code></a> and <a href="https://github.com/Ahmedbakr78/gam3eya-information-modeling/blob/main/sql/outputs/queries_output.txt"><code>sql/outputs/queries_output.txt</code></a>, with <code>:as_of = 2026-12-09</code>.</p>
+<hr />
+<h3 id="1-the-circle-at-a-glance">1. The circle at a glance</h3>
+<table>
+<thead>
+<tr>
+<th>Fact</th>
+<th>Value</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Circle</td>
+<td><strong>Gam'eya El-Nour</strong> (<code>circle_id = 1</code>)</td>
+</tr>
+<tr>
+<td>Organizer</td>
+<td>Sanaa Abdel-Rahman (<code>person_id = 13</code>)</td>
+</tr>
+<tr>
+<td>Monthly contribution</td>
+<td>1,000 EGP per share</td>
+</tr>
+<tr>
+<td>Late penalty</td>
+<td>10 EGP per late day</td>
+</tr>
+<tr>
+<td>Started</td>
+<td>2026-04-01</td>
+</tr>
+<tr>
+<td>Status</td>
+<td>active</td>
+</tr>
+<tr>
+<td>Shares / memberships / people</td>
+<td>12 / 13 / 12</td>
+</tr>
+<tr>
+<td>Rounds opened</td>
+<td>9 (round 9 is <strong>collecting</strong> on the as-of date)</td>
+</tr>
+<tr>
+<td>Rounds paid out</td>
+<td>8 x 12,000 EGP = 96,000 EGP</td>
+</tr>
+<tr>
+<td>Collected for rounds 1-9</td>
+<td>95,020 EGP in 98 payments</td>
+</tr>
+<tr>
+<td>Penalties posted</td>
+<td>16 rows, 2,710 EGP; 150 EGP waived, 2,560 EGP charged</td>
+</tr>
+<tr>
+<td>Guarantees in this circle</td>
+<td>3 (2 active, 1 called)</td>
+</tr>
+<tr>
+<td>Organizer cash covered</td>
+<td><strong>5,100 EGP</strong> across rounds 4, 6, 7 and 8</td>
+</tr>
+<tr>
+<td>Outstanding on the as-of date</td>
+<td><strong>15,540 EGP</strong></td>
+</tr>
+</tbody>
+</table>
+<p>The books add up: 12 shares x 9 rounds x 1,000 = <strong>108,000 EGP</strong> due; <strong>95,020 EGP</strong> paid; <strong>2,560 EGP</strong> in unwaived penalties; <code>108,000 - 95,020 + 2,560 = 15,540 EGP</code> outstanding -- the exact sum of the twelve membership balances.</p>
+<h3 id="2-cast-shares-and-balances">2. Cast, shares and balances</h3>
+<p>Twelve shares, but thirteen memberships: Hana left after round 4 and Dina joined on 2026-08-01. Karim Fouad holds <strong>two shares</strong> (11 and 12), so he pays twice and takes two pots (rounds 5 and 12).</p>
+<table>
+<thead>
+<tr>
+<th style="text-align: right;">Share</th>
+<th>Holder</th>
+<th style="text-align: right;">Membership</th>
+<th style="text-align: right;">Rounds</th>
+<th style="text-align: right;">Due</th>
+<th style="text-align: right;">Paid</th>
+<th style="text-align: right;">Penalties</th>
+<th style="text-align: right;">Balance</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: right;">1</td>
+<td>Ahmed Abobakr</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">9</td>
+<td style="text-align: right;">9,000</td>
+<td style="text-align: right;">9,000</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;"><strong>0</strong></td>
+</tr>
+<tr>
+<td style="text-align: right;">2</td>
+<td>Mona El-Sayed</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">9</td>
+<td style="text-align: right;">9,000</td>
+<td style="text-align: right;">9,000</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;"><strong>0</strong></td>
+</tr>
+<tr>
+<td style="text-align: right;">3</td>
+<td>Khaled Hassan</td>
+<td style="text-align: right;">3</td>
+<td style="text-align: right;">9</td>
+<td style="text-align: right;">9,000</td>
+<td style="text-align: right;">7,120</td>
+<td style="text-align: right;">640</td>
+<td style="text-align: right;"><strong>2,520</strong></td>
+</tr>
+<tr>
+<td style="text-align: right;">4</td>
+<td>Fatma Ibrahim</td>
+<td style="text-align: right;">4</td>
+<td style="text-align: right;">9</td>
+<td style="text-align: right;">9,000</td>
+<td style="text-align: right;">8,000</td>
+<td style="text-align: right;">20</td>
+<td style="text-align: right;"><strong>1,020</strong></td>
+</tr>
+<tr>
+<td style="text-align: right;">5</td>
+<td>Youssef Adel</td>
+<td style="text-align: right;">5</td>
+<td style="text-align: right;">9</td>
+<td style="text-align: right;">9,000</td>
+<td style="text-align: right;">7,000</td>
+<td style="text-align: right;">600</td>
+<td style="text-align: right;"><strong>2,600</strong></td>
+</tr>
+<tr>
+<td style="text-align: right;">6</td>
+<td>Nourhan Samir</td>
+<td style="text-align: right;">6</td>
+<td style="text-align: right;">9</td>
+<td style="text-align: right;">9,000</td>
+<td style="text-align: right;">8,000</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;"><strong>1,000</strong></td>
+</tr>
+<tr>
+<td style="text-align: right;">7</td>
+<td>Omar Farouk</td>
+<td style="text-align: right;">7</td>
+<td style="text-align: right;">9</td>
+<td style="text-align: right;">9,000</td>
+<td style="text-align: right;">8,000</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;"><strong>1,000</strong></td>
+</tr>
+<tr>
+<td style="text-align: right;">8</td>
+<td>Salma Mahdy</td>
+<td style="text-align: right;">8</td>
+<td style="text-align: right;">9</td>
+<td style="text-align: right;">9,000</td>
+<td style="text-align: right;">9,000</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;"><strong>0</strong></td>
+</tr>
+<tr>
+<td style="text-align: right;">9</td>
+<td>Tarek Nabil</td>
+<td style="text-align: right;">9</td>
+<td style="text-align: right;">9</td>
+<td style="text-align: right;">9,000</td>
+<td style="text-align: right;">6,400</td>
+<td style="text-align: right;">490</td>
+<td style="text-align: right;"><strong>3,090</strong></td>
+</tr>
+<tr>
+<td style="text-align: right;">10</td>
+<td>Dina Rashad (from 2026-08-01)</td>
+<td style="text-align: right;">12</td>
+<td style="text-align: right;">5</td>
+<td style="text-align: right;">5,000</td>
+<td style="text-align: right;">4,000</td>
+<td style="text-align: right;">60</td>
+<td style="text-align: right;"><strong>1,060</strong></td>
+</tr>
+<tr>
+<td style="text-align: right;">11 &amp; 12</td>
+<td>Karim Fouad (two shares)</td>
+<td style="text-align: right;">11</td>
+<td style="text-align: right;">18</td>
+<td style="text-align: right;">18,000</td>
+<td style="text-align: right;">16,000</td>
+<td style="text-align: right;">370</td>
+<td style="text-align: right;"><strong>2,370</strong></td>
+</tr>
+<tr>
+<td style="text-align: right;">10</td>
+<td>Hana Mostafa (dropped 2026-08-01)</td>
+<td style="text-align: right;">10</td>
+<td style="text-align: right;">4</td>
+<td style="text-align: right;">4,000</td>
+<td style="text-align: right;">3,500</td>
+<td style="text-align: right;">380</td>
+<td style="text-align: right;"><strong>880</strong></td>
+</tr>
+<tr>
+<td style="text-align: right;"></td>
+<td><strong>Total</strong></td>
+<td style="text-align: right;"></td>
+<td style="text-align: right;"></td>
+<td style="text-align: right;"><strong>108,000</strong></td>
+<td style="text-align: right;"><strong>95,020</strong></td>
+<td style="text-align: right;"><strong>2,560</strong></td>
+<td style="text-align: right;"><strong>15,540</strong></td>
+</tr>
+</tbody>
+</table>
+<p>Karim's share 11 and share 12 are two shares under one membership: each round he owes 2,000, so his row is shown once (18 rounds of contribution for 9 opened rounds). The app and views group them under his name. Three members are fully paid after nine rounds: Ahmed, Mona and Salma.</p>
+<h3 id="3-the-timeline">3. The timeline</h3>
+<pre><code class="language-mermaid">flowchart LR
+    T0[&quot;2026-04-01&lt;br/&gt;Circle starts&lt;br/&gt;round 1 opens&quot;] --&gt; T1[&quot;2026-04-04&lt;br/&gt;Round 1 pot 12,000&lt;br/&gt;to Ahmed (share 1)&quot;]
+    T1 --&gt; T2[&quot;2026-04-20&lt;br/&gt;Swap 1 logged&lt;br/&gt;turns 2 and 9 exchange&quot;]
+    T2 --&gt; T3[&quot;2026-05-04&lt;br/&gt;Round 2 pot 12,000&lt;br/&gt;to Tarek (share 9)&quot;]
+    T3 --&gt; T4[&quot;2026-07-15&lt;br/&gt;Swap 2 logged&lt;br/&gt;turns 5 and 11 exchange&quot;]
+    T4 --&gt; T5[&quot;2026-08-01&lt;br/&gt;Hana drops out&lt;br/&gt;Dina takes share 10&quot;]
+    T5 --&gt; T6[&quot;2026-08-04&lt;br/&gt;Round 5 pot 12,000&lt;br/&gt;to Karim (share 11)&quot;]
+    T6 --&gt; T7[&quot;2026-09-01&lt;br/&gt;Hana's guarantee called&lt;br/&gt;Sanaa pays 500 for round 4&quot;]
+    T7 --&gt; T8[&quot;2026-11-04&lt;br/&gt;Round 8 pot 12,000&lt;br/&gt;to Salma (share 8)&quot;]
+    T8 --&gt; T9[&quot;2026-12-01&lt;br/&gt;Round 9 due -- collecting&lt;br/&gt;4 of 12 shares paid&quot;]
+    T9 --&gt; T10[&quot;2027-01-01 .. 2027-03-01&lt;br/&gt;Rounds 10, 11, 12 scheduled&quot;]
+</code></pre>
+<p>The as-of date is <strong>2026-12-09</strong>. Rounds 1-8 are closed and paid; round 9 is open and collecting; rounds 10-12 are scheduled. The pot dates follow a simple rule in the seed: rounds 1-8 were paid on the 4th of the following month (round 1 on April 4).</p>
+<h3 id="4-two-swaps-changed-the-order">4. Two swaps changed the order</h3>
+<p>The original turn order was the share order: share 1 goes first, share 12 goes last. Two logged swaps changed who receives which round. A swap never rewrites history: it swaps the <strong>current share</strong> on two <code>turn</code> rows and keeps <code>original_share_id</code> for the audit.</p>
+<pre><code class="language-mermaid">flowchart LR
+    subgraph SWAP1[&quot;Swap 1 -- 2026-04-20&quot;]
+        A2[&quot;Turn 2&lt;br/&gt;was share 2 (Mona)&quot;] &lt;--&gt;|&quot;exchange&quot;| A9[&quot;Turn 9&lt;br/&gt;was share 9 (Tarek)&quot;]
+    end
+    subgraph SWAP2[&quot;Swap 2 -- 2026-07-15&quot;]
+        B5[&quot;Turn 5&lt;br/&gt;was share 5 (Youssef)&quot;] &lt;--&gt;|&quot;exchange&quot;| B11[&quot;Turn 11&lt;br/&gt;was share 11 (Karim)&quot;]
+    end
+    SWAP1 --&gt; R2[&quot;Round 2 pot goes to Tarek&lt;br/&gt;2026-05-04 · 12,000 EGP&quot;]
+    SWAP1 --&gt; R9[&quot;Round 9 belongs to Mona&lt;br/&gt;due 2026-12-01&quot;]
+    SWAP2 --&gt; R5[&quot;Round 5 pot goes to Karim&lt;br/&gt;2026-08-04 · 12,000 EGP&quot;]
+    SWAP2 --&gt; R11[&quot;Round 11 belongs to Youssef&lt;br/&gt;due 2027-02-01&quot;]
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>Swap</th>
+<th>Date</th>
+<th>Turns</th>
+<th>Reason recorded in <code>turn_swap.reason</code></th>
+<th>Effect on pots</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>2026-04-20</td>
+<td>2 &lt;-&gt; 9</td>
+<td>"Mona and Tarek agreed to exchange turns."</td>
+<td>Tarek took round 2 (2026-05-04); Mona takes round 9 (collecting)</td>
+</tr>
+<tr>
+<td>2</td>
+<td>2026-07-15</td>
+<td>5 &lt;-&gt; 11</td>
+<td>"Karim needed an earlier pot for a workshop; Youssef accepted the later turn."</td>
+<td>Karim took round 5 (2026-08-04); Youssef takes round 11 (2027-02-01)</td>
+</tr>
+</tbody>
+</table>
+<h4 id="the-turn-order-after-both-swaps-query-3">The turn order after both swaps (Query 3)</h4>
+<table>
+<thead>
+<tr>
+<th style="text-align: right;">Turn</th>
+<th>Holder</th>
+<th style="text-align: right;">Current share</th>
+<th style="text-align: right;">Original share</th>
+<th style="text-align: right;">Round</th>
+<th>Due date</th>
+<th>State</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: right;">1</td>
+<td>Ahmed Abobakr</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">1</td>
+<td>2026-04-01</td>
+<td>closed, pot paid 2026-04-04</td>
+</tr>
+<tr>
+<td style="text-align: right;">2</td>
+<td>Tarek Nabil</td>
+<td style="text-align: right;">9</td>
+<td style="text-align: right;">2 (Mona)</td>
+<td style="text-align: right;">2</td>
+<td>2026-05-01</td>
+<td>closed, pot paid 2026-05-04</td>
+</tr>
+<tr>
+<td style="text-align: right;">3</td>
+<td>Khaled Hassan</td>
+<td style="text-align: right;">3</td>
+<td style="text-align: right;">3</td>
+<td style="text-align: right;">3</td>
+<td>2026-06-01</td>
+<td>closed, pot paid 2026-06-04</td>
+</tr>
+<tr>
+<td style="text-align: right;">4</td>
+<td>Fatma Ibrahim</td>
+<td style="text-align: right;">4</td>
+<td style="text-align: right;">4</td>
+<td style="text-align: right;">4</td>
+<td>2026-07-01</td>
+<td>closed, pot paid 2026-07-04</td>
+</tr>
+<tr>
+<td style="text-align: right;">5</td>
+<td>Karim Fouad</td>
+<td style="text-align: right;">11</td>
+<td style="text-align: right;">5 (Youssef)</td>
+<td style="text-align: right;">5</td>
+<td>2026-08-01</td>
+<td>closed, pot paid 2026-08-04</td>
+</tr>
+<tr>
+<td style="text-align: right;">6</td>
+<td>Nourhan Samir</td>
+<td style="text-align: right;">6</td>
+<td style="text-align: right;">6</td>
+<td style="text-align: right;">6</td>
+<td>2026-09-01</td>
+<td>closed, pot paid 2026-09-04</td>
+</tr>
+<tr>
+<td style="text-align: right;">7</td>
+<td>Omar Farouk</td>
+<td style="text-align: right;">7</td>
+<td style="text-align: right;">7</td>
+<td style="text-align: right;">7</td>
+<td>2026-10-01</td>
+<td>closed, pot paid 2026-10-04</td>
+</tr>
+<tr>
+<td style="text-align: right;">8</td>
+<td>Salma Mahdy</td>
+<td style="text-align: right;">8</td>
+<td style="text-align: right;">8</td>
+<td style="text-align: right;">8</td>
+<td>2026-11-01</td>
+<td>closed, pot paid 2026-11-04</td>
+</tr>
+<tr>
+<td style="text-align: right;">9</td>
+<td>Mona El-Sayed</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">9 (Tarek)</td>
+<td style="text-align: right;">9</td>
+<td>2026-12-01</td>
+<td><strong>collecting</strong></td>
+</tr>
+<tr>
+<td style="text-align: right;">10</td>
+<td>Dina Rashad</td>
+<td style="text-align: right;">10</td>
+<td style="text-align: right;">10 (Hana)</td>
+<td style="text-align: right;">10</td>
+<td>2027-01-01</td>
+<td>scheduled</td>
+</tr>
+<tr>
+<td style="text-align: right;">11</td>
+<td>Youssef Adel</td>
+<td style="text-align: right;">5</td>
+<td style="text-align: right;">11 (Karim)</td>
+<td style="text-align: right;">11</td>
+<td>2027-02-01</td>
+<td>scheduled</td>
+</tr>
+<tr>
+<td style="text-align: right;">12</td>
+<td>Karim Fouad</td>
+<td style="text-align: right;">12</td>
+<td style="text-align: right;">12</td>
+<td style="text-align: right;">12</td>
+<td>2027-03-01</td>
+<td>scheduled</td>
+</tr>
+</tbody>
+</table>
+<p>Because the pot follows the turn's <strong>current</strong> share, a swap is the only mechanism that changes who gets a pot -- no payout row is ever edited. That property is what makes Query 3 and the "payout receiver = turn holder" check meaningful after 142 swaps in the whole book.</p>
+<h3 id="5-the-dropout-hana-leaves-dina-takes-share-10">5. The dropout: Hana leaves, Dina takes share 10</h3>
+<p>On 2026-08-01, after round 4, Hana Mostafa left the circle. Dina Rashad joined the same day and took <strong>share 10, its turn 10 and the remaining contributions</strong> in one approved transfer (<code>transfer_id = 1</code>, approved by organizer Sanaa).</p>
+<pre><code class="language-mermaid">flowchart LR
+    H[&quot;Hana Mostafa&lt;br/&gt;membership 10 (dropped)&lt;br/&gt;rounds 1-4&quot;] --&gt;|&quot;share 10 transferred&lt;br/&gt;2026-08-01, approved by Sanaa&quot;| D[&quot;Dina Rashad&lt;br/&gt;membership 12 (active)&lt;br/&gt;rounds 5-12 + turn 10&quot;]
+    H --&gt; HB[&quot;Hana still owes 880 EGP&lt;br/&gt;due 4,000 · paid 3,500 · penalty 380&quot;]
+    H --&gt; G[&quot;Guarantee 3 called&lt;br/&gt;Sanaa paid 500 for round 4&lt;br/&gt;on 2026-09-01&quot;]
+    D --&gt; DB[&quot;Dina owes 1,060 EGP&lt;br/&gt;due 5,000 · paid 4,000 · penalty 60&quot;]
+    D --&gt; DP[&quot;Dina inherits turn 10&lt;br/&gt;pot on 2027-01-01&quot;]
+</code></pre>
+<p>The model stores the <strong>round-and-share obligation</strong> on <code>contribution.responsible_membership_id</code>:</p>
+<ul>
+<li>Rounds 1-4 stay with <strong>Hana's membership 10</strong>. Leaving does not erase a debt. She still owes 880 EGP (500 principal on round 4 plus 380 in penalties).</li>
+<li>Rounds 5-12 belong to <strong>Dina's membership 12</strong>. She has paid 4 of 5 opened rounds and owes 1,060 EGP (round 9's 1,000 plus 60 in penalties).</li>
+<li>The share's <em>current</em> holder is Dina, and so is turn 10. If someone queries "who owes round 3?", the answer is Hana, because the contribution row says so -- not because of the share's current holder.</li>
+</ul>
+<p>This is Query 7's whole point: a transfer moves the future, not the past. The check "a share was transferred to a dropped member" returns 0 because Dina's membership is active.</p>
+<h3 id="6-guarantees-three-promises-one-called">6. Guarantees: three promises, one called</h3>
+<p>A guarantee names a guarantor person, a membership, and a period. When the guaranteed member misses a contribution, the guarantor can pay the contribution; the payment's method is <code>guarantor</code> and it links to the guarantee.</p>
+<table>
+<thead>
+<tr>
+<th style="text-align: right;">Guarantee</th>
+<th>Guarantor</th>
+<th>Member</th>
+<th>Status</th>
+<th>Started</th>
+<th>Note</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: right;">1</td>
+<td>Mahmoud Aly</td>
+<td>Khaled Hassan</td>
+<td>active</td>
+<td>2026-04-01</td>
+<td>"Mahmoud stands behind Khaled."</td>
+</tr>
+<tr>
+<td style="text-align: right;">2</td>
+<td>Layla Kamal</td>
+<td>Youssef Adel</td>
+<td>active</td>
+<td>2026-04-01</td>
+<td>"Layla stands behind Youssef."</td>
+</tr>
+<tr>
+<td style="text-align: right;">3</td>
+<td>Sanaa Abdel-Rahman</td>
+<td>Hana Mostafa</td>
+<td><strong>called</strong></td>
+<td>2026-04-01</td>
+<td>"Sanaa stands behind Hana; called when Hana left owing money."</td>
+</tr>
+</tbody>
+</table>
+<p>All three guarantees were used during the nine opened rounds:</p>
+<table>
+<thead>
+<tr>
+<th style="text-align: right;">Payment</th>
+<th>Date</th>
+<th>Guarantor</th>
+<th>Covers</th>
+<th style="text-align: right;">Amount</th>
+<th style="text-align: right;">Round</th>
+<th>Guarantee</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: right;">46</td>
+<td>2026-09-01</td>
+<td>Sanaa Abdel-Rahman</td>
+<td>Hana Mostafa</td>
+<td style="text-align: right;">500</td>
+<td style="text-align: right;">4</td>
+<td>3 (called)</td>
+</tr>
+<tr>
+<td style="text-align: right;">51</td>
+<td>2026-08-15</td>
+<td>Mahmoud Aly</td>
+<td>Khaled Hassan</td>
+<td style="text-align: right;">1,000</td>
+<td style="text-align: right;">5</td>
+<td>1 (active)</td>
+</tr>
+<tr>
+<td style="text-align: right;">77</td>
+<td>2026-11-20</td>
+<td>Layla Kamal</td>
+<td>Youssef Adel</td>
+<td style="text-align: right;">1,000</td>
+<td style="text-align: right;">7</td>
+<td>2 (active)</td>
+</tr>
+</tbody>
+</table>
+<pre><code class="language-mermaid">sequenceDiagram
+    autonumber
+    participant H as Hana (membership 10)
+    participant S as Sanaa (organizer and guarantor)
+    participant DB as Database
+    participant D as Dina (new holder of share 10)
+    H-&gt;&gt;DB: drops out on 2026-08-01, round 4 still unpaid
+    Note over H,S: guarantee 3 is called
+    S-&gt;&gt;DB: payment 500 EGP for Hana's round 4 (method=guarantor, guarantee_id=3)
+    DB--&gt;&gt;H: balance becomes 880 EGP: 500 principal + 380 penalty
+    D-&gt;&gt;DB: transfer of share 10, membership 12, joined 2026-08-01
+    DB--&gt;&gt;D: rounds 5-12 and turn 10 now belong to Dina
+    Note over DB: Query 6 shows the guarantee exposure, and Query 7 shows the trail
+</code></pre>
+<p>The called guarantee did not erase Hana's debt: Sanaa covered 500 of round 4, and Hana still owes the rest. That is deliberate: a guarantor reduces the loss; it does not make the ledger disappear.</p>
+<h3 id="7-follow-the-money-pot-funding-per-round">7. Follow the money: pot funding per round</h3>
+<p>The pot is fixed at 12,000 EGP (12 shares x 1,000). The organizer pays the full pot even when the month's collections fall short. Query 5 shows the gap for every round.</p>
+<pre><code class="language-mermaid">xychart-beta
+    title &quot;Circle 1: collected vs pot by round (EGP)&quot;
+    x-axis [&quot;R1&quot;, &quot;R2&quot;, &quot;R3&quot;, &quot;R4&quot;, &quot;R5&quot;, &quot;R6&quot;, &quot;R7&quot;, &quot;R8&quot;, &quot;R9&quot;]
+    y-axis &quot;EGP&quot; 0 --&gt; 13000
+    bar [12000, 12120, 12000, 11500, 12000, 11000, 11400, 9000, 4000]
+    line [12000, 12000, 12000, 12000, 12000, 12000, 12000, 12000, 12000]
+</code></pre>
+<table>
+<thead>
+<tr>
+<th style="text-align: right;">Round</th>
+<th>Due</th>
+<th>Turn holder</th>
+<th>Pot paid on</th>
+<th style="text-align: right;">Pot</th>
+<th style="text-align: right;">Collected</th>
+<th style="text-align: right;">Penalties charged</th>
+<th style="text-align: right;">Organizer cash</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: right;">1</td>
+<td>2026-04-01</td>
+<td>Ahmed Abobakr</td>
+<td>2026-04-04</td>
+<td style="text-align: right;">12,000</td>
+<td style="text-align: right;">12,000</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0</td>
+</tr>
+<tr>
+<td style="text-align: right;">2</td>
+<td>2026-05-01</td>
+<td>Tarek Nabil</td>
+<td>2026-05-04</td>
+<td style="text-align: right;">12,000</td>
+<td style="text-align: right;">12,120</td>
+<td style="text-align: right;">120</td>
+<td style="text-align: right;">+120 surplus</td>
+</tr>
+<tr>
+<td style="text-align: right;">3</td>
+<td>2026-06-01</td>
+<td>Khaled Hassan</td>
+<td>2026-06-04</td>
+<td style="text-align: right;">12,000</td>
+<td style="text-align: right;">12,000</td>
+<td style="text-align: right;">130</td>
+<td style="text-align: right;">0</td>
+</tr>
+<tr>
+<td style="text-align: right;">4</td>
+<td>2026-07-01</td>
+<td>Fatma Ibrahim</td>
+<td>2026-07-04</td>
+<td style="text-align: right;">12,000</td>
+<td style="text-align: right;">11,500</td>
+<td style="text-align: right;">370</td>
+<td style="text-align: right;"><strong>-500</strong></td>
+</tr>
+<tr>
+<td style="text-align: right;">5</td>
+<td>2026-08-01</td>
+<td>Karim Fouad</td>
+<td>2026-08-04</td>
+<td style="text-align: right;">12,000</td>
+<td style="text-align: right;">12,000</td>
+<td style="text-align: right;">140</td>
+<td style="text-align: right;">0</td>
+</tr>
+<tr>
+<td style="text-align: right;">6</td>
+<td>2026-09-01</td>
+<td>Nourhan Samir</td>
+<td>2026-09-04</td>
+<td style="text-align: right;">12,000</td>
+<td style="text-align: right;">11,000</td>
+<td style="text-align: right;">320</td>
+<td style="text-align: right;"><strong>-1,000</strong></td>
+</tr>
+<tr>
+<td style="text-align: right;">7</td>
+<td>2026-10-01</td>
+<td>Omar Farouk</td>
+<td>2026-10-04</td>
+<td style="text-align: right;">12,000</td>
+<td style="text-align: right;">11,400</td>
+<td style="text-align: right;">490</td>
+<td style="text-align: right;"><strong>-600</strong></td>
+</tr>
+<tr>
+<td style="text-align: right;">8</td>
+<td>2026-11-01</td>
+<td>Salma Mahdy</td>
+<td>2026-11-04</td>
+<td style="text-align: right;">12,000</td>
+<td style="text-align: right;">9,000</td>
+<td style="text-align: right;">990</td>
+<td style="text-align: right;"><strong>-3,000</strong></td>
+</tr>
+<tr>
+<td style="text-align: right;">9</td>
+<td>2026-12-01</td>
+<td>Mona El-Sayed</td>
+<td>not yet</td>
+<td style="text-align: right;">12,000</td>
+<td style="text-align: right;">4,000</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;"><strong>-8,000 so far</strong></td>
+</tr>
+<tr>
+<td style="text-align: right;">10-12</td>
+<td>2027-01-01 .. 2027-03-01</td>
+<td>Dina, Youssef, Karim</td>
+<td>--</td>
+<td style="text-align: right;">12,000 each</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">scheduled</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Close read of the table:</strong></p>
+<ul>
+<li>Four closed rounds were short of the 12,000 pot: rounds 4, 6, 7 and 8. The organizer covered <strong>500 + 1,000 + 600 + 3,000 = 5,100 EGP</strong>. This is invisible in a notebook that only writes "pot paid".</li>
+<li>Penalties are a separate stream. Closed rounds 1-8 charged <strong>2,560 EGP</strong> (round 9 has none yet); 150 EGP was waived, so 16 penalty rows exist in total for 2,710 EGP.</li>
+<li>Round 2 collected 12,120: Khaled paid 1,000 + 120 penalty in two payments (2026-05-13 and 2026-05-17), the only two-payment contribution besides Fatma's round 6 (600 + 400).</li>
+<li><strong>Nourhan's waiver:</strong> round 2, 150 EGP, reason "First offence; waived by the organizer after Nourhan paid immediately." The row stays in the table with <code>waived = 1</code> and a reason; nothing is deleted.</li>
+<li><strong>How collected is counted:</strong> <code>v_pot_round.collected</code> sums every payment linked to the round's contributions, including late payments and guarantor payments posted after the payout date (for example, Sanaa's 500 EGP for Hana's round 4 on 2026-09-01). The shortfall column therefore compares the pot with total money collected on that round's contributions by the as-of date, which is the definition Query 5 uses.</li>
+</ul>
+<h3 id="8-one-members-statement-tarek-nabil-query-8">8. One member's statement: Tarek Nabil (Query 8)</h3>
+<p>Tarek holds share 9. Thanks to swap 1 he received the <strong>round 2 pot of 12,000 EGP on 2026-05-04</strong> -- early in the cycle. Six months later he is the member with the largest balance in the circle. Query 8 is his round-by-round statement for <strong>circle 1</strong>:</p>
+<table>
+<thead>
+<tr>
+<th style="text-align: right;">Round</th>
+<th>Due date</th>
+<th style="text-align: right;">Due</th>
+<th style="text-align: right;">Paid</th>
+<th style="text-align: right;">Penalties</th>
+<th style="text-align: right;">Balance after round</th>
+<th style="text-align: right;">Running balance</th>
+<th>Payments</th>
+<th>Penalty note</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: right;">1</td>
+<td>2026-04-01</td>
+<td style="text-align: right;">1,000</td>
+<td style="text-align: right;">1,000</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0</td>
+<td>2026-04-01, 1,000</td>
+<td>--</td>
+</tr>
+<tr>
+<td style="text-align: right;">2</td>
+<td>2026-05-01</td>
+<td style="text-align: right;">1,000</td>
+<td style="text-align: right;">1,000</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0</td>
+<td>2026-04-29, 1,000</td>
+<td>--</td>
+</tr>
+<tr>
+<td style="text-align: right;">3</td>
+<td>2026-06-01</td>
+<td style="text-align: right;">1,000</td>
+<td style="text-align: right;">1,000</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0</td>
+<td>2026-05-30, 1,000</td>
+<td>--</td>
+</tr>
+<tr>
+<td style="text-align: right;">4</td>
+<td>2026-07-01</td>
+<td style="text-align: right;">1,000</td>
+<td style="text-align: right;">1,000</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0</td>
+<td>2026-06-29, 1,000</td>
+<td>--</td>
+</tr>
+<tr>
+<td style="text-align: right;">5</td>
+<td>2026-08-01</td>
+<td style="text-align: right;">1,000</td>
+<td style="text-align: right;">1,000</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0</td>
+<td>2026-07-30, 1,000</td>
+<td>--</td>
+</tr>
+<tr>
+<td style="text-align: right;">6</td>
+<td>2026-09-01</td>
+<td style="text-align: right;">1,000</td>
+<td style="text-align: right;">1,000</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0</td>
+<td>2026-08-30, 1,000</td>
+<td>--</td>
+</tr>
+<tr>
+<td style="text-align: right;">7</td>
+<td>2026-10-01</td>
+<td style="text-align: right;">1,000</td>
+<td style="text-align: right;">400</td>
+<td style="text-align: right;">190</td>
+<td style="text-align: right;">790</td>
+<td style="text-align: right;">790</td>
+<td>2026-10-20, 400</td>
+<td>Late payment (19 days)</td>
+</tr>
+<tr>
+<td style="text-align: right;">8</td>
+<td>2026-11-01</td>
+<td style="text-align: right;">1,000</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">300</td>
+<td style="text-align: right;">1,300</td>
+<td style="text-align: right;">2,090</td>
+<td>--</td>
+<td>Round closed unpaid (30 days)</td>
+</tr>
+<tr>
+<td style="text-align: right;">9</td>
+<td>2026-12-01</td>
+<td style="text-align: right;">1,000</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">1,000</td>
+<td style="text-align: right;"><strong>3,090</strong></td>
+<td>--</td>
+<td>--</td>
+</tr>
+</tbody>
+</table>
+<p>How to read it:</p>
+<ul>
+<li>Rounds 1-6: paid early or on time, balance stays 0. Tarek paid each round a day or two <strong>before</strong> the due date.</li>
+<li>Round 7: he paid 400 on 2026-10-20, 19 days late; the penalty is 10 x 19 = 190, and 600 of the contribution is still unpaid. Balance after round 7: 600 + 190 = <strong>790</strong>.</li>
+<li>Round 8: still unpaid when the round closed, 30 days late -&gt; penalty 300; balance grows to 790 + 1,000 + 300 = <strong>2,090</strong>.</li>
+<li>Round 9: 1,000 due on 2026-12-01, not paid by the as-of date; balance <strong>3,090</strong>.</li>
+<li>Net position: Tarek received 12,000 and has paid 6,400 in contributions plus 490 in penalties -&gt; <code>12,000 + 6,400 - 9,490 =</code> <strong>8,910 EGP</strong> in his favour -- even though he still owes 3,090. This is exactly why Query 1 exists: <strong>taking the pot is not the same as being square.</strong></li>
+</ul>
+<p><strong>The bug this statement exposed (P11).</strong> The first version of Query 8 filtered only on <code>responsible_person_id = 9</code>, not on a circle. Tarek is a member of seven circles in the 422-circle book, so the statement merged rounds from seven circles, repeated round numbers and summed running balances across them -- ending at a meaningless <strong>6,350</strong>. Adding <code>AND b.circle_id = 1</code> gives the nine rows above and the true 3,090 EGP balance. It is logged as P11 in <a href="problems.html"><code>06-problems-faced.md</code></a>: a query that looks right on one person can silently mix scopes.</p>
+<h3 id="9-today-round-9-in-progress-query-12">9. Today: round 9 in progress (Query 12)</h3>
+<p>The as-of date is 2026-12-09. Round 9 was due on 2026-12-01 and is still collecting: <strong>4 of 12 shares paid (4,000 of 12,000 EGP)</strong>, 8 overdue. The round 9 pot belongs to <strong>Mona El-Sayed</strong> via swap 1.</p>
+<table>
+<thead>
+<tr>
+<th>State</th>
+<th style="text-align: right;">Shares</th>
+<th>Members</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>PAID</strong> (4)</td>
+<td style="text-align: right;">1, 2, 8, 12</td>
+<td>Ahmed Abobakr, Mona El-Sayed, Salma Mahdy, Karim Fouad (share 12)</td>
+</tr>
+<tr>
+<td><strong>OVERDUE</strong> (8)</td>
+<td style="text-align: right;">3, 4, 5, 6, 7, 9, 10, 11</td>
+<td>Khaled Hassan, Fatma Ibrahim, Youssef Adel, Nourhan Samir, Omar Farouk, Tarek Nabil, Dina Rashad, Karim Fouad (share 11)</td>
+</tr>
+</tbody>
+</table>
+<p>Who is exposed right now? The 15,540 EGP outstanding is spread across nine memberships: Tarek 3,090, Youssef 2,600, Khaled 2,520, Karim 2,370, Dina 1,060, Fatma 1,020, Nourhan 1,000, Omar 1,000 and Hana 880. Three members (Ahmed, Mona, Salma) are square. If every overdue share pays before the next round opens, round 9 collects its full 12,000 and the organizer covers nothing this month.</p>
+<h3 id="10-what-the-story-proves-about-the-model">10. What the story proves about the model</h3>
+<table>
+<thead>
+<tr>
+<th>Story event</th>
+<th>Rule it exercises</th>
+<th>Where it is enforced or proved</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Swap 2 (Karim needs an early pot)</td>
+<td>History is kept; the pot follows the current turn share</td>
+<td><code>turn.original_share_id</code>, <code>turn.current_share_id</code>, 142 swap rows; Query 3</td>
+</tr>
+<tr>
+<td>Hana leaves after round 4</td>
+<td>A transfer moves the future, not the past</td>
+<td><code>contribution.responsible_membership_id</code>; Query 7; check "a share was transferred to a dropped member"</td>
+</tr>
+<tr>
+<td>Dina takes share 10 and turn 10</td>
+<td>One current holder per share; one turn per share</td>
+<td><code>share.current_membership_id</code>, <code>UNIQUE (circle_id, share_no)</code>, "two turns point at the same share" check</td>
+</tr>
+<tr>
+<td>Hana's guarantee is called</td>
+<td>A guarantee links a guarantor to a membership; payment records the guarantee</td>
+<td><code>guarantee</code> (status = called), <code>payment.guarantee_id</code>, <code>payment.method = 'guarantor'</code>; Query 6</td>
+</tr>
+<tr>
+<td>Organizer covers 5,100 EGP</td>
+<td>The pot is paid in full even when collections fall short</td>
+<td><code>payout.amount = round.pot_amount</code> trigger; Query 5 (<code>shortfall_vs_pot</code>)</td>
+</tr>
+<tr>
+<td>Tarek pays 400 late in round 7</td>
+<td>Penalties accrue per late day, on principal only</td>
+<td><code>penalty</code> rows, <code>trg_penalty_*</code>, Query 10; balance view keeps penalty separate</td>
+</tr>
+<tr>
+<td>Nourhan's 150 EGP penalty is waived</td>
+<td>Nothing is deleted; a waiver keeps the row and a reason</td>
+<td><code>penalty.waived = 1</code>, <code>penalty.reason</code>; Query 10</td>
+</tr>
+<tr>
+<td>Karim holds shares 11 and 12</td>
+<td>A person is not a share; memberships and shares are separate</td>
+<td><code>membership</code> 1:N <code>share</code>, <code>contribution</code> per share; Query 9</td>
+</tr>
+<tr>
+<td>Round 9 is half collected</td>
+<td>"Current" is a parameter, not a hard-coded assumption</td>
+<td><code>:as_of = 2026-12-09</code>; round 9 status = collecting; Query 12</td>
+</tr>
+<tr>
+<td>Tarek took the pot and still owes</td>
+<td>Receiving a pot and paying contributions are different facts</td>
+<td><code>payout</code> vs <code>contribution</code>/<code>payment</code>; Query 1; Q8 statement</td>
+</tr>
+</tbody>
+</table>
+<p>Ten integrity checks in Query 11 return <strong>0 violations</strong> on this book, including after the swaps, the transfer, the waived penalty and the three guarantee payments.</p>
+<h3 id="11-reproduce-every-number">11. Reproduce every number</h3>
+<pre><code class="language-bash"># rebuild the database from the deterministic seed
+./tools/run_all.sh
+
+# the twelve proof queries, including Q3, Q5, Q7, Q8 and Q12
+sqlite3 gam3eya.db &lt; sql/04_queries.sql
+
+# one circle, one statement (the fixed Q8 query)
+sqlite3 -header -column gam3eya.db &quot;
+  SELECT b.round_no, b.due_date, b.amount_due, b.amount_paid, b.penalty_total, b.balance,
+         SUM(b.balance) OVER (ORDER BY b.round_no) AS running_balance
+  FROM v_contribution_balance b
+  WHERE b.responsible_person_id = 9 AND b.circle_id = 1
+  ORDER BY b.round_no;&quot;
+</code></pre>
+<p>In the browser, open the <a href="https://github.com/Ahmedbakr78/gam3eya-information-modeling/blob/main/site/app.html">ledger app</a>: the <strong>Members</strong> view shows these twelve balances, <strong>Rounds &amp; turns</strong> shows the swap log and live order, <strong>Guarantees</strong> shows the called guarantee, <strong>Statements</strong> reproduces Tarek's ledger with the running total, and <strong>Proofs</strong> runs Q1-Q4 plus the ten checks against the same schema.</p>
+<hr />
+<p><strong>Related documents:</strong> <a href="queries.html">Query results</a> · <a href="problems.html">Problems faced</a> · <a href="data-dictionary.html">Data dictionary</a> · <a href="system-design.html">System design</a> · <a href="model.html">Solution document</a> · <a href="index.html">Defense guide</a></p></article></div>
+  </main>
+
+  <footer class="site-footer">
+    <nav class="footer-pages" aria-label="All pages">
+      <a href="index.html">Home</a>
+      <a href="model.html">Model</a>
+      <a href="database.html">Database</a>
+      <a href="queries.html">Queries</a>
+      <a href="problems.html">Problems</a>
+      <a href="architecture.html">Architecture</a>
+      <a href="system-design.html">System design</a>
+      <a href="data-dictionary.html">Data dictionary</a>
+      <a href="story.html">Circle 1 story</a>
+      <a href="defense.html">Defense guide</a>
+      <a href="app.html">Ledger app</a>
+      <a href="about.html">About</a>
+    </nav>
+    <div class="footer-bottom">
+      <span>© 2026 Ahmed Abobakr · Information Modeling project · <a href="https://github.com/Ahmedbakr78/gam3eya-information-modeling/blob/main/LICENSE" target="_blank" rel="noopener">AGPL-3.0</a></span>
+    </div>
+  </footer>
+
+  <div class="toast-stack" id="toast-stack" aria-live="polite"></div>
+  <script src="assets/js/site.js"></script>
+  <script defer src="assets/js/vendor/mermaid.min.js"></script>
+  <script defer src="assets/js/mermaid-init.js?v=2"></script>
+</body>
+</html>

@@ -5,7 +5,7 @@ Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versio
 
 ## [1.8.0] - 2026-12-15
 
-Power edition: 11 views, 68 features, white light mode and refined dark mode.
+Power edition: 11 views, 68 features, white light mode and refined dark mode, plus the complete extra documentation set (bonus system design, data dictionary, Circle 1 story).
 
 ### Added
 
@@ -20,6 +20,9 @@ Power edition: 11 views, 68 features, white light mode and refined dark mode.
 - SPDX license headers on the first-party source files and a [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md) covering the bundled MIT components (sql.js, Mermaid).
 - [`docs/10-system-design.md`](docs/10-system-design.md): the bonus system design -- six services and their table ownership (plus the internal tables), a complete architecture diagram (every arrow labelled, direct service calls drawn), the Q2 cross-service query, four design patterns (API Gateway, Publish–Subscribe, State, Strategy), the payment flow with the payment provider and a failure table, and the role/security model -- trimmed to fit the 8-page bonus limit and published as `system-design.html`.
 - [`docs/11-data-dictionary.md`](docs/11-data-dictionary.md): every relation and column with its meaning, constraints, triggers and owner service, plus the five views and the 27 triggers grouped -- published as `data-dictionary.html`.
+- [`docs/12-story-of-circle-one.md`](docs/12-story-of-circle-one.md): Gam'eya El-Nour told through its real rows, with a timeline, swap diagram, dropout flow, guarantee sequence, pot-funding chart, cast and balance tables and Tarek's fixed statement -- published as `story.html` (the 12th built page).
+- README sections "Meet Circle 1: the story in rows", "The platform behind the book (bonus system design)" and "Data dictionary at a glance"; the topics/About section now lists the 20 real GitHub topics.
+- Site footer links to all 12 pages; the homepage gains an "extra chapters" section for the system design, data dictionary, story and architecture/defense pages; the About page counts match the files.
 - Ledger app power controls: privacy mode (`H`) that masks every amount, a compact icon-only sidebar, a silent reload from the database, and one-click diagnostics; the in-app feature list and README describe them.
 - Real screenshots of the website and app (light, dark and a 390 px phone view) in the README, and [`SUBMISSION.md`](SUBMISSION.md), a cover sheet plus one-page project summary.
 - `round.closed_on`, `payment.penalty_id` and 20 new integrity triggers (27 in total, every validation also on `UPDATE`).
@@ -47,7 +50,9 @@ Power edition: 11 views, 68 features, white light mode and refined dark mode.
   - M8: a guarantor payment must name a guarantee.
   - M9: a payment may not exceed amount due plus unwaived penalties.
   - m18: no payment predates its membership, guarantee periods contain their payments, and audit events reference real entity ids.
-- **Queries (m19):** Q1 shows charged, paid, still owed and net explicitly; Q4 groups by `person_id`; Q8 filters by `person_id`; Q10's penalty-rate comment is correct.
+- **Queries (m19):** Q1 shows charged, paid, still owed and net explicitly; Q4 groups by `person_id`; Q10's penalty-rate comment is correct.
+- **Q8 scope (P11):** Q8 filtered by `person_id` but not by circle, merging Tarek Nabil's seven circles into a 6,350 EGP running balance. It now filters by `circle_id = 1` too; the statement ends at 3,090 EGP after round 9 and the Q8 saved-output block was regenerated (README, `docs/07-query-results.md` and the Circle 1 story updated).
+- **Mermaid class diagrams (P12):** diagram source was copied with `innerHTML`, eating the `<<interface>>` stereotype; the page script now reads `textContent`, sets `data-kind`, caps class diagrams at 500 px (420 px print) and uses a tight flowchart config.
 - **App, Stage 2:** paid-out turns cannot be swapped (C4); opening a round also closes `paid_out` rounds (M4); the shortfall figure ignores penalty money (M5); creating a circle looks people up by phone first (M6); transfers exclude dropped members and `called` guarantees still count (M7/M8); the payer list is scoped to the circle and plural labels are fixed (m20).
 - **Docs, Stage 3:** the 1NF key is corrected and the 2NF step redone; five misclassified dependencies are reclassified and the non-dependency deleted; the E-R diagram gains the approver, agreer, swap-circle, second turn-share and second transfer-member links with role names and is relabelled as crow's-foot (the detailed part as logical); state diagrams match the schema enums; the backwards BCNF question is corrected; the unverified Lighthouse claim is removed; the "10 EGP/day" wording now says the circle's rate (5, 10 or 15); duplicated relationship sentences removed; example rows use real receipts and dates; a "Sources and tools used" section is added; "one circle = one cycle" is stated as assumption 15; every query-result figure is regenerated.
 

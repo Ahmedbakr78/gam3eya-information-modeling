@@ -54,13 +54,16 @@ This project models that business end to end -- **14 relations in 3NF**, a runna
 - [What a balance means](#what-a-balance-means)
 - [The decisions that make the model work](#the-decisions-that-make-the-model-work)
 - [The data is deliberately messy](#the-data-is-deliberately-messy)
+- [Meet Circle 1: the story in rows](#meet-circle-1-the-story-in-rows)
 - [Twelve queries: four required, eight extra](#twelve-queries-four-required-eight-extra)
 - [Normalization, in one picture](#normalization-in-one-picture)
 - [The interactive ledger](#the-interactive-ledger)
 - [The website](#the-website)
+- [The platform behind the book (bonus system design)](#the-platform-behind-the-book-bonus-system-design)
 - [A reading path for every visitor](#a-reading-path-for-every-visitor)
 - [Quick start](#quick-start)
 - [Repository map](#repository-map)
+- [Data dictionary at a glance](#data-dictionary-at-a-glance)
 - [Documentation index](#documentation-index)
 - [Verification](#verification)
 - [Problems faced](#problems-faced)
@@ -90,7 +93,7 @@ A complete information-modeling project, not a snippet: the business analysis, t
 | Question | Short answer |
 |----------|--------------|
 | **What is modeled?** | A gam'eya: people, circles, memberships, shares, transfers, turns, swaps, rounds, contributions, guarantees, payments, penalties, payouts and audit events. |
-| **How complete is it?** | 14 relations in 3NF, 27 triggers, 5 views, 102,459 seed rows, 12 queries with saved output, 11 website pages, an 11-view app with 68 features running real SQLite. |
+| **How complete is it?** | 14 relations in 3NF, 27 triggers, 5 views, 102,459 seed rows, 12 queries with saved output, a bonus 6-service system design, a data dictionary, a Circle 1 story, 12 website pages, and an 11-view app with 68 features running real SQLite. |
 | **What can I run?** | `./tools/run_all.sh` rebuilds the database and every saved proof output. `make serve` opens the website. |
 | **What do I need?** | SQLite 3 and Python 3. Nothing else at runtime. |
 | **Who is it for?** | Anyone learning or teaching information modeling, database designers curious about ROSCA domains, and developers who like small, dependency-free web apps. |
@@ -131,13 +134,13 @@ flowchart TB
     subgraph D["The database"]
         N --> DDL["SQLite DDL<br/>keys, checks, 27 triggers, 5 views"]
         DDL --> SEED["Deterministic seed<br/>102,459 rows"]
-        SEED --> DB[("gam3eya.db<br/>7.4 MB")]
+        SEED --> DB[("gam3eya.db<br/>8.0 MB")]
         DB --> P["12 proof queries<br/>10 integrity checks"]
     end
     subgraph W["The web"]
         DB --> BUNDLE["app-sql.js<br/>schema + views + sample"]
         BUNDLE --> APP["Ledger app<br/>11 views, 68 features, SQLite in the browser"]
-        P --> SITE["Website<br/>9 pages"]
+        P --> SITE["Website<br/>12 pages"]
         APP --> SITE
     end
     P --> OUT["sql/outputs<br/>schema, counts, FK check, results"]
@@ -240,7 +243,7 @@ flowchart TB
 
 ## Numbers that matter
 
-Every number below is reproducible from this repository -- counts from `sql/outputs/row_counts.txt`, sizes from the files, timings from SQLite 3.53 on the development machine.
+Every number below is reproducible from this repository -- counts from `sql/outputs/row_counts.txt` and sizes from the files on disk.
 
 **The book**
 
@@ -266,20 +269,19 @@ Every number below is reproducible from this repository -- counts from `sql/outp
 | Measure | Value |
 |---------|------:|
 | Reporting views | 5 |
-| Integrity triggers | 7 |
+| Integrity triggers | 27 |
 | Proof queries | 12 (4 required + 8 extra) |
 | Integrity checks | 10, all returning 0 |
 | Constraint attacks rejected | 42 of 42 |
 | App views | 11 |
-| Built website pages | 11 |
-| Database file | 7.4 MB |
-| Browser SQL bundle (`app-sql.js`) | 6.0 MB |
-| SQLite WebAssembly engine | 0.9 MB |
-| Saved query log | 18,808 lines / 2.3 MB |
-| Load the schema + seed + views | 0.32 s |
-| Run all 12 queries | 0.53 s |
+| Built website pages | 12 |
+| Database file | 8.0 MB |
+| Browser SQL bundle (`app-sql.js`) | 6.6 MB |
+| SQLite WebAssembly engine | 1.0 MB |
+| Saved query log | 20,902 lines / 2.8 MB |
+| Rebuild command | `./tools/run_all.sh` (a few seconds; not a benchmark) |
 
-The two timings are single runs on one machine, not benchmarks. What matters is the shape: 100,000 rows are small enough for SQLite in a tab and large enough that the full scans in the views are real.
+What matters is the shape: 100,000 rows are small enough for SQLite in a tab and large enough that the full scans in the views are real.
 
 ## How the pieces fit together
 
@@ -303,7 +305,7 @@ flowchart LR
         APPSQL["tools/export_app_sql.py"]
         BUNDLE["site/assets/js/app-sql.js<br/>schema · views · sample"]
         BUILD["tools/build_site.py"]
-        SITE["site/*.html<br/>10 pages"]
+        SITE["site/*.html<br/>12 pages"]
         APP["app.html<br/>interactive ledger"]
     end
     GEN --> SEED
@@ -527,10 +529,10 @@ The sample story is not a happy path. It has 422 circles, 2,010 people and 3,800
 | Dropout + replacement | Hana left after round 4; Dina took share 10 | Query 7 |
 | Old arrears stay with the leaver | Hana owes rounds 1-4; Dina owes 5-9 | Query 2 |
 | Guarantor covers a late payer | Mahmoud paid Khaled's round 5; Layla paid Youssef's round 7 | Queries 6, 10 |
-| Partial payment | Fatma paid 600 + 400 for one contribution | Query 8 |
+| Partial payment | Fatma paid 600 + 400 for round 6; Tarek paid 400 of 1,000 for round 7 | Statements view, Query 8 |
 | Waived penalty | Nourhan's 150 EGP penalty, waived with a reason | Query 10 |
 | Penalty-only debt | Khaled paid his whole contribution but owes a 30 EGP penalty | Query 2 |
-| Member received the pot and still owes | Tarek took round 2 and is 6,350 EGP behind | Queries 1, 8 |
+| Member received the pot and still owes | Tarek took round 2 and is 3,090 EGP behind | Queries 1, 8 |
 | Organizer covered short months | 5,100 EGP across four closed rounds | Query 5 |
 | A person in several circles and roles | Ahmed is a member of 7 circles; Sanaa organizes 7 and is a member of others | Query 2 |
 
@@ -549,6 +551,71 @@ Row counts in the seed:
 | `share_transfer` | 105 | `audit_event` | 253 |
 | | | **total** | **102,459** |
 
+## Meet Circle 1: the story in rows
+
+The sharpest data in the book is **Gam'eya El-Nour** (`circle_id = 1`), a 12-share circle organized by Sanaa Abdel-Rahman. The full narrative -- with diagrams, all thirteen membership balances, the guarantee sequence, the pot-funding chart and the statement bug it exposed -- is in [`docs/12-story-of-circle-one.md`](docs/12-story-of-circle-one.md) and on the site at [`story.html`](site/story.html). The short version:
+
+| Fact | Value |
+|------|-------|
+| Circle / organizer | Gam'eya El-Nour / Sanaa Abdel-Rahman |
+| Monthly contribution / late penalty | 1,000 EGP per share / 10 EGP per late day |
+| Started / status | 2026-04-01 / active |
+| People / memberships / shares | 12 / 13 / 12 (Karim Fouad holds shares 11 and 12) |
+| Rounds opened | 9 (round 9 collecting on 2026-12-09); rounds 1-8 paid out, 96,000 EGP |
+| Collected for rounds 1-9 | 95,020 EGP in 98 payments (85 bank transfer, 8 cash, 2 wallet, 3 guarantor) |
+| Penalties | 16 rows, 2,710 EGP; 150 EGP waived, 2,560 EGP charged |
+| Organizer cash covered | 5,100 EGP across rounds 4, 6, 7 and 8 |
+| Outstanding / due / paid | 15,540 / 108,000 / 95,020 EGP; the books add up: 108,000 - 95,020 + 2,560 = 15,540 |
+
+```mermaid
+flowchart LR
+    T0["2026-04-01<br/>round 1 opens"] --> T1["2026-04-04<br/>pot 12,000 to Ahmed"]
+    T1 --> T2["2026-04-20<br/>swap 1: turns 2 and 9"]
+    T2 --> T3["2026-05-04<br/>pot 12,000 to Tarek"]
+    T3 --> T4["2026-07-15<br/>swap 2: turns 5 and 11"]
+    T4 --> T5["2026-08-01<br/>Hana leaves; Dina takes share 10"]
+    T5 --> T6["2026-08-04<br/>pot 12,000 to Karim"]
+    T6 --> T7["2026-09-01<br/>Hana's guarantee called<br/>Sanaa pays 500 for round 4"]
+    T7 --> T8["2026-11-04<br/>pot 12,000 to Salma"]
+    T8 --> T9["2026-12-01<br/>round 9 due -- collecting<br/>4 of 12 paid"]
+    T9 --> T10["2027-01-01 to 2027-03-01<br/>rounds 10, 11, 12 scheduled"]
+```
+
+**Five events that shaped the circle**
+
+| Event | Date | What the rows record | Queries |
+|-------|------|----------------------|---------|
+| Swap 1 | 2026-04-20 | Turns 2 and 9: "Mona and Tarek agreed to exchange turns." Tarek took the round 2 pot (2026-05-04); Mona's share 2 now has turn 9 | Q3 |
+| Swap 2 | 2026-07-15 | Turns 5 and 11: "Karim needed an earlier pot for a workshop; Youssef accepted the later turn." Karim took round 5 (2026-08-04); Youssef takes round 11 | Q3 |
+| Dropout + replacement | 2026-08-01 | Hana Mostafa (membership 10) left after round 4; Dina Rashad (membership 12) took share 10, turn 10 and rounds 5-12. Hana still owes 880 EGP; Dina owes 1,060 EGP | Q7, Q2 |
+| Called guarantee | 2026-09-01 | Sanaa's guarantee for Hana is `called`; payment 46 pays 500 EGP toward Hana's round 4 as `method = 'guarantor'`; Hana's remaining 880 EGP is still hers | Q6 |
+| Round 9 today | 2026-12-09 | 4 of 12 shares paid (4,000 of 12,000); 8 overdue; pot belongs to Mona via swap 1 | Q12 |
+
+**Pot funding, round by round**
+
+| Round | Turn holder | Due | Pot paid | Collected | Organizer cash |
+|------:|-------------|-----|---------:|----------:|---------------:|
+| 1 | Ahmed Abobakr | 2026-04-01 | 12,000 | 12,000 | 0 |
+| 2 | Tarek Nabil | 2026-05-01 | 12,000 | 12,120 | +120 surplus |
+| 3 | Khaled Hassan | 2026-06-01 | 12,000 | 12,000 | 0 |
+| 4 | Fatma Ibrahim | 2026-07-01 | 12,000 | 11,500 | **-500** |
+| 5 | Karim Fouad | 2026-08-01 | 12,000 | 12,000 | 0 |
+| 6 | Nourhan Samir | 2026-09-01 | 12,000 | 11,000 | **-1,000** |
+| 7 | Omar Farouk | 2026-10-01 | 12,000 | 11,400 | **-600** |
+| 8 | Salma Mahdy | 2026-11-01 | 12,000 | 9,000 | **-3,000** |
+| 9 | Mona El-Sayed | 2026-12-01 | not yet | 4,000 | **-8,000 so far** |
+
+**Tarek's fixed statement (Q8, circle 1 only):** he took the 12,000 EGP pot in round 2, paid rounds 1-6 on time, paid 400 of round 7 (19 days late, penalty 190), paid nothing in round 8 (penalty 300) or round 9 by the as-of date, and ends at **3,090 EGP** behind. Query 8 originally filtered only on `person_id`, merging Tarek's seven circles into a 6,350 EGP running balance; the circle filter is the fix logged as P11 in [`docs/06-problems-faced.md`](docs/06-problems-faced.md).
+
+| Round | Due | Paid | Penalties | Balance after | Running balance |
+|------:|----:|-----:|----------:|--------------:|----------------:|
+| 1-6 | 6,000 | 6,000 | 0 | 0 | 0 |
+| 7 | 1,000 | 400 | 190 | 790 | 790 |
+| 8 | 1,000 | 0 | 300 | 1,300 | 2,090 |
+| 9 | 1,000 | 0 | 0 | 1,000 | **3,090** |
+
+**All twelve balances at a glance:** Tarek 3,090 · Youssef 2,600 · Khaled 2,520 · Karim 2,370 · Dina 1,060 · Fatma 1,020 · Nourhan 1,000 · Omar 1,000 · Hana 880 · Ahmed 0 · Mona 0 · Salma 0. Total **15,540 EGP**.
+
 ## Twelve queries: four required, eight extra
 
 | # | Question | Required | Headline answer |
@@ -560,7 +627,7 @@ Row counts in the seed:
 | 5 | Is each round's pot funded? | extra | Rounds 4, 6, 7, 8 short by 5,100 EGP in total |
 | 6 | Guarantor exposure | extra | 144 guarantees, 32,600 EGP already covered |
 | 7 | Dropout / replacement trail | extra | 105 transfers; Hana kept 4 rounds, Dina took 5 |
-| 8 | One member's full statement | extra | Tarek: running balance ends at 6,350 |
+| 8 | One member's full statement (circle 1) | extra | Tarek: pot in round 2, running balance ends at 3,090 after round 9 |
 | 9 | Members with more than one share | extra | 27 members; Karim holds shares 11 and 12 |
 | 10 | Penalty ledger + accruing penalties | extra | 7,886 penalties, 819 waived |
 | 11 | Integrity checks | extra | All 10 checks: 0 violations |
@@ -706,9 +773,11 @@ flowchart TD
     HOME --> ARCH["architecture.html<br/>data-flow diagrams"]
     HOME --> SYS["system-design.html<br/>services · patterns · security"]
     HOME --> DICT["data-dictionary.html<br/>every column explained"]
+    HOME --> STORY["story.html<br/>Circle 1 in rows + diagrams"]
     HOME --> DEFENSE["defense.html<br/>Q&A + change drill"]
     HOME --> ABOUT["about.html<br/>tools · credits · license"]
 ```
+The site has **12 pages**, all reachable from the footer on every page.
 
 | Page | Content |
 |------|---------|
@@ -716,15 +785,56 @@ flowchart TD
 | `model.html` | The whole solution document |
 | `database.html` | E-R, logical model and normalization |
 | `queries.html` | All twelve query results |
-| `problems.html` | The problems log |
+| `problems.html` | The problems log (13 entries) |
 | `app.html` | The interactive ledger |
 | `architecture.html` | Data flow, build pipeline, payment sequence and lifecycle diagrams |
 | `system-design.html` | Bonus system design: six services, patterns, critical flow and security |
 | `data-dictionary.html` | Every relation and column, the five views and the 27 triggers grouped |
+| `story.html` | The Circle 1 story: cast, swaps, dropout, guarantees, pot funding and Tarek's statement |
 | `defense.html` | Expected discussion questions with answers and the change drill |
 | `about.html` | About, tools, credits, topics and license |
 
 It is generated by [`tools/build_site.py`](tools/build_site.py) from the Markdown documents plus a shared layout, so the site cannot drift from the deliverables. The deployment workflow is in [`.github/workflows/pages.yml`](.github/workflows/pages.yml).
+
+## The platform behind the book (bonus system design)
+
+The 14 relations describe one circle's book. The bonus system design ([`docs/10-system-design.md`](docs/10-system-design.md), [`system-design.html`](site/system-design.html), 8 printed pages) splits the same model into **six services** with clear ownership: each of the 14 relations has exactly one writing service, every service has its own database, and services talk through a broker. Four patterns carry the design -- two architectural and two object-oriented:
+
+| Service | Owns (sole writer) | One-line job |
+|---------|-------------------|--------------|
+| **Identity** | `person` | Every human in the book: member, organizer or guarantor |
+| **Circle** | `circle`, `membership`, `share`, `share_transfer` | Enrolment, shares, dropouts and transfers |
+| **Schedule** | `turn`, `turn_swap`, `round` | Payout order, swaps and monthly rounds |
+| **Payments** | `contribution`, `payment`, `penalty`, `payout` | Every pound in and out, and the obligations behind it |
+| **Guarantee** | `guarantee` | Who stands behind whom, for how long, and the exposure |
+| **Audit & Notification** | `audit_event` | Who changed what, and telling the right people |
+
+| Pattern | Kind | What it solves here |
+|---------|------|---------------------|
+| **API Gateway** | architectural | One door for web, mobile, organizer admin and the payment-provider webhook: OIDC check, rate limit, routing, signature check |
+| **Publish–Subscribe** | architectural | A payment fans out to statements, audit, guarantee exposure and notifications through an outbox and broker -- a dead SMS provider never blocks a payment |
+| **State** | object-oriented | A round's legal moves (`scheduled -> collecting -> paid_out -> closed`) live in a `Round` aggregate, not in scattered checks |
+| **Strategy** | object-oriented | The penalty policy (`PerDay`, `CappedPerDay`, `FlatFee`, `NoPenalty`) is chosen from circle settings behind one `PenaltyPolicy` interface |
+
+```mermaid
+flowchart LR
+    C["Web · mobile · organizer admin"] -->|"HTTPS/REST"| GW["API Gateway<br/>OIDC · rate limit · routing"]
+    GW --> ID["Identity<br/>person"]
+    GW --> CI["Circle<br/>circle · membership · share · transfer"]
+    GW --> SC["Schedule<br/>turn · turn_swap · round"]
+    GW --> PA["Payments<br/>contribution · payment · penalty · payout"]
+    GW --> GU["Guarantee<br/>guarantee"]
+    GW --> AU["Audit & Notification<br/>audit_event"]
+    ID -.->|"events"| BUS{{"Message broker"}}
+    CI -.->|"events"| BUS
+    SC -.->|"events"| BUS
+    PA -.->|"events"| BUS
+    GU -.->|"events"| BUS
+    BUS -.->|"audit · notifications · projections"| AU
+    PA -->|"charge / verify"| PSP["Payment provider"]
+```
+
+The document also includes the architecture diagram (every arrow labelled), a cross-service query (Q2 across Identity, Circle and Payments), the critical payment sequence with the provider and a failure table, and the role/security matrix (who may see what). Internal tables such as `swap_stage`, projections and the outbox are named and owned; they are not model relations.
 
 ## A reading path for every visitor
 
@@ -841,6 +951,7 @@ python3 tools/build_site.py       # rebuild the website from the docs
 │   ├── 09-defense-guide.md       # expected questions + change drill
 │   ├── 10-system-design.md       # bonus: services, patterns, flow, security
 │   ├── 11-data-dictionary.md     # every column, rule, trigger and owner
+│   ├── 12-story-of-circle-one.md # Gam'eya El-Nour told through its rows
 │   └── assets/banner.svg
 ├── sql/
 │   ├── README.md                # schema, views, queries, outputs
@@ -870,6 +981,33 @@ python3 tools/build_site.py       # rebuild the website from the docs
     └── *.html                  # built pages
 ```
 
+## Data dictionary at a glance
+
+Every relation, every column, its type, constraints, triggers and owner service is in [`docs/11-data-dictionary.md`](docs/11-data-dictionary.md) (and [`data-dictionary.html`](site/data-dictionary.html)). This is the one-screen map:
+
+| # | Relation | Owner | Sample rows | One line |
+|---|----------|-------|------------:|----------|
+| 1 | `person` | Identity | 2,010 | Any human: member, organizer or guarantor |
+| 2 | `circle` | Circle | 422 | One gam'eya: amount, penalty rate, organizer |
+| 3 | `membership` | Circle | 3,878 | A person's participation in one circle |
+| 4 | `share` | Circle | 3,800 | The rotating unit: one contribution and one turn per round |
+| 5 | `share_transfer` | Circle | 105 | Dropout/replacement event moving a share |
+| 6 | `turn` | Schedule | 3,800 | A position in the payout order (original + current share) |
+| 7 | `turn_swap` | Schedule | 142 | Immutable record of two turns exchanged, with a reason |
+| 8 | `round` | Schedule | 3,800 | One month: collection + one pot |
+| 9 | `contribution` | Payments | 36,166 | What one share owes in one round, and who owes it |
+| 10 | `guarantee` | Guarantee | 144 | A person backing a membership for a period |
+| 11 | `payment` | Payments | 36,277 | Money received against one contribution |
+| 12 | `penalty` | Payments | 7,886 | A charge on a contribution, posted or waived |
+| 13 | `payout` | Payments | 3,776 | The pot handed over for one round |
+| 14 | `audit_event` | Audit & Notification | 253 | Who changed what, when |
+| | **Total** | | **102,459** | |
+
+- **5 views** derive the numbers instead of storing them: `v_contribution_balance`, `v_member_circle_balance`, `v_turn_order`, `v_pot_round`, `v_guarantee_exposure`.
+- **27 triggers** enforce what CHECKs cannot: date validity, cross-circle consistency, payout = pot and receiver, guarantee period covering payments, penalty posting and waivers, swap side effects, audit trail.
+- **42 constraint attacks** in [`tools/test_constraints.sh`](tools/test_constraints.sh) try to break those rules and must all fail; `swap_stage` is an internal trigger buffer, not a 15th relation.
+- **10 integrity checks** in Query 11 return 0 violations on the seeded book.
+
 ## Documentation index
 
 | Document | Also on the site |
@@ -884,6 +1022,7 @@ python3 tools/build_site.py       # rebuild the website from the docs
 | [Defense guide](docs/09-defense-guide.md) | [defense.html](site/defense.html) |
 | [System design (bonus)](docs/10-system-design.md) | [system-design.html](site/system-design.html) |
 | [Data dictionary](docs/11-data-dictionary.md) | [data-dictionary.html](site/data-dictionary.html) |
+| [Circle 1 story](docs/12-story-of-circle-one.md) | [story.html](site/story.html) |
 | [About & credits](site/about.html) | [about.html](site/about.html) |
 
 Folder guides: [`docs/README.md`](docs/README.md) · [`sql/README.md`](sql/README.md) · [`sql/outputs/README.md`](sql/outputs/README.md) · [`tools/README.md`](tools/README.md) · [`site/README.md`](site/README.md) · [`site/assets/README.md`](site/assets/README.md) · [`.github/MAINTAINERS.md`](.github/MAINTAINERS.md).
@@ -907,17 +1046,19 @@ $ SELECT COUNT(*) FROM integrity checks; -- all ten checks return 0
 - **Referential integrity** -- `PRAGMA foreign_key_check` is empty after the full seed.
 - **Business integrity** -- ten cross-checks in query 11 (payout receiver vs turn holder, share/round circle, overpayment, duplicate share numbers, cross-circle membership, duplicate payout, two turns on one share, penalty from another contribution, transfer to a dropped member, self-guarantee): all zero.
 - **Constraint tests** -- `./tools/test_constraints.sh` tries 42 bad writes on a disposable copy (negative amounts, impossible dates, duplicate keys, cross-circle rows, stale transfer holder, uncovered guarantee payment); all are rejected, and the valid transfer and waiver are accepted.
-- **Browser checks** -- every page and app view loads with no console errors; all 10 pages have zero horizontal overflow from 320 px to 1280 px; the app tabs, payment form, automatic penalty, turn swap, waiver and settings were exercised in a real browser.
+- **Browser checks** -- every page and app view loads with no console errors; Mermaid diagrams render on the pages that contain them (system design, architecture, database, data dictionary, story); tables scroll inside their own box on narrow screens; the app tabs, payment form, automatic penalty, turn swap, waiver and settings were exercised in a real browser.
 - **Reproducibility** -- `tools/run_all.sh` rebuilds the database from nothing and regenerates every saved output.
 
 ## Problems faced
 
-Eleven entries in [`docs/06-problems-faced.md`](docs/06-problems-faced.md). Highlights:
+Thirteen entries in [`docs/06-problems-faced.md`](docs/06-problems-faced.md). Highlights:
 
 - A trigger rejected one bad round row, and the error surfaced three tables later (multi-row INSERTs are atomic).
 - The "original holder" of a transferred share showed the *new* holder -- current state cannot answer a historical question.
 - `.param set :as_of 2026-12-09` silently became the integer **2005** (SQL arithmetic), breaking every date comparison.
 - A member who paid late but still owed a penalty was misclassified as "overdue" -- principal and penalty were mixed in one balance.
+- Q8 filtered one member but not one circle, merging Tarek's seven circles into a meaningless 6,350 EGP balance; the circle filter gives his true **3,090 EGP** (P11).
+- Mermaid class diagrams showed "Syntax error in text" because `innerHTML` ate the `<<interface>>` stereotype; reading `textContent` and 500 px caps fixed them (P12).
 - Three problems are left **unsolved on purpose** (payout-vs-turn history, guarantee exposure over time, REAL money), each with an explanation of why.
 
 ## Surprise-change drill
@@ -982,13 +1123,13 @@ The whole component set is small: header, chips, buttons, panels, KPI cards, dat
 
 ## Performance and scale
 
-| Operation | Measured |
-|-----------|---------:|
-| Load schema + 102,459 seed rows + 5 views (SQLite 3.53) | 0.32 s |
-| Run all 12 proof queries | 0.53 s |
-| Database file | 7.4 MB |
-| Browser SQL bundle | 6.0 MB |
-| SQLite engine (WebAssembly, inlined) | 0.9 MB |
+| Artifact | Size / value |
+|----------|-------------:|
+| Database file (schema + 102,459 seed rows + 5 views) | 8.0 MB |
+| Browser SQL bundle (`app-sql.js`) | 6.6 MB |
+| SQLite engine (WebAssembly, inlined) | 1.0 MB |
+| Saved query log | 20,902 lines / 2.8 MB |
+| Proof queries | 12 (4 required + 8 extra) |
 
 Where the performance comes from:
 
@@ -1000,7 +1141,7 @@ Where the performance comes from:
 - **Targeted repaints** -- search and filters repaint the view only; they do not rebuild the 422-circle picker or the tab strip.
 - **A capped dashboard** -- circle health shows the 60 largest circles and says so.
 
-The scale ceiling is a browser tab, not the model: 100k rows fit comfortably; millions would want the server-backed database instead of the 6 MB bundle.
+The scale ceiling is a browser tab, not the model: 100k rows fit comfortably; millions would want the server-backed database instead of the 6.6 MB bundle.
 
 ## Privacy and security
 
@@ -1043,7 +1184,7 @@ Versioning follows [Semantic Versioning](https://semver.org/), and the history f
 
 | Version | Date | Summary |
 |---------|------|---------|
-| **v1.8.0** | 2026-12-15 | Power edition: 11 views and 68 features -- read-only SQL console with eight samples and CSV export, undo the last change, call and release guarantees, clean white light mode and refined dark mode, seven accents, three presets, large text, square corners, privacy mode, compact sidebar, silent reload, diagnostics, feature search, redesigned mobile pill tabs and wrapped toolbars. |
+| **v1.8.0** | 2026-12-15 | Power edition: 11 views and 68 features -- read-only SQL console with eight samples and CSV export, undo the last change, call and release guarantees, clean white light mode and refined dark mode, seven accents, three presets, large text, square corners, privacy mode, compact sidebar, silent reload, diagnostics, feature search, redesigned mobile pill tabs and wrapped toolbars. Plus the bonus system design (6 services, 4 patterns, 8 pages), the full data dictionary, the Circle 1 story, 13 logged problems, fixed Mermaid rendering and corrected query Q8. |
 | **v1.7.0** | 2026-12-13 | Ten-view edition: activity log, in-app feature inventory, proof SQL viewer, integrity checks, more controls and filters, a mobile tab strip and silent rendering. The date CHECKs are hardened, the query log is labelled and the documentation numbers are audited against the data. |
 | **v1.6.0** | 2026-12-10 | Hundred-thousand-row edition: the sample book grows to 100,327 rows across 422 circles, names stay realistic, and the live dashboard gains cash-flow, arrears-ageing, collection-quality and database-snapshot diagrams. |
 | **v1.5.0** | 2026-12-09 | Full-app edition: pot payouts, opening the next round, share transfers, guarantees, circle settings and CSV export; the feature inventory now lives inside the app. The Features and Library pages are gone. |
@@ -1100,6 +1241,12 @@ No. It is a deterministic synthetic story generated by `tools/generate_seed.py`,
 **Can I reuse the model for another ROSCA variant?**
 Yes -- the domain entities (circle, share, turn, round, contribution, payout) are generic. The README's "surprise-change drill" shows how rule changes map to schema changes.
 
+**What is the bonus system design?**
+A 6-service platform view of the same model in `docs/10-system-design.md`: service ownership of all 14 relations, architecture, a cross-service query, 4 design patterns (API Gateway, Publish–Subscribe, State, Strategy), the critical payment flow and security roles -- laid out to fit 8 printed pages.
+
+**What is the Circle 1 story?**
+A row-by-row narrative of Gam'eya El-Nour (`docs/12-story-of-circle-one.md`): two swaps, a dropout and replacement, a called guarantee, 5,100 EGP of organizer top-ups, and Tarek's fixed statement. Every figure can be reproduced with the saved queries.
+
 **Where do I start reading?**
 See the reading order above, or `docs/README.md` for the documentation map.
 
@@ -1127,29 +1274,29 @@ See the reading order above, or `docs/README.md` for the documentation map.
 
 ## Topics and tags
 
-GitHub repository topics (About section) describe what this project is. Each one maps to something real in the repository:
+GitHub repository **About** description (set on the repository):
+
+> Gam'eya (ROSCA) information model in 3NF: 14 relations, SQLite schema with 27 triggers, 102,459 sample rows, 12 proof queries, bonus system design (6 services, 4 patterns), full data dictionary, and an offline 11-view ledger app (68 features) running SQLite in the browser.
+
+**Topics** (20 -- the GitHub maximum):
 
 | Topic / tag | Why it fits | Where to look |
 |-------------|-------------|---------------|
 | `information-modeling` | The course subject: story to entity classes to relational model | `docs/01-solution-document.md` |
 | `data-modeling` | Conceptual E-R, 20 relationships, logical model | `docs/03-er-diagram.md`, `docs/04-logical-model.md` |
-| `database-design` | 14 relations, keys, checks, referential actions | `sql/01_schema.sql` |
+| `database-design` | 14 relations, keys, checks, referential actions | `sql/01_schema.sql`, `docs/11-data-dictionary.md` |
 | `entity-relationship` / `er-diagram` | Crow's-foot E-R and the hand-drawn SVG | `docs/03-er-diagram.md`, `site/src/er-core.svg` |
 | `normalization` / `3nf` | Two raw forms taken UNF -> 1NF -> 2NF -> 3NF, then all 14 relations audited | `docs/05-normalization.md` |
 | `sql` / `sqlite` | Runnable SQLite schema, 27 triggers, 5 views, 12 queries | `sql/` |
 | `sqlite-wasm` / `indexeddb` | The same database runs in the browser and persists locally | `site/assets/js/app.js` |
 | `offline-first` | No network request at runtime; works from a folder | `site/` |
-| `vanilla-js` / `web-app` | Zero framework, zero CDN, zero tracker | `site/assets/` |
-| `gam3eya` / `rosca` / `rotating-savings` / `savings-circle` | The domain: Egyptian rotating savings circles | `docs/01-solution-document.md` |
+| `vanilla-js` | Zero framework, zero CDN, zero tracker | `site/assets/` |
+| `gam3eya` / `rosca` / `rotating-savings` | The domain: Egyptian rotating savings circles | `docs/01-solution-document.md`, `docs/12-story-of-circle-one.md` |
 | `egypt` | The local institution and EGP sample data | `tools/generate_seed.py` |
-| `system-design` / `software-architecture` | Bonus: 6 services, patterns, events, security | `docs/10-system-design.md` |
-| `documentation` | Reports, E-R, problems log, defense guide | `docs/`, `README.md` |
+| `fintech` | Contributions, payouts, penalties, guarantees and audit trail | `sql/01_schema.sql` |
+| `system-design` / `software-architecture` | Bonus: 6 services, 4 patterns, events, security | `docs/10-system-design.md` |
 
-Suggested GitHub **About** text:
-
-> Gam'eya (ROSCA) information model: 14 relations in 3NF, SQLite schema, 102,459 sample rows, 12 proof queries, and an offline 11-view ledger app with 68 features running SQLite in the browser.
-
-Suggested **release tags**: `v1.0.0`, `v1.2.1`, `v1.7.0`, `v1.8.0` (see [Releases and versioning](#releases-and-versioning)).
+**Release tags:** `v1.0.0`, `v1.2.1`, `v1.7.0`, `v1.8.0` on the [releases page](https://github.com/Ahmedbakr78/gam3eya-information-modeling/releases) (see [Releases and versioning](#releases-and-versioning)).
 
 ## Community
 

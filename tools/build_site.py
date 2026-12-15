@@ -172,7 +172,7 @@ def main():
     # -- problems faced --
     problems = render_docs(["06-problems-faced.md"])
     page("problems", "Problems faced",
-         "Ten real problems from the build: cause, fix and lesson -- including three unsolved.",
+         "Thirteen real problems from the build: cause, fix and lesson -- including three unsolved.",
          doc_shell("Deliverable 03 · Problems faced", "Problems faced", "What went wrong, why, how we fixed it and what we learned -- with the unsolved ones explained instead of hidden.",
                    problems, '<a class="btn btn-secondary" href="model.html">The model</a><a class="btn btn-ghost" href="app.html">Open the app</a>'))
     built.append("problems.html")
@@ -221,6 +221,16 @@ def main():
                    dictionary, '<a class="btn btn-secondary" href="database.html">Database design</a><a class="btn btn-ghost" href="system-design.html">System design</a>'),
          MERMAID_SCRIPTS)
     built.append("data-dictionary.html")
+
+    # -- story of circle 1 --
+    story = render_docs(["12-story-of-circle-one.md"])
+    page("story", "Circle 1 story",
+         "Gam'eya El-Nour told through its real rows: cast, swaps, dropout, guarantees, pot funding and Tarek's fixed statement.",
+         doc_shell("Deep dive · Circle 1 story", "The story of Circle 1",
+                   "Twelve people, twelve shares, two swaps, one dropout, three guarantees and nine opened rounds -- Gam'eya El-Nour told through its real rows and diagrams.",
+                   story, '<a class="btn btn-secondary" href="queries.html">Query results</a><a class="btn btn-ghost" href="app.html">Open the ledger</a>'),
+         MERMAID_SCRIPTS)
+    built.append("story.html")
 
     # -- about --
     page("about", "About",
