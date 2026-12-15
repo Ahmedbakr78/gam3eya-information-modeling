@@ -1461,6 +1461,7 @@
     Array.from(document.querySelectorAll('.app-tab')).forEach(function (btn) {
       btn.setAttribute('aria-selected', String(btn.dataset.tab === prefs.view));
     });
+    centerActiveTab();
     renderView();
   }
 
@@ -2302,6 +2303,17 @@
       return '<button class="app-tab" role="tab" data-tab="' + key + '" title="' + esc(v.title) + '" aria-selected="' + (prefs.view === key) + '">' +
         icon(v.icon) + '<span>' + esc(v.title) + '</span>' + (prefs.showCounts && counts[key] != null ? '<span class="tab-count">' + counts[key] + '</span>' : '') + '</button>';
     }).join('');
+    centerActiveTab();
+  }
+
+  /* Keep the active pill visible in the mobile tab strip without animating. */
+  function centerActiveTab() {
+    var nav = document.getElementById('app-tabs');
+    if (!nav || nav.scrollWidth <= nav.clientWidth) return;
+    var active = nav.querySelector('[aria-selected="true"]');
+    if (!active) return;
+    var nr = nav.getBoundingClientRect(), ar = active.getBoundingClientRect();
+    nav.scrollLeft += (ar.left - nr.left) - (nav.clientWidth - ar.width) / 2;
   }
 
   function toolbarFor(view) {
@@ -2478,6 +2490,7 @@
       Array.from(document.querySelectorAll('.app-tab')).forEach(function (btn) {
         btn.setAttribute('aria-selected', String(btn.dataset.tab === prefs.view));
       });
+      centerActiveTab();
       renderView();
       return;
     }
