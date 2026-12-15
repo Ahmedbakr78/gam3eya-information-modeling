@@ -38,6 +38,7 @@ DOC_PAGE = {
     "06-problems-faced.md": "problems.html",
     "07-query-results.md": "queries.html",
     "10-system-design.md": "system-design.html",
+    "11-data-dictionary.md": "data-dictionary.html",
 }
 
 MERMAID_RE = re.compile(r'<pre><code class="language-mermaid">.*?</code></pre>', re.S)
@@ -210,6 +211,16 @@ def main():
                    sysdesign, '<a class="btn btn-secondary" href="database.html">Database design</a><a class="btn btn-ghost" href="architecture.html">Architecture &amp; data flow</a>'),
          MERMAID_SCRIPTS)
     built.append("system-design.html")
+
+    # -- data dictionary --
+    dictionary = render_docs(["11-data-dictionary.md"])
+    page("data-dictionary", "Data dictionary",
+         "Every relation, column, rule and owner service in the Gam'eya model.",
+         doc_shell("Reference · Data dictionary", "Data dictionary",
+                   "All 14 relations column by column: meaning, constraints, triggers and the service that owns each table.",
+                   dictionary, '<a class="btn btn-secondary" href="database.html">Database design</a><a class="btn btn-ghost" href="system-design.html">System design</a>'),
+         MERMAID_SCRIPTS)
+    built.append("data-dictionary.html")
 
     # -- about --
     page("about", "About",

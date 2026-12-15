@@ -90,7 +90,7 @@ A complete information-modeling project, not a snippet: the business analysis, t
 | Question | Short answer |
 |----------|--------------|
 | **What is modeled?** | A gam'eya: people, circles, memberships, shares, transfers, turns, swaps, rounds, contributions, guarantees, payments, penalties, payouts and audit events. |
-| **How complete is it?** | 14 relations in 3NF, 27 triggers, 5 views, 102,459 seed rows, 12 queries with saved output, 10 website pages, an 11-view app with 68 features running real SQLite. |
+| **How complete is it?** | 14 relations in 3NF, 27 triggers, 5 views, 102,459 seed rows, 12 queries with saved output, 11 website pages, an 11-view app with 68 features running real SQLite. |
 | **What can I run?** | `./tools/run_all.sh` rebuilds the database and every saved proof output. `make serve` opens the website. |
 | **What do I need?** | SQLite 3 and Python 3. Nothing else at runtime. |
 | **Who is it for?** | Anyone learning or teaching information modeling, database designers curious about ROSCA domains, and developers who like small, dependency-free web apps. |
@@ -270,8 +270,8 @@ Every number below is reproducible from this repository -- counts from `sql/outp
 | Proof queries | 12 (4 required + 8 extra) |
 | Integrity checks | 10, all returning 0 |
 | Constraint attacks rejected | 42 of 42 |
-| App views | 10 |
-| Built website pages | 10 |
+| App views | 11 |
+| Built website pages | 11 |
 | Database file | 7.4 MB |
 | Browser SQL bundle (`app-sql.js`) | 6.0 MB |
 | SQLite WebAssembly engine | 0.9 MB |
@@ -705,6 +705,7 @@ flowchart TD
     HOME --> APP["app.html<br/>interactive ledger"]
     HOME --> ARCH["architecture.html<br/>data-flow diagrams"]
     HOME --> SYS["system-design.html<br/>services · patterns · security"]
+    HOME --> DICT["data-dictionary.html<br/>every column explained"]
     HOME --> DEFENSE["defense.html<br/>Q&A + change drill"]
     HOME --> ABOUT["about.html<br/>tools · credits · license"]
 ```
@@ -719,6 +720,7 @@ flowchart TD
 | `app.html` | The interactive ledger |
 | `architecture.html` | Data flow, build pipeline, payment sequence and lifecycle diagrams |
 | `system-design.html` | Bonus system design: six services, patterns, critical flow and security |
+| `data-dictionary.html` | Every relation and column, the five views and the 27 triggers grouped |
 | `defense.html` | Expected discussion questions with answers and the change drill |
 | `about.html` | About, tools, credits, topics and license |
 
@@ -838,6 +840,7 @@ python3 tools/build_site.py       # rebuild the website from the docs
 │   ├── 08-architecture.md        # data flow, pipeline, lifecycles
 │   ├── 09-defense-guide.md       # expected questions + change drill
 │   ├── 10-system-design.md       # bonus: services, patterns, flow, security
+│   ├── 11-data-dictionary.md     # every column, rule, trigger and owner
 │   └── assets/banner.svg
 ├── sql/
 │   ├── README.md                # schema, views, queries, outputs
@@ -880,6 +883,7 @@ python3 tools/build_site.py       # rebuild the website from the docs
 | [Architecture](docs/08-architecture.md) | [architecture.html](site/architecture.html) |
 | [Defense guide](docs/09-defense-guide.md) | [defense.html](site/defense.html) |
 | [System design (bonus)](docs/10-system-design.md) | [system-design.html](site/system-design.html) |
+| [Data dictionary](docs/11-data-dictionary.md) | [data-dictionary.html](site/data-dictionary.html) |
 | [About & credits](site/about.html) | [about.html](site/about.html) |
 
 Folder guides: [`docs/README.md`](docs/README.md) · [`sql/README.md`](sql/README.md) · [`sql/outputs/README.md`](sql/outputs/README.md) · [`tools/README.md`](tools/README.md) · [`site/README.md`](site/README.md) · [`site/assets/README.md`](site/assets/README.md) · [`.github/MAINTAINERS.md`](.github/MAINTAINERS.md).

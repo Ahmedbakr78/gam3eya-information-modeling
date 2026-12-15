@@ -1,0 +1,1270 @@
+<!doctype html>
+<html lang="en" data-theme="auto">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="light dark">
+  <title>Data dictionary · Gam'eya Model</title>
+  <meta name="description" content="Every relation, column, rule and owner service in the Gam'eya model.">
+  <meta name="theme-color" content="#0e7c6b">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Gam'eya">
+  <meta name="format-detection" content="telephone=no">
+  <link rel="icon" href="assets/img/favicon.ico" sizes="any">
+  <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="assets/img/favicon-180.png">
+  <link rel="manifest" href="site.webmanifest">
+  <link rel="stylesheet" href="assets/css/style.css">
+  <script>
+    /* Set the theme before first paint so there is no flash. */
+    (function () {
+      try {
+        var t = localStorage.getItem('gam3eya.theme') || 'auto';
+        document.documentElement.dataset.theme = t;
+        var dark = t === 'dark' || (t === 'auto' && window.matchMedia &&
+          window.matchMedia('(prefers-color-scheme: dark)').matches);
+        var meta = document.querySelector('meta[name="theme-color"]');
+        if (meta) meta.setAttribute('content', dark ? '#0a0e13' : '#0e7c6b');
+      } catch (e) { /* private mode */ }
+    })();
+  </script>
+</head>
+<body data-page="data-dictionary">
+  <a class="skip-link" href="#main">Skip to content</a>
+  <div class="read-progress" id="read-progress" aria-hidden="true"></div>
+
+  <header class="site-header" id="site-header">
+    <div class="header-inner">
+      <a class="brand" href="index.html" aria-label="Gam'eya Model home">
+        <span class="brand-mark" aria-hidden="true">
+          <img src="assets/img/logo.png" alt="" width="34" height="34">
+        </span>
+        <span class="brand-text">Gam'eya <span class="brand-sub">Model</span></span>
+      </a>
+
+      <nav class="site-nav" id="site-nav" aria-label="Main">
+                <a href="index.html">Home</a>
+        <a href="model.html">Model</a>
+        <a href="database.html">Database</a>
+        <a href="queries.html">Queries</a>
+        <a href="problems.html">Problems</a>
+        <a href="app.html">Ledger app</a>
+        <a href="about.html">About</a>
+      </nav>
+
+      <div class="header-actions">
+        <button class="icon-btn theme-btn" id="theme-toggle" type="button" aria-label="Switch colour theme" title="Switch colour theme (T)">
+          <svg class="i i-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.6M12 18.9v2.6M2.5 12h2.6M18.9 12h2.6M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M18.7 5.3l-1.8 1.8M7.1 16.9l-1.8 1.8"/></svg>
+          <svg class="i i-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.2 14.5A8.5 8.5 0 0 1 9.5 3.8a8.5 8.5 0 1 0 10.7 10.7Z"/></svg>
+        </button>
+        <button class="icon-btn menu-btn" id="menu-toggle" type="button" aria-label="Open menu" aria-controls="site-nav" aria-expanded="false">
+          <svg class="i i-menu" viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 6.5h17M3.5 12h17M3.5 17.5h17"/></svg>
+          <svg class="i i-close" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 5 14 14M19 5 5 19"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main id="main">
+    <header class="doc-hero"><div class="doc-hero-inner"><span class="eyebrow">Reference · Data dictionary</span><h1>Data dictionary</h1><p>All 14 relations column by column: meaning, constraints, triggers and the service that owns each table.</p><div class="doc-actions"><a class="btn btn-secondary" href="database.html">Database design</a><a class="btn btn-ghost" href="system-design.html">System design</a></div></div></header><div class="doc-body"><article class="prose"><div class="toc">
+<ul>
+<li><a href="#the-14-relations-at-a-glance">The 14 relations at a glance</a></li>
+<li><a href="#who-owns-what">Who owns what</a></li>
+<li><a href="#how-to-read-an-entry">How to read an entry</a></li>
+<li><a href="#1-person">1. person</a></li>
+<li><a href="#2-circle">2. circle</a></li>
+<li><a href="#3-membership">3. membership</a></li>
+<li><a href="#4-share">4. share</a></li>
+<li><a href="#5-share_transfer">5. share_transfer</a></li>
+<li><a href="#6-turn">6. turn</a></li>
+<li><a href="#7-turn_swap">7. turn_swap</a></li>
+<li><a href="#8-round">8. round</a></li>
+<li><a href="#9-contribution">9. contribution</a></li>
+<li><a href="#10-guarantee">10. guarantee</a></li>
+<li><a href="#11-payment">11. payment</a></li>
+<li><a href="#12-penalty">12. penalty</a></li>
+<li><a href="#13-payout">13. payout</a></li>
+<li><a href="#14-audit_event">14. audit_event</a></li>
+<li><a href="#the-five-views">The five views</a></li>
+<li><a href="#the-27-triggers-grouped">The 27 triggers, grouped</a></li>
+<li><a href="#cross-relation-invariants">Cross-relation invariants</a></li>
+<li><a href="#naming-conventions">Naming conventions</a></li>
+<li><a href="#deliberate-non-tables">Deliberate non-tables</a></li>
+<li><a href="#reproducing-this-dictionary">Reproducing this dictionary</a></li>
+</ul>
+</div>
+<h2 id="data-dictionary">Data Dictionary</h2>
+<blockquote>
+<p>Every relation, every column, what it means and what protects it.
+This is the reference the other documents point to: the story in <a href="model.html"><code>01-solution-document.md</code></a>, the shapes in <a href="database.html"><code>03-er-diagram.md</code></a>, the keys in <a href="database.html"><code>04-logical-model.md</code></a>, the proof in <a href="database.html"><code>05-normalization.md</code></a>, and the services that own each table in <a href="system-design.html"><code>10-system-design.md</code></a>.</p>
+</blockquote>
+<p>The database is SQLite 3, so a column's type is a <em>storage class</em>, not a full domain: <code>INTEGER</code>, <code>REAL</code> and <code>TEXT</code>. Everything else -- dates, enums, ranges, cross-row rules -- is enforced by <code>CHECK</code> constraints and triggers, which is why they are listed here next to each column. Dates are ISO-8601 text (<code>YYYY-MM-DD</code>); money is <code>REAL</code> in EGP (a documented teaching choice, see assumption 12).</p>
+<h3 id="the-14-relations-at-a-glance">The 14 relations at a glance</h3>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>Relation</th>
+<th>Owner service</th>
+<th style="text-align: right;">Rows in the sample</th>
+<th>One line</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td><code>person</code></td>
+<td>Identity</td>
+<td style="text-align: right;">2,010</td>
+<td>Any human: member, organizer or guarantor.</td>
+</tr>
+<tr>
+<td>2</td>
+<td><code>circle</code></td>
+<td>Circle</td>
+<td style="text-align: right;">422</td>
+<td>One gam'eya: fixed monthly amount, pot, start date, organizer.</td>
+</tr>
+<tr>
+<td>3</td>
+<td><code>membership</code></td>
+<td>Circle</td>
+<td style="text-align: right;">3,878</td>
+<td>A person's participation in one circle.</td>
+</tr>
+<tr>
+<td>4</td>
+<td><code>share</code></td>
+<td>Circle</td>
+<td style="text-align: right;">3,800</td>
+<td>The rotating unit: one contribution per round, one turn.</td>
+</tr>
+<tr>
+<td>5</td>
+<td><code>share_transfer</code></td>
+<td>Circle</td>
+<td style="text-align: right;">105</td>
+<td>Dropout/replacement event moving a share.</td>
+</tr>
+<tr>
+<td>6</td>
+<td><code>turn</code></td>
+<td>Schedule</td>
+<td style="text-align: right;">3,800</td>
+<td>A position in the payout order.</td>
+</tr>
+<tr>
+<td>7</td>
+<td><code>turn_swap</code></td>
+<td>Schedule</td>
+<td style="text-align: right;">142</td>
+<td>Immutable record of two turns exchanged.</td>
+</tr>
+<tr>
+<td>8</td>
+<td><code>round</code></td>
+<td>Schedule</td>
+<td style="text-align: right;">3,800</td>
+<td>One month of one circle: collection + one pot.</td>
+</tr>
+<tr>
+<td>9</td>
+<td><code>contribution</code></td>
+<td>Payments</td>
+<td style="text-align: right;">36,166</td>
+<td>What one share owes in one round, and who owes it.</td>
+</tr>
+<tr>
+<td>10</td>
+<td><code>guarantee</code></td>
+<td>Guarantee</td>
+<td style="text-align: right;">144</td>
+<td>A person backing a membership for a period.</td>
+</tr>
+<tr>
+<td>11</td>
+<td><code>payment</code></td>
+<td>Payments</td>
+<td style="text-align: right;">36,277</td>
+<td>Money received against one contribution.</td>
+</tr>
+<tr>
+<td>12</td>
+<td><code>penalty</code></td>
+<td>Payments</td>
+<td style="text-align: right;">7,886</td>
+<td>A charge on a contribution, posted or waived.</td>
+</tr>
+<tr>
+<td>13</td>
+<td><code>payout</code></td>
+<td>Payments</td>
+<td style="text-align: right;">3,776</td>
+<td>The pot handed over for one round.</td>
+</tr>
+<tr>
+<td>14</td>
+<td><code>audit_event</code></td>
+<td>Audit &amp; Notification</td>
+<td style="text-align: right;">253</td>
+<td>Who changed what, when.</td>
+</tr>
+<tr>
+<td></td>
+<td><strong>total</strong></td>
+<td></td>
+<td style="text-align: right;"><strong>102,459</strong></td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<p><code>swap_stage</code> also exists in the database but is <strong>not a relation of the model</strong>: it is an empty scratch buffer used inside the swap trigger, and it is listed under <a href="#deliberate-non-tables">deliberate non-tables</a> at the end.</p>
+<h3 id="who-owns-what">Who owns what</h3>
+<pre><code class="language-mermaid">flowchart LR
+    subgraph ID[&quot;Identity&quot;]
+        P[&quot;person&quot;]
+    end
+    subgraph CI[&quot;Circle&quot;]
+        C[&quot;circle&quot;]
+        M[&quot;membership&quot;]
+        S[&quot;share&quot;]
+        ST[&quot;share_transfer&quot;]
+    end
+    subgraph SC[&quot;Schedule&quot;]
+        T[&quot;turn&quot;]
+        TS[&quot;turn_swap&quot;]
+        R[&quot;round&quot;]
+    end
+    subgraph PA[&quot;Payments&quot;]
+        CO[&quot;contribution&quot;]
+        PAY[&quot;payment&quot;]
+        PE[&quot;penalty&quot;]
+        PO[&quot;payout&quot;]
+    end
+    subgraph GU[&quot;Guarantee&quot;]
+        G[&quot;guarantee&quot;]
+    end
+    subgraph AU[&quot;Audit &amp; Notification&quot;]
+        AE[&quot;audit_event&quot;]
+    end
+</code></pre>
+<p>Every relation has exactly one owner service (the full reasoning is in <a href="system-design.html"><code>10-system-design.md</code></a> §1). In one SQLite file all 14 live together; in the service design each group is a separate database.</p>
+<h3 id="how-to-read-an-entry">How to read an entry</h3>
+<ul>
+<li><strong>PK</strong> primary key, <strong>FK</strong> foreign key, <strong>UQ</strong> unique, <strong>CK</strong> check constraint, <strong>TRG</strong> trigger.</li>
+<li><code>_id</code> columns are surrogate integer keys; <code>_on</code> columns are ISO dates; <code>happened_at</code> is the only timestamp.</li>
+<li>"Derivable" marks a column kept on purpose for a natural key or a commitment, with the trigger that keeps it honest.</li>
+</ul>
+<hr />
+<h3 id="1-person">1. person</h3>
+<p>Any human the book knows about. Roles are not stored here: an organizer is <code>circle.organizer_id</code>, a member is a <code>membership</code>, a guarantor is a <code>guarantee</code>. One person can wear all three hats.</p>
+<table>
+<thead>
+<tr>
+<th>Column</th>
+<th>Type</th>
+<th>Rules</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>person_id</code></td>
+<td>INTEGER</td>
+<td>PK</td>
+<td>Surrogate key.</td>
+</tr>
+<tr>
+<td><code>full_name</code></td>
+<td>TEXT</td>
+<td>NOT NULL, CK trimmed length 3-120</td>
+<td>Display name.</td>
+</tr>
+<tr>
+<td><code>phone</code></td>
+<td>TEXT</td>
+<td>NOT NULL, UQ, CK length &gt;= 7</td>
+<td>Natural contact key; the app looks people up by phone.</td>
+</tr>
+<tr>
+<td><code>national_id</code></td>
+<td>TEXT</td>
+<td>UQ, CK NULL or length = 14</td>
+<td>Egyptian national ID when collected; <code>NULL</code> until then.</td>
+</tr>
+<tr>
+<td><code>email</code></td>
+<td>TEXT</td>
+<td>--</td>
+<td>Optional contact.</td>
+</tr>
+<tr>
+<td><code>joined_on</code></td>
+<td>TEXT</td>
+<td>NOT NULL, default <code>date('now')</code>, CK is a date</td>
+<td>When the person entered the book.</td>
+</tr>
+</tbody>
+</table>
+<p>No trigger targets <code>person</code> directly; it is protected by its keys and by every foreign key pointing at it (<code>RESTRICT</code> on delete, so people with history cannot vanish).</p>
+<h3 id="2-circle">2. circle</h3>
+<p>One gam'eya arrangement. The organizer is a person, not a separate table.</p>
+<table>
+<thead>
+<tr>
+<th>Column</th>
+<th>Type</th>
+<th>Rules</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>circle_id</code></td>
+<td>INTEGER</td>
+<td>PK</td>
+<td>Surrogate key.</td>
+</tr>
+<tr>
+<td><code>name</code></td>
+<td>TEXT</td>
+<td>NOT NULL, UQ</td>
+<td>Natural name, e.g. <em>Gam'eya El-Nour</em>.</td>
+</tr>
+<tr>
+<td><code>monthly_contribution</code></td>
+<td>REAL</td>
+<td>NOT NULL, CK &gt; 0</td>
+<td>What one share pays per round.</td>
+</tr>
+<tr>
+<td><code>penalty_per_late_day</code></td>
+<td>REAL</td>
+<td>NOT NULL, default 0, CK &gt;= 0</td>
+<td>Late fee rate; 0 means this circle charges none.</td>
+</tr>
+<tr>
+<td><code>start_date</code></td>
+<td>TEXT</td>
+<td>NOT NULL, CK is a date</td>
+<td>First month.</td>
+</tr>
+<tr>
+<td><code>status</code></td>
+<td>TEXT</td>
+<td>NOT NULL, default <code>forming</code>, CK in (<code>forming</code>,<code>active</code>,<code>completed</code>,<code>cancelled</code>)</td>
+<td>Lifecycle.</td>
+</tr>
+<tr>
+<td><code>organizer_id</code></td>
+<td>INTEGER</td>
+<td>NOT NULL, FK -&gt; <code>person</code>, RESTRICT</td>
+<td>The person who keeps the book.</td>
+</tr>
+<tr>
+<td><code>notes</code></td>
+<td>TEXT</td>
+<td>--</td>
+<td>Free text.</td>
+</tr>
+</tbody>
+</table>
+<p>Assumption 15 lives here: <strong>one circle = one cycle</strong>. There is no separate <code>cycle</code> table; a new rotation starts as a new circle.</p>
+<h3 id="3-membership">3. membership</h3>
+<p>A person's participation in one circle. The same person in two circles is two memberships; re-entry after a dropout is a new membership reached by a share transfer, not a rejoin.</p>
+<table>
+<thead>
+<tr>
+<th>Column</th>
+<th>Type</th>
+<th>Rules</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>membership_id</code></td>
+<td>INTEGER</td>
+<td>PK</td>
+<td>Surrogate key.</td>
+</tr>
+<tr>
+<td><code>circle_id</code></td>
+<td>INTEGER</td>
+<td>NOT NULL, FK -&gt; <code>circle</code>, CASCADE</td>
+<td>The circle.</td>
+</tr>
+<tr>
+<td><code>person_id</code></td>
+<td>INTEGER</td>
+<td>NOT NULL, FK -&gt; <code>person</code>, RESTRICT</td>
+<td>The member.</td>
+</tr>
+<tr>
+<td><code>joined_on</code></td>
+<td>TEXT</td>
+<td>NOT NULL, CK is a date</td>
+<td>When they joined.</td>
+</tr>
+<tr>
+<td><code>status</code></td>
+<td>TEXT</td>
+<td>NOT NULL, default <code>active</code>, CK in (<code>active</code>,<code>dropped</code>,<code>completed</code>)</td>
+<td>Current state.</td>
+</tr>
+<tr>
+<td><code>dropped_on</code></td>
+<td>TEXT</td>
+<td>CK NULL or is a date</td>
+<td>Set only when dropped.</td>
+</tr>
+</tbody>
+</table>
+<p><code>UNIQUE (circle_id, person_id)</code> -- one membership per person per circle. <code>CHECK ((status = 'dropped') = (dropped_on IS NOT NULL))</code> -- the date and the status cannot disagree. Indexed on both foreign keys.</p>
+<h3 id="4-share">4. share</h3>
+<p>The rotating unit: one contribution per round and one turn in the order. A member can hold several shares (Karim holds two in the sample).</p>
+<table>
+<thead>
+<tr>
+<th>Column</th>
+<th>Type</th>
+<th>Rules</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>share_id</code></td>
+<td>INTEGER</td>
+<td>PK</td>
+<td>Surrogate key.</td>
+</tr>
+<tr>
+<td><code>circle_id</code></td>
+<td>INTEGER</td>
+<td>NOT NULL, FK -&gt; <code>circle</code>, CASCADE</td>
+<td>The circle. Derivable from the holder, kept for the natural key and checked by <code>trg_share_circle_match</code>.</td>
+</tr>
+<tr>
+<td><code>share_no</code></td>
+<td>INTEGER</td>
+<td>NOT NULL, CK &gt; 0</td>
+<td>Number inside the circle.</td>
+</tr>
+<tr>
+<td><code>current_membership_id</code></td>
+<td>INTEGER</td>
+<td>NOT NULL, FK -&gt; <code>membership</code>, RESTRICT</td>
+<td>Who holds it today.</td>
+</tr>
+<tr>
+<td><code>holder_since</code></td>
+<td>TEXT</td>
+<td>NOT NULL, CK is a date</td>
+<td>Since when.</td>
+</tr>
+</tbody>
+</table>
+<p><code>UNIQUE (circle_id, share_no)</code>. Trigger <code>trg_share_circle_match</code> (+<code>_upd</code>) keeps <code>circle_id</code> equal to the holder's circle.</p>
+<h3 id="5-share_transfer">5. share_transfer</h3>
+<p>The dropout/replacement event. Old obligations do not move with the share: contributions opened before the transfer keep their <code>responsible_membership_id</code>.</p>
+<table>
+<thead>
+<tr>
+<th>Column</th>
+<th>Type</th>
+<th>Rules</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>transfer_id</code></td>
+<td>INTEGER</td>
+<td>PK</td>
+<td>Surrogate key.</td>
+</tr>
+<tr>
+<td><code>share_id</code></td>
+<td>INTEGER</td>
+<td>NOT NULL, FK -&gt; <code>share</code>, CASCADE</td>
+<td>The share moved.</td>
+</tr>
+<tr>
+<td><code>from_membership_id</code></td>
+<td>INTEGER</td>
+<td>NOT NULL, FK -&gt; <code>membership</code>, RESTRICT</td>
+<td>The leaver.</td>
+</tr>
+<tr>
+<td><code>to_membership_id</code></td>
+<td>INTEGER</td>
+<td>NOT NULL, FK -&gt; <code>membership</code>, RESTRICT</td>
+<td>The replacement.</td>
+</tr>
+<tr>
+<td><code>transferred_on</code></td>
+<td>TEXT</td>
+<td>NOT NULL, CK is a date</td>
+<td>Effective date.</td>
+</tr>
+<tr>
+<td><code>reason</code></td>
+<td>TEXT</td>
+<td>NOT NULL</td>
+<td>Why, in words.</td>
+</tr>
+<tr>
+<td><code>approved_by_id</code></td>
+<td>INTEGER</td>
+<td>NOT NULL, FK -&gt; <code>person</code>, RESTRICT</td>
+<td>Who approved it.</td>
+</tr>
+</tbody>
+</table>
+<p><code>CHECK (from_membership_id &lt;&gt; to_membership_id)</code>. <code>trg_transfer_valid</code> (+<code>_upd</code>) requires the sender to be the current holder and the receiver to be an active member of the same circle; <code>trg_transfer_apply</code> moves <code>share.current_membership_id</code> afterwards.</p>
+<h3 id="6-turn">6. turn</h3>
+<p>A position in the payout order. The agreed order and the live order are stored side by side so "who goes when now" and "why" are both answerable.</p>
+<table>
+<thead>
+<tr>
+<th>Column</th>
+<th>Type</th>
+<th>Rules</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>turn_id</code></td>
+<td>INTEGER</td>
+<td>PK</td>
+<td>Surrogate key.</td>
+</tr>
+<tr>
+<td><code>circle_id</code></td>
+<td>INTEGER</td>
+<td>NOT NULL, FK -&gt; <code>circle</code>, CASCADE</td>
+<td>The circle. Derivable from both shares; kept for <code>UNIQUE</code> and checked by <code>trg_turn_circle_match</code>.</td>
+</tr>
+<tr>
+<td><code>turn_no</code></td>
+<td>INTEGER</td>
+<td>NOT NULL, CK &gt; 0</td>
+<td>1 goes first.</td>
+</tr>
+<tr>
+<td><code>original_share_id</code></td>
+<td>INTEGER</td>
+<td>NOT NULL, FK -&gt; <code>share</code>, RESTRICT</td>
+<td>The agreed order.</td>
+</tr>
+<tr>
+<td><code>current_share_id</code></td>
+<td>INTEGER</td>
+<td>NOT NULL, FK -&gt; <code>share</code>, RESTRICT</td>
+<td>The live order after swaps.</td>
+</tr>
+</tbody>
+</table>
+<p><code>UNIQUE (circle_id, turn_no)</code>. <code>trg_turn_circle_match</code> (+<code>_upd</code>) checks both shares are in the circle; <code>trg_turn_share_unique</code> stops two turns pointing at one share; <code>trg_swap_apply</code> does the exchange.</p>
+<h3 id="7-turn_swap">7. turn_swap</h3>
+<p>The immutable swap log. A swap is never edited or deleted; a swap back is a new row.</p>
+<table>
+<thead>
+<tr>
+<th>Column</th>
+<th>Type</th>
+<th>Rules</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>swap_id</code></td>
+<td>INTEGER</td>
+<td>PK</td>
+<td>Surrogate key.</td>
+</tr>
+<tr>
+<td><code>turn_a_id</code></td>
+<td>INTEGER</td>
+<td>NOT NULL, FK -&gt; <code>turn</code>, CASCADE</td>
+<td>First turn.</td>
+</tr>
+<tr>
+<td><code>turn_b_id</code></td>
+<td>INTEGER</td>
+<td>NOT NULL, FK -&gt; <code>turn</code>, CASCADE</td>
+<td>Second turn.</td>
+</tr>
+<tr>
+<td><code>swapped_on</code></td>
+<td>TEXT</td>
+<td>NOT NULL, CK is a date</td>
+<td>When agreed.</td>
+</tr>
+<tr>
+<td><code>reason</code></td>
+<td>TEXT</td>
+<td>NOT NULL</td>
+<td>Why.</td>
+</tr>
+<tr>
+<td><code>agreed_by_id</code></td>
+<td>INTEGER</td>
+<td>NOT NULL, FK -&gt; <code>person</code>, RESTRICT</td>
+<td>Who agreed.</td>
+</tr>
+</tbody>
+</table>
+<p><code>CHECK (turn_a_id &lt;&gt; turn_b_id)</code>. The circle is <strong>not</strong> stored: it is the circle of the two turns, and <code>trg_swap_same_circle</code> (+<code>_upd</code>) checks they agree. This is the C5 fix from the audit.</p>
+<h3 id="8-round">8. round</h3>
+<p>One month of one circle: it collects contributions for every share and pays one pot to one turn.</p>
+<table>
+<thead>
+<tr>
+<th>Column</th>
+<th>Type</th>
+<th>Rules</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>round_id</code></td>
+<td>INTEGER</td>
+<td>PK</td>
+<td>Surrogate key.</td>
+</tr>
+<tr>
+<td><code>circle_id</code></td>
+<td>INTEGER</td>
+<td>NOT NULL, FK -&gt; <code>circle</code>, CASCADE</td>
+<td>The circle.</td>
+</tr>
+<tr>
+<td><code>turn_id</code></td>
+<td>INTEGER</td>
+<td>NOT NULL, UQ, FK -&gt; <code>turn</code>, RESTRICT</td>
+<td>Which turn receives this month's pot.</td>
+</tr>
+<tr>
+<td><code>round_no</code></td>
+<td>INTEGER</td>
+<td>NOT NULL, CK &gt; 0</td>
+<td>Month number.</td>
+</tr>
+<tr>
+<td><code>due_date</code></td>
+<td>TEXT</td>
+<td>NOT NULL, CK is a date</td>
+<td>When contributions are due.</td>
+</tr>
+<tr>
+<td><code>pot_amount</code></td>
+<td>REAL</td>
+<td>NOT NULL, CK &gt; 0</td>
+<td>The committed pot (shares x monthly amount), even if collection is short.</td>
+</tr>
+<tr>
+<td><code>status</code></td>
+<td>TEXT</td>
+<td>NOT NULL, default <code>scheduled</code>, CK in (<code>scheduled</code>,<code>collecting</code>,<code>paid_out</code>,<code>closed</code>)</td>
+<td>Lifecycle, mirrored by the State pattern in the service design.</td>
+</tr>
+<tr>
+<td><code>closed_on</code></td>
+<td>TEXT</td>
+<td>CK NULL or is a date</td>
+<td>When collection stopped.</td>
+</tr>
+</tbody>
+</table>
+<p><code>UNIQUE (circle_id, round_no)</code>, <code>UNIQUE (turn_id)</code> -- one round pays one turn. <code>CHECK (closed_on IS NULL OR closed_on &gt;= due_date)</code>. <code>trg_round_turn_same_circle</code> (+<code>_upd</code>) keeps the turn in the circle; <code>trg_round_close_penalties</code> charges the still-unpaid contributions when a round closes.</p>
+<h3 id="9-contribution">9. contribution</h3>
+<p>The obligation of one share in one round. This table carries the model's sharpest decision: <strong><code>responsible_membership_id</code> is who owed at the time the round opened</strong>, not today's share holder.</p>
+<table>
+<thead>
+<tr>
+<th>Column</th>
+<th>Type</th>
+<th>Rules</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>contribution_id</code></td>
+<td>INTEGER</td>
+<td>PK</td>
+<td>Surrogate key.</td>
+</tr>
+<tr>
+<td><code>round_id</code></td>
+<td>INTEGER</td>
+<td>NOT NULL, FK -&gt; <code>round</code>, CASCADE</td>
+<td>The month.</td>
+</tr>
+<tr>
+<td><code>share_id</code></td>
+<td>INTEGER</td>
+<td>NOT NULL, FK -&gt; <code>share</code>, RESTRICT</td>
+<td>The share that owes.</td>
+</tr>
+<tr>
+<td><code>responsible_membership_id</code></td>
+<td>INTEGER</td>
+<td>NOT NULL, FK -&gt; <code>membership</code>, RESTRICT</td>
+<td>The membership responsible for this round.</td>
+</tr>
+<tr>
+<td><code>amount_due</code></td>
+<td>REAL</td>
+<td>NOT NULL, CK &gt;= 0</td>
+<td>What this share owes this month.</td>
+</tr>
+</tbody>
+</table>
+<p><code>UNIQUE (round_id, share_id)</code> -- one obligation per share per round. Indexed on round and responsible membership. <code>trg_contribution_same_circle</code> (+<code>_upd</code>) requires share, round and membership to be in one circle.</p>
+<h3 id="10-guarantee">10. guarantee</h3>
+<p>A person backing a membership for a period. Many-to-many with time: one guarantor can back several members, one member can have several guarantors over time.</p>
+<table>
+<thead>
+<tr>
+<th>Column</th>
+<th>Type</th>
+<th>Rules</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>guarantee_id</code></td>
+<td>INTEGER</td>
+<td>PK</td>
+<td>Surrogate key.</td>
+</tr>
+<tr>
+<td><code>guarantor_person_id</code></td>
+<td>INTEGER</td>
+<td>NOT NULL, FK -&gt; <code>person</code>, RESTRICT</td>
+<td>The person who backs.</td>
+</tr>
+<tr>
+<td><code>membership_id</code></td>
+<td>INTEGER</td>
+<td>NOT NULL, FK -&gt; <code>membership</code>, CASCADE</td>
+<td>The member backed.</td>
+</tr>
+<tr>
+<td><code>started_on</code></td>
+<td>TEXT</td>
+<td>NOT NULL, CK is a date</td>
+<td>Period start.</td>
+</tr>
+<tr>
+<td><code>ended_on</code></td>
+<td>TEXT</td>
+<td>CK NULL or is a date</td>
+<td>Period end.</td>
+</tr>
+<tr>
+<td><code>status</code></td>
+<td>TEXT</td>
+<td>NOT NULL, default <code>active</code>, CK in (<code>active</code>,<code>released</code>,<code>called</code>)</td>
+<td>Lifecycle.</td>
+</tr>
+<tr>
+<td><code>note</code></td>
+<td>TEXT</td>
+<td>--</td>
+<td>Free text.</td>
+</tr>
+</tbody>
+</table>
+<p><code>CHECK (ended_on IS NULL OR ended_on &gt;= started_on)</code>. <code>trg_guarantee_not_self</code> (+<code>_upd</code>) stops a person guaranteeing their own membership; <code>trg_guarantee_payment_valid</code> (+<code>_upd</code>) requires a guarantor payment to name a guarantee that covers the owing member.</p>
+<h3 id="11-payment">11. payment</h3>
+<p>Money actually received. Payments are rows, never a flag: partial payments, guarantor payers, methods and receipts all survive.</p>
+<table>
+<thead>
+<tr>
+<th>Column</th>
+<th>Type</th>
+<th>Rules</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>payment_id</code></td>
+<td>INTEGER</td>
+<td>PK</td>
+<td>Surrogate key.</td>
+</tr>
+<tr>
+<td><code>contribution_id</code></td>
+<td>INTEGER</td>
+<td>NOT NULL, FK -&gt; <code>contribution</code>, CASCADE</td>
+<td>What is being paid.</td>
+</tr>
+<tr>
+<td><code>amount</code></td>
+<td>REAL</td>
+<td>NOT NULL, CK &gt; 0</td>
+<td>How much.</td>
+</tr>
+<tr>
+<td><code>paid_on</code></td>
+<td>TEXT</td>
+<td>NOT NULL, CK is a date</td>
+<td>When.</td>
+</tr>
+<tr>
+<td><code>method</code></td>
+<td>TEXT</td>
+<td>NOT NULL, CK in (<code>cash</code>,<code>bank_transfer</code>,<code>wallet</code>,<code>guarantor</code>)</td>
+<td>How.</td>
+</tr>
+<tr>
+<td><code>paid_by_person_id</code></td>
+<td>INTEGER</td>
+<td>NOT NULL, FK -&gt; <code>person</code>, RESTRICT</td>
+<td>Who handed over the money (may be the guarantor).</td>
+</tr>
+<tr>
+<td><code>guarantee_id</code></td>
+<td>INTEGER</td>
+<td>FK -&gt; <code>guarantee</code>, SET NULL</td>
+<td>Required when <code>method = 'guarantor'</code>.</td>
+</tr>
+<tr>
+<td><code>penalty_id</code></td>
+<td>INTEGER</td>
+<td>FK -&gt; <code>penalty</code>, SET NULL</td>
+<td>Set when this payment settles a penalty.</td>
+</tr>
+<tr>
+<td><code>receipt_no</code></td>
+<td>TEXT</td>
+<td>NOT NULL, UQ</td>
+<td>Natural receipt key.</td>
+</tr>
+<tr>
+<td><code>note</code></td>
+<td>TEXT</td>
+<td>--</td>
+<td>Free text.</td>
+</tr>
+</tbody>
+</table>
+<p><code>CHECK (method &lt;&gt; 'guarantor' OR guarantee_id IS NOT NULL)</code> -- the M8 fix. <code>trg_payment_limit</code> (+<code>_upd</code>) stops overpayment beyond amount due plus unwaived penalties; <code>trg_penalty_on_late_payment</code> posts one capped penalty for lateness; <code>trg_penalty_payment_same_contribution</code> (+<code>_upd</code>) keeps a penalty payment on its own contribution.</p>
+<h3 id="12-penalty">12. penalty</h3>
+<p>A charge on a contribution, posted or waived. A penalty is not a payment.</p>
+<table>
+<thead>
+<tr>
+<th>Column</th>
+<th>Type</th>
+<th>Rules</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>penalty_id</code></td>
+<td>INTEGER</td>
+<td>PK</td>
+<td>Surrogate key.</td>
+</tr>
+<tr>
+<td><code>contribution_id</code></td>
+<td>INTEGER</td>
+<td>NOT NULL, FK -&gt; <code>contribution</code>, CASCADE</td>
+<td>The charge target.</td>
+</tr>
+<tr>
+<td><code>amount</code></td>
+<td>REAL</td>
+<td>NOT NULL, CK &gt; 0</td>
+<td>How much.</td>
+</tr>
+<tr>
+<td><code>reason</code></td>
+<td>TEXT</td>
+<td>NOT NULL</td>
+<td>Why, in words.</td>
+</tr>
+<tr>
+<td><code>imposed_on</code></td>
+<td>TEXT</td>
+<td>NOT NULL, CK is a date</td>
+<td>When posted.</td>
+</tr>
+<tr>
+<td><code>waived</code></td>
+<td>INTEGER</td>
+<td>NOT NULL, default 0, CK in (0,1)</td>
+<td>1 means forgiven.</td>
+</tr>
+<tr>
+<td><code>waived_reason</code></td>
+<td>TEXT</td>
+<td>--</td>
+<td>Required when waived.</td>
+</tr>
+</tbody>
+</table>
+<p><code>CHECK ((waived = 0) = (waived_reason IS NULL))</code> -- a waiver is never silent. Indexed on contribution.</p>
+<h3 id="13-payout">13. payout</h3>
+<p>The pot handed to one round's recipient. One per round.</p>
+<table>
+<thead>
+<tr>
+<th>Column</th>
+<th>Type</th>
+<th>Rules</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>payout_id</code></td>
+<td>INTEGER</td>
+<td>PK</td>
+<td>Surrogate key.</td>
+</tr>
+<tr>
+<td><code>round_id</code></td>
+<td>INTEGER</td>
+<td>NOT NULL, UQ, FK -&gt; <code>round</code>, RESTRICT</td>
+<td>The month paid out.</td>
+</tr>
+<tr>
+<td><code>amount</code></td>
+<td>REAL</td>
+<td>NOT NULL, CK &gt; 0</td>
+<td>The pot.</td>
+</tr>
+<tr>
+<td><code>paid_on</code></td>
+<td>TEXT</td>
+<td>NOT NULL, CK is a date</td>
+<td>When.</td>
+</tr>
+<tr>
+<td><code>method</code></td>
+<td>TEXT</td>
+<td>NOT NULL, CK in (<code>cash</code>,<code>bank_transfer</code>,<code>wallet</code>)</td>
+<td>How.</td>
+</tr>
+<tr>
+<td><code>received_by_person_id</code></td>
+<td>INTEGER</td>
+<td>NOT NULL, FK -&gt; <code>person</code>, RESTRICT</td>
+<td>Who received it.</td>
+</tr>
+<tr>
+<td><code>note</code></td>
+<td>TEXT</td>
+<td>--</td>
+<td>Free text.</td>
+</tr>
+</tbody>
+</table>
+<p><code>trg_payout_valid</code> (+<code>_upd</code>) requires the receiver to hold that round's turn, the amount to equal the pot, and the date not to precede the due date (the M3 fix).</p>
+<h3 id="14-audit_event">14. audit_event</h3>
+<p>The organizer's notebook digitised: an append-only record of who changed what. It is deliberately polymorphic and <strong>never</strong> a foreign key, because an audit row must survive the deletion of what it describes.</p>
+<table>
+<thead>
+<tr>
+<th>Column</th>
+<th>Type</th>
+<th>Rules</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>event_id</code></td>
+<td>INTEGER</td>
+<td>PK</td>
+<td>Surrogate key.</td>
+</tr>
+<tr>
+<td><code>happened_at</code></td>
+<td>TEXT</td>
+<td>NOT NULL</td>
+<td>Timestamp (the only non-date-only time field).</td>
+</tr>
+<tr>
+<td><code>actor_person_id</code></td>
+<td>INTEGER</td>
+<td>NOT NULL, FK -&gt; <code>person</code>, RESTRICT</td>
+<td>Who did it.</td>
+</tr>
+<tr>
+<td><code>action</code></td>
+<td>TEXT</td>
+<td>NOT NULL</td>
+<td>Verb, e.g. <code>round_open</code>, <code>penalty_waived</code>.</td>
+</tr>
+<tr>
+<td><code>entity</code></td>
+<td>TEXT</td>
+<td>NOT NULL</td>
+<td>Table name.</td>
+</tr>
+<tr>
+<td><code>entity_id</code></td>
+<td>INTEGER</td>
+<td>NOT NULL</td>
+<td>Row id in that table.</td>
+</tr>
+<tr>
+<td><code>details</code></td>
+<td>TEXT</td>
+<td>--</td>
+<td>Human-readable note.</td>
+</tr>
+</tbody>
+</table>
+<p>There is no natural key: an event is identified by time + actor + action + target. The sample-data audit (m18) checks that <code>entity_id</code> values point at real rows.</p>
+<hr />
+<h3 id="the-five-views">The five views</h3>
+<p>Views never store a total; they derive it, so a query and the app always agree with the base rows.</p>
+<table>
+<thead>
+<tr>
+<th>View</th>
+<th>Grain</th>
+<th>Derives</th>
+<th>Used by</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>v_contribution_balance</code></td>
+<td>one row per contribution</td>
+<td>due, paid, unwaived penalties, balance = due + penalties - paid, last payment date</td>
+<td>Q1, Q4, Q8, Q10, Q11, Q12</td>
+</tr>
+<tr>
+<td><code>v_member_circle_balance</code></td>
+<td>one row per membership</td>
+<td>totals per member in a circle, including zero balances</td>
+<td>Q2</td>
+</tr>
+<tr>
+<td><code>v_turn_order</code></td>
+<td>one row per turn</td>
+<td>live order after swaps next to the agreed order, times swapped</td>
+<td>Q3</td>
+</tr>
+<tr>
+<td><code>v_pot_round</code></td>
+<td>one row per round</td>
+<td>expected, collected, penalties and pot paid</td>
+<td>Q5</td>
+</tr>
+<tr>
+<td><code>v_guarantee_exposure</code></td>
+<td>one row per guarantee</td>
+<td>member outstanding and amount the guarantor covered</td>
+<td>Q6</td>
+</tr>
+</tbody>
+</table>
+<h3 id="the-27-triggers-grouped">The 27 triggers, grouped</h3>
+<p>Every validation exists twice when the row can be edited: one <code>BEFORE INSERT</code> and one <code>BEFORE UPDATE</code> (<code>_upd</code>). That is the M2 fix.</p>
+<table>
+<thead>
+<tr>
+<th>Rule it protects</th>
+<th>Triggers</th>
+<th>Count</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A round's turn is in its circle</td>
+<td><code>trg_round_turn_same_circle</code>, <code>_upd</code></td>
+<td>2</td>
+</tr>
+<tr>
+<td>A contribution's share, round and member agree</td>
+<td><code>trg_contribution_same_circle</code>, <code>_upd</code></td>
+<td>2</td>
+</tr>
+<tr>
+<td>A swap exchanges two turns of one circle</td>
+<td><code>trg_swap_same_circle</code>, <code>_upd</code></td>
+<td>2</td>
+</tr>
+<tr>
+<td>A transfer has a valid sender, receiver and circle</td>
+<td><code>trg_transfer_valid</code>, <code>_upd</code></td>
+<td>2</td>
+</tr>
+<tr>
+<td>A transfer actually moves the share</td>
+<td><code>trg_transfer_apply</code></td>
+<td>1</td>
+</tr>
+<tr>
+<td><code>share.circle_id</code> matches its holder</td>
+<td><code>trg_share_circle_match</code>, <code>_upd</code></td>
+<td>2</td>
+</tr>
+<tr>
+<td><code>turn.circle_id</code> matches both shares</td>
+<td><code>trg_turn_circle_match</code>, <code>_upd</code></td>
+<td>2</td>
+</tr>
+<tr>
+<td>Two turns cannot point at one share</td>
+<td><code>trg_turn_share_unique</code></td>
+<td>1</td>
+</tr>
+<tr>
+<td>A swap exchanges the live shares</td>
+<td><code>trg_swap_apply</code></td>
+<td>1</td>
+</tr>
+<tr>
+<td>A late payment posts one capped penalty</td>
+<td><code>trg_penalty_on_late_payment</code></td>
+<td>1</td>
+</tr>
+<tr>
+<td>Closing a round charges unpaid members</td>
+<td><code>trg_round_close_penalties</code></td>
+<td>1</td>
+</tr>
+<tr>
+<td>A guarantor payment names an active covering guarantee</td>
+<td><code>trg_guarantee_payment_valid</code>, <code>_upd</code></td>
+<td>2</td>
+</tr>
+<tr>
+<td>A penalty payment belongs to the same contribution</td>
+<td><code>trg_penalty_payment_same_contribution</code>, <code>_upd</code></td>
+<td>2</td>
+</tr>
+<tr>
+<td>A payment cannot exceed due plus unwaived penalties</td>
+<td><code>trg_payment_limit</code>, <code>_upd</code></td>
+<td>2</td>
+</tr>
+<tr>
+<td>A payout goes once, to the turn holder, for the pot</td>
+<td><code>trg_payout_valid</code>, <code>_upd</code></td>
+<td>2</td>
+</tr>
+<tr>
+<td>Nobody guarantees themselves</td>
+<td><code>trg_guarantee_not_self</code>, <code>_upd</code></td>
+<td>2</td>
+</tr>
+<tr>
+<td></td>
+<td><strong>total</strong></td>
+<td><strong>27</strong></td>
+</tr>
+</tbody>
+</table>
+<h3 id="cross-relation-invariants">Cross-relation invariants</h3>
+<p>These hold across tables and are checked by triggers or query 11:</p>
+<ol>
+<li>A share's <code>circle_id</code>, its holder's circle and its contributions' circle agree.</li>
+<li>A turn's two shares are in the turn's circle and no share sits on two turns.</li>
+<li>A round's turn is in the round's circle; one round pays one turn; one turn is paid once.</li>
+<li>A contribution's round, share and responsible membership are in one circle.</li>
+<li>A payout's receiver holds the round's turn, and the amount is the pot.</li>
+<li>A guarantor payment names a guarantee covering the owing member; nobody guarantees themselves.</li>
+<li>A payment settles only its own contribution's penalty, and never exceeds due plus unwaived penalties.</li>
+<li>A transfer moves a share the sender holds, to an active member of the same circle.</li>
+<li>Old arrears stay with the membership that owed them; a transfer does not move them.</li>
+<li>A waived penalty always has a reason.</li>
+</ol>
+<p>Query 11 re-checks the data-level ones after the fact; the triggers prevent the writes in the first place.</p>
+<h3 id="naming-conventions">Naming conventions</h3>
+<table>
+<thead>
+<tr>
+<th>Pattern</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>&lt;entity&gt;_id</code></td>
+<td>Surrogate primary key.</td>
+</tr>
+<tr>
+<td><code>*_on</code></td>
+<td>ISO-8601 date (<code>YYYY-MM-DD</code>).</td>
+</tr>
+<tr>
+<td><code>happened_at</code></td>
+<td>The one timestamp.</td>
+</tr>
+<tr>
+<td><code>status</code></td>
+<td>A lifecycle enum that mirrors the app's state diagram.</td>
+</tr>
+<tr>
+<td><code>amount_due</code></td>
+<td>An obligation on a contribution.</td>
+</tr>
+<tr>
+<td><code>amount</code></td>
+<td>Money on a payment, penalty or payout.</td>
+</tr>
+<tr>
+<td><code>pot_amount</code></td>
+<td>The committed pot of a round.</td>
+</tr>
+<tr>
+<td><code>monthly_contribution</code></td>
+<td>The per-share price of a circle.</td>
+</tr>
+<tr>
+<td><code>waived</code> + <code>waived_reason</code></td>
+<td>A boolean and the explanation it requires.</td>
+</tr>
+<tr>
+<td><code>from_*</code> / <code>to_*</code></td>
+<td>The two sides of a transfer.</td>
+</tr>
+</tbody>
+</table>
+<h3 id="deliberate-non-tables">Deliberate non-tables</h3>
+<ul>
+<li><strong><code>swap_stage</code></strong> -- a scratch buffer used by <code>trg_swap_apply</code>, always empty outside a statement. Not part of the model (it has no key and no meaning of its own).</li>
+<li><strong>Views</strong> -- balances, turn order, pot status and exposure are derived, never stored.</li>
+<li><strong>Roles</strong> -- member, organizer and guarantor are relationships (<code>membership</code>, <code>circle.organizer_id</code>, <code>guarantee</code>), not tables.</li>
+<li><strong>Balances and statuses</strong> -- contribution state is classified from payments and dates, so no status column can drift.</li>
+</ul>
+<h3 id="reproducing-this-dictionary">Reproducing this dictionary</h3>
+<p>The columns above were read from the built database:</p>
+<pre><code class="language-bash">sqlite3 gam3eya.db &quot;PRAGMA table_info(payment);&quot;     # columns, types, defaults, keys
+sqlite3 gam3eya.db &quot;.schema payment&quot;                  # the full DDL with checks and FKs
+grep -c '^CREATE TRIGGER' sql/01_schema.sql           # 27
+</code></pre>
+<p><code>sql/outputs/schema.sql</code> is the schema of the last build, and <code>sql/outputs/row_counts.txt</code> is where the row counts come from.</p></article></div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-bottom">
+      <span>© 2026 Ahmed Abobakr · Information Modeling project · <a href="https://github.com/Ahmedbakr78/gam3eya-information-modeling/blob/main/LICENSE" target="_blank" rel="noopener">AGPL-3.0</a></span>
+    </div>
+  </footer>
+
+  <div class="toast-stack" id="toast-stack" aria-live="polite"></div>
+  <script src="assets/js/site.js"></script>
+  <script defer src="assets/js/vendor/mermaid.min.js"></script>
+  <script defer src="assets/js/mermaid-init.js"></script>
+</body>
+</html>

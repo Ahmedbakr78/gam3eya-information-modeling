@@ -19,6 +19,7 @@ Power edition: 11 views, 68 features, white light mode and refined dark mode.
 - README, site guides and release notes updated for v1.8.0, plus a GitHub topics/About section and a new release badge.
 - SPDX license headers on the first-party source files and a [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md) covering the bundled MIT components (sql.js, Mermaid).
 - [`docs/10-system-design.md`](docs/10-system-design.md): the bonus system design -- six services and their table ownership, the architecture diagram, the Q2 cross-service query, six design patterns, the payment flow with a failure table, and the role/security model -- published as `system-design.html`.
+- [`docs/11-data-dictionary.md`](docs/11-data-dictionary.md): every relation and column with its meaning, constraints, triggers and owner service, plus the five views and the 27 triggers grouped -- published as `data-dictionary.html`.
 - Ledger app power controls: privacy mode (`H`) that masks every amount, a compact icon-only sidebar, a silent reload from the database, and one-click diagnostics; the in-app feature list and README describe them.
 - Real screenshots of the website and app (light, dark and a 390 px phone view) in the README, and [`SUBMISSION.md`](SUBMISSION.md), a cover sheet plus one-page project summary.
 - `round.closed_on`, `payment.penalty_id` and 20 new integrity triggers (27 in total, every validation also on `UPDATE`).
