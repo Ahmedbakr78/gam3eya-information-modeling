@@ -147,6 +147,6 @@ The method: **class → relationship → table → query → app**, in that orde
 
 **H1. The E-R diagram.** Start from PERSON and CIRCLE, then the rotation core (MEMBERSHIP, SHARE, TURN, ROUND), then money (CONTRIBUTION, PAYMENT, PENALTY, PAYOUT), then trust (GUARANTEE, TRANSFER, AUDIT). Explain one line fully, e.g. `TURN ||--o| ROUND`: a round is exactly one turn, a turn has at most one round.
 
-**H2. Query 11 (integrity checks).** Six independent cross-checks, each returning zero. Zero proves the seeded data obeys the rules *after* two swaps and one transfer -- not that the rules are enforced by the database (some are, some are checked here).
+**H2. Query 11 (integrity checks).** Ten independent cross-checks, each returning zero. Zero proves the seeded data obeys the rules *after* two swaps and one transfer -- not that the rules are enforced by the database (some are, some are checked here).
 
 **H3. Query 5 (pot funding).** `collected - paid out` per round. Negative means the organizer put her own money in. It is the business insight the notebook hides, and it comes directly from separating `pot_amount` (commitment) from `payment` (actual cash).

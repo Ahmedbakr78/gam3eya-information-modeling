@@ -239,7 +239,7 @@ The membership registered when the round opened. The transfer date decides which
 <p>The method: <strong>class → relationship → table → query → app</strong>, in that order, before touching SQL.</p>
 <h3 id="h-explain-this-artifact-the-three-things-we-would-be-asked-to-defend">H. "Explain this artifact" -- the three things we would be asked to defend</h3>
 <p><strong>H1. The E-R diagram.</strong> Start from PERSON and CIRCLE, then the rotation core (MEMBERSHIP, SHARE, TURN, ROUND), then money (CONTRIBUTION, PAYMENT, PENALTY, PAYOUT), then trust (GUARANTEE, TRANSFER, AUDIT). Explain one line fully, e.g. <code>TURN ||--o| ROUND</code>: a round is exactly one turn, a turn has at most one round.</p>
-<p><strong>H2. Query 11 (integrity checks).</strong> Six independent cross-checks, each returning zero. Zero proves the seeded data obeys the rules <em>after</em> two swaps and one transfer -- not that the rules are enforced by the database (some are, some are checked here).</p>
+<p><strong>H2. Query 11 (integrity checks).</strong> Ten independent cross-checks, each returning zero. Zero proves the seeded data obeys the rules <em>after</em> two swaps and one transfer -- not that the rules are enforced by the database (some are, some are checked here).</p>
 <p><strong>H3. Query 5 (pot funding).</strong> <code>collected - paid out</code> per round. Negative means the organizer put her own money in. It is the business insight the notebook hides, and it comes directly from separating <code>pot_amount</code> (commitment) from <code>payment</code> (actual cash).</p></article></div>
   </main>
 

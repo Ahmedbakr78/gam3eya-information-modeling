@@ -46,6 +46,7 @@
       var pre = code.parentElement;
       var div = document.createElement('div');
       div.className = 'mermaid';
+      div.dataset.kind = (code.textContent.trim().split(/\s+/)[0] || '');
       div.dataset.src = code.textContent;
       div.textContent = code.textContent;
       pre.replaceWith(div);
@@ -60,11 +61,13 @@
       securityLevel: 'loose',
       theme: 'base',
       fontFamily: 'Inter, Segoe UI, system-ui, sans-serif',
-      themeVariables: themeVars(isDark())
+      themeVariables: Object.assign(themeVars(isDark()), { fontSize: '15px' }),
+      flowchart: { nodeSpacing: 14, rankSpacing: 16, padding: 5, diagramPadding: 5, wrappingWidth: 150, useMaxWidth: true }
     });
     nodes.forEach(function (n) {
       n.removeAttribute('data-processed');
-      n.innerHTML = n.dataset.src;
+      // textContent, not innerHTML: sources such as <<interface>> must not be parsed as HTML tags.
+      n.textContent = n.dataset.src;
     });
     mermaid.run({ nodes: nodes }).catch(function (err) {
       nodes.forEach(function (n) { n.classList.add('mermaid-error'); });

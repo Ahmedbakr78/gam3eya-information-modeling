@@ -43,7 +43,7 @@ DOC_PAGE = {
 
 MERMAID_RE = re.compile(r'<pre><code class="language-mermaid">.*?</code></pre>', re.S)
 MERMAID_SCRIPTS = ('<script defer src="assets/js/vendor/mermaid.min.js"></script>\n'
-                   '  <script defer src="assets/js/mermaid-init.js"></script>')
+                   '  <script defer src="assets/js/mermaid-init.js?v=2"></script>')
 
 
 def nav_html(active):

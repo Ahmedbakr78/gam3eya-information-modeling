@@ -833,8 +833,13 @@ html[data-overdue="on"] .data-table tr.is-overdue:hover td { background: var(--d
   .seg button { flex: 1; text-align: center; }
 }
 
+/* class diagrams keep their natural size instead of stretching to the prose column */
+.prose .mermaid[data-kind="classDiagram"] { display: flex; justify-content: center; }
+.prose .mermaid[data-kind="classDiagram"] svg { max-width: 500px !important; }
+
 /* ---------- print ---------- */
 @media print {
+  .prose .mermaid[data-kind="classDiagram"] svg { max-width: 420px !important; }
   .site-header, .site-footer, .app-sidebar, .app-toolbar, .toast-stack, .read-progress, .doc-actions { display: none !important; }
   body { background: #fff; color: #000; }
   .app-page { padding: 0; }
