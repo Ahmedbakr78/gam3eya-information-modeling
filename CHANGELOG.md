@@ -27,7 +27,7 @@ Power edition: 11 views, 68 features, white light mode and refined dark mode.
 ### Changed
 
 - `sql/README.md` is now a full object catalogue: every table with its row count and key, the five views, the 27 triggers, the indexes and the twelve queries.
-- `site/README.md` now documents all ten app views, the write operations, keyboard shortcuts and the app data flow.
+- `site/README.md` now documents all eleven app views, the write operations (including guarantee call/release and undo), keyboard shortcuts, the mobile layout and the app data flow.
 - The site footer links to the AGPL-3.0 license.
 - `tools/run_all.sh` accepts an output directory; `run.sh` suggests a virtualenv for `markdown` and finds the LAN IP on macOS as well as Linux.
 - The normalization document now states the controlled duplication honestly: 12 relations are fully in 3NF, `share` and `turn` keep one trigger-checked circle column each.
