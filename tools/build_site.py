@@ -37,6 +37,7 @@ DOC_PAGE = {
     "05-normalization.md": "database.html",
     "06-problems-faced.md": "problems.html",
     "07-query-results.md": "queries.html",
+    "10-system-design.md": "system-design.html",
 }
 
 MERMAID_RE = re.compile(r'<pre><code class="language-mermaid">.*?</code></pre>', re.S)
@@ -200,6 +201,15 @@ def main():
          doc_shell("Deep dive · Defense", "Defense guide", "Questions we expect in the individual discussion, with answers that point to the file or query that proves them.",
                    defense, '<a class="btn btn-secondary" href="model.html">Solution document</a><a class="btn btn-ghost" href="database.html">Database design</a>'))
     built.append("defense.html")
+
+    # -- system design (bonus) --
+    sysdesign = render_docs(["10-system-design.md"])
+    page("system-design", "System design",
+         "The gam'eya as a platform: six services, their tables, architecture, patterns, the payment flow and security roles.",
+         doc_shell("Bonus · System design", "System design", "The book split into six services: who owns which table, how they talk, which patterns hold it together, the critical payment flow and who may see what.",
+                   sysdesign, '<a class="btn btn-secondary" href="database.html">Database design</a><a class="btn btn-ghost" href="architecture.html">Architecture &amp; data flow</a>'),
+         MERMAID_SCRIPTS)
+    built.append("system-design.html")
 
     # -- about --
     page("about", "About",

@@ -1,0 +1,725 @@
+<!doctype html>
+<html lang="en" data-theme="auto">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="light dark">
+  <title>System design · Gam'eya Model</title>
+  <meta name="description" content="The gam'eya as a platform: six services, their tables, architecture, patterns, the payment flow and security roles.">
+  <meta name="theme-color" content="#0e7c6b">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Gam'eya">
+  <meta name="format-detection" content="telephone=no">
+  <link rel="icon" href="assets/img/favicon.ico" sizes="any">
+  <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="assets/img/favicon-180.png">
+  <link rel="manifest" href="site.webmanifest">
+  <link rel="stylesheet" href="assets/css/style.css">
+  <script>
+    /* Set the theme before first paint so there is no flash. */
+    (function () {
+      try {
+        var t = localStorage.getItem('gam3eya.theme') || 'auto';
+        document.documentElement.dataset.theme = t;
+        var dark = t === 'dark' || (t === 'auto' && window.matchMedia &&
+          window.matchMedia('(prefers-color-scheme: dark)').matches);
+        var meta = document.querySelector('meta[name="theme-color"]');
+        if (meta) meta.setAttribute('content', dark ? '#0a0e13' : '#0e7c6b');
+      } catch (e) { /* private mode */ }
+    })();
+  </script>
+</head>
+<body data-page="system-design">
+  <a class="skip-link" href="#main">Skip to content</a>
+  <div class="read-progress" id="read-progress" aria-hidden="true"></div>
+
+  <header class="site-header" id="site-header">
+    <div class="header-inner">
+      <a class="brand" href="index.html" aria-label="Gam'eya Model home">
+        <span class="brand-mark" aria-hidden="true">
+          <img src="assets/img/logo.png" alt="" width="34" height="34">
+        </span>
+        <span class="brand-text">Gam'eya <span class="brand-sub">Model</span></span>
+      </a>
+
+      <nav class="site-nav" id="site-nav" aria-label="Main">
+                <a href="index.html">Home</a>
+        <a href="model.html">Model</a>
+        <a href="database.html">Database</a>
+        <a href="queries.html">Queries</a>
+        <a href="problems.html">Problems</a>
+        <a href="app.html">Ledger app</a>
+        <a href="about.html">About</a>
+      </nav>
+
+      <div class="header-actions">
+        <button class="icon-btn theme-btn" id="theme-toggle" type="button" aria-label="Switch colour theme" title="Switch colour theme (T)">
+          <svg class="i i-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.6M12 18.9v2.6M2.5 12h2.6M18.9 12h2.6M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M18.7 5.3l-1.8 1.8M7.1 16.9l-1.8 1.8"/></svg>
+          <svg class="i i-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.2 14.5A8.5 8.5 0 0 1 9.5 3.8a8.5 8.5 0 1 0 10.7 10.7Z"/></svg>
+        </button>
+        <button class="icon-btn menu-btn" id="menu-toggle" type="button" aria-label="Open menu" aria-controls="site-nav" aria-expanded="false">
+          <svg class="i i-menu" viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 6.5h17M3.5 12h17M3.5 17.5h17"/></svg>
+          <svg class="i i-close" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 5 14 14M19 5 5 19"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main id="main">
+    <header class="doc-hero"><div class="doc-hero-inner"><span class="eyebrow">Bonus · System design</span><h1>System design</h1><p>The book split into six services: who owns which table, how they talk, which patterns hold it together, the critical payment flow and who may see what.</p><div class="doc-actions"><a class="btn btn-secondary" href="database.html">Database design</a><a class="btn btn-ghost" href="architecture.html">Architecture &amp; data flow</a></div></div></header><div class="doc-body"><article class="prose"><div class="toc">
+<ul>
+<li><a href="#1-services-and-table-ownership">1. Services and table ownership</a></li>
+<li><a href="#2-architecture">2. Architecture</a></li>
+<li><a href="#3-communication-between-services">3. Communication between services</a></li>
+<li><a href="#4-design-patterns">4. Design patterns</a><ul>
+<li><a href="#41-api-gateway-architectural">4.1 API Gateway (architectural)</a></li>
+<li><a href="#42-database-per-service-architectural">4.2 Database per Service (architectural)</a></li>
+<li><a href="#43-publishsubscribe-architectural">4.3 Publish–Subscribe (architectural)</a></li>
+<li><a href="#44-state-object-oriented">4.4 State (object-oriented)</a></li>
+<li><a href="#45-strategy-object-oriented">4.5 Strategy (object-oriented)</a></li>
+<li><a href="#46-adapter-object-oriented">4.6 Adapter (object-oriented)</a></li>
+</ul>
+</li>
+<li><a href="#5-one-critical-flow">5. One critical flow</a></li>
+<li><a href="#6-security-roles-visibility-enforcement">6. Security: roles, visibility, enforcement</a></li>
+</ul>
+</div>
+<h2 id="system-design-from-the-book-to-a-platform">System Design: From the Book to a Platform</h2>
+<blockquote>
+<p>The database project answers <em>what is the book?</em> This document answers <em>who keeps which page, and how do the pages stay in agreement?</em>
+It is the bonus deliverable: 6 services, one architecture, one cross-service query, 6 design patterns, the payment flow and the security model -- every part tied to the Gam'eya story and to the 14 entity classes of the E-R model.</p>
+</blockquote>
+<p>The model has 14 entity classes and 14 relations. A real Gam'eya platform does not put all of them in one process, for the same reason the organizer's notebook is not one page: identity, membership, the payout order, money, guarantees and audit change for different reasons, at different speeds, by different people. The rule for the split is <strong>business area, not table</strong>: one service per reason to change. <code>swap_stage</code> is not an entity class -- it is an internal scratch table used by the swap trigger -- so it lives inside the Schedule Service and is not counted below.</p>
+<h3 id="1-services-and-table-ownership">1. Services and table ownership</h3>
+<p>Six services. A service <strong>owns</strong> a table if it is the only writer of that table; another service may keep a read-only copy, but never writes it.</p>
+<table>
+<thead>
+<tr>
+<th>Service</th>
+<th>One-sentence responsibility</th>
+<th>Entity classes / tables it owns</th>
+<th>Main operations</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Identity</strong></td>
+<td>Owns every human who can act in the book -- member, organizer or guarantor -- and their verified identity.</td>
+<td><code>person</code></td>
+<td>register person, verify national ID, update phone/e-mail, deactivate, resolve person</td>
+</tr>
+<tr>
+<td><strong>Circle</strong></td>
+<td>Runs the life of a circle: who joined, which shares exist and who holds each one.</td>
+<td><code>circle</code>, <code>membership</code>, <code>share</code>, <code>share_transfer</code></td>
+<td>create circle, enroll member, issue share, approve dropout, transfer share, list members</td>
+</tr>
+<tr>
+<td><strong>Schedule</strong></td>
+<td>Keeps the payout order and the monthly rounds that drive the cycle.</td>
+<td><code>turn</code>, <code>turn_swap</code>, <code>round</code></td>
+<td>set initial order, swap two turns, open round, close round, report live order</td>
+</tr>
+<tr>
+<td><strong>Payments</strong></td>
+<td>Records every pound in and out and the obligations behind it.</td>
+<td><code>contribution</code>, <code>payment</code>, <code>penalty</code>, <code>payout</code></td>
+<td>raise contributions, record payment, post penalty, waive penalty, release pot, statement</td>
+</tr>
+<tr>
+<td><strong>Guarantee</strong></td>
+<td>Tracks who stands behind whom, for how long, and what that backing is exposed to.</td>
+<td><code>guarantee</code></td>
+<td>register guarantee, compute exposure, call guarantee, release</td>
+</tr>
+<tr>
+<td><strong>Audit &amp; Notification</strong></td>
+<td>Remembers every change to the book and tells the people who need to know.</td>
+<td><code>audit_event</code></td>
+<td>append event, answer "who changed what", send SMS/e-mail, receipt notice</td>
+</tr>
+</tbody>
+</table>
+<p>The ownership table, all 14 relations exactly once:</p>
+<table>
+<thead>
+<tr>
+<th>Table</th>
+<th>Owner</th>
+<th>Table</th>
+<th>Owner</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>person</code></td>
+<td>Identity</td>
+<td><code>round</code></td>
+<td>Schedule</td>
+</tr>
+<tr>
+<td><code>circle</code></td>
+<td>Circle</td>
+<td><code>contribution</code></td>
+<td>Payments</td>
+</tr>
+<tr>
+<td><code>membership</code></td>
+<td>Circle</td>
+<td><code>payment</code></td>
+<td>Payments</td>
+</tr>
+<tr>
+<td><code>share</code></td>
+<td>Circle</td>
+<td><code>penalty</code></td>
+<td>Payments</td>
+</tr>
+<tr>
+<td><code>share_transfer</code></td>
+<td>Circle</td>
+<td><code>payout</code></td>
+<td>Payments</td>
+</tr>
+<tr>
+<td><code>turn</code></td>
+<td>Schedule</td>
+<td><code>guarantee</code></td>
+<td>Guarantee</td>
+</tr>
+<tr>
+<td><code>turn_swap</code></td>
+<td>Schedule</td>
+<td><code>audit_event</code></td>
+<td>Audit &amp; Notification</td>
+</tr>
+</tbody>
+</table>
+<p>Why Guarantee is its own service although it owns one table: it is the credit function, not a membership detail. It has its own lifecycle (active, released, called), its own projection (exposure over the guarantee period), its own consumers (Payments, the audit projection) and its own data-sensitivity rules. Merging it into Circle would put "who vouches for whom and what they may lose" behind the same lock as "who is a member", which is exactly the coupling the service split is meant to remove.</p>
+<p><strong>Where the 3NF boundaries cut.</strong> In one database every relationship is a foreign key. Across services some of those keys become references to another service's data. The model's meaning is preserved by three rules: the owner is authoritative; a copy is a read-only projection fed by events; a change to someone else's data is a command to its owner, never a direct write.</p>
+<table>
+<thead>
+<tr>
+<th>Foreign key in the model</th>
+<th>Crosses to</th>
+<th>How it stays honest</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>circle.organizer_id</code>, <code>share_transfer.approved_by_id</code>, <code>payout.received_by_person_id</code>, <code>guarantee.guarantor_person_id</code>, <code>audit_event.actor_person_id</code></td>
+<td>Identity</td>
+<td>the service stores the <code>person_id</code>; the name is a projection from <code>PersonUpdated</code></td>
+</tr>
+<tr>
+<td><code>turn.original_share_id</code>, <code>turn.current_share_id</code></td>
+<td>Circle</td>
+<td>Schedule keeps <code>share_ref(share_id, circle_id, membership_id)</code> from <code>ShareIssued</code> / <code>ShareTransferred</code></td>
+</tr>
+<tr>
+<td><code>contribution.round_id</code></td>
+<td>Schedule</td>
+<td>Payments keeps <code>round_ref(round_id, circle_id, due_date)</code> from <code>RoundOpened</code></td>
+</tr>
+<tr>
+<td><code>contribution.share_id</code>, <code>contribution.responsible_membership_id</code>, <code>guarantee.membership_id</code>, <code>payout.round_id</code></td>
+<td>Circle / Schedule</td>
+<td>the ID is copied at the moment it matters; the owner remains the source</td>
+</tr>
+<tr>
+<td><code>payment.guarantee_id</code></td>
+<td>Guarantee</td>
+<td>Payments keeps <code>guarantee_ref(guarantee_id, membership_id, status, period)</code> from guarantee events</td>
+</tr>
+<tr>
+<td><code>audit_event.entity_id</code></td>
+<td>every service</td>
+<td>deliberately polymorphic and <strong>never</strong> a foreign key: an audit row must survive the deletion of what it describes</td>
+</tr>
+</tbody>
+</table>
+<p>No cross-service <code>DELETE</code> and no cascading delete between services; a membership is dropped with a status, a person is deactivated, a circle is cancelled. Within one service the original keys, checks and triggers still apply unchanged.</p>
+<h3 id="2-architecture">2. Architecture</h3>
+<p>Solid arrows are <strong>synchronous</strong> request/response (HTTPS/REST at the edge, REST or gRPC between services, provider APIs outside). Dashed arrows are <strong>asynchronous</strong> messages (events through the broker). Every service has its own datastore; nothing shares a database.</p>
+<pre><code class="language-mermaid">flowchart TB
+    subgraph CLIENTS[&quot;Clients&quot;]
+        WEB[&quot;Member web&quot;]
+        MOB[&quot;Member mobile&quot;]
+        ADM[&quot;Organizer admin&quot;]
+    end
+
+    GW[&quot;API Gateway&lt;br/&gt;OIDC auth · rate limit · routing&quot;]
+
+    subgraph CACHE[&quot;Cache&quot;]
+        REDIS[(&quot;Redis&lt;br/&gt;JWKS · rate limit · directory · statement cache&quot;)]
+    end
+
+    subgraph SERVICES[&quot;Services -- one database each&quot;]
+        IDS[&quot;Identity Service&quot;]
+        IDDB[(&quot;identity_db&quot;)]
+        CS[&quot;Circle Service&quot;]
+        CDB[(&quot;circle_db&quot;)]
+        SCH[&quot;Schedule Service&quot;]
+        SDB[(&quot;schedule_db&quot;)]
+        PAY[&quot;Payments Service&quot;]
+        PDB[(&quot;payments_db&quot;)]
+        GUA[&quot;Guarantee Service&quot;]
+        GDB[(&quot;guarantee_db&quot;)]
+        AUD[&quot;Audit &amp; Notification Service&quot;]
+        ADB[(&quot;audit_db&quot;)]
+    end
+
+    BROKER{{&quot;Message broker (Kafka)&quot;}}
+
+    subgraph EXTERNAL[&quot;External systems&quot;]
+        IDP[&quot;Identity provider&lt;br/&gt;OTP · national ID&quot;]
+        PSP[&quot;Payment provider&lt;br/&gt;wallet · bank · InstaPay&quot;]
+        SMS[&quot;SMS / e-mail&quot;]
+        MAPS[&quot;Maps&quot;]
+        FILES[(&quot;File storage&lt;br/&gt;receipts · ID scans · agreements&quot;)]
+    end
+
+    WEB --&gt;|&quot;HTTPS / REST&quot;| GW
+    MOB --&gt;|&quot;HTTPS / REST&quot;| GW
+    ADM --&gt;|&quot;HTTPS / REST&quot;| GW
+
+    GW --&gt;|&quot;REST: login, profile&quot;| IDS
+    GW --&gt;|&quot;REST: circles, members, shares&quot;| CS
+    GW --&gt;|&quot;REST: turns, swaps, rounds&quot;| SCH
+    GW --&gt;|&quot;REST: payments, balances, statements&quot;| PAY
+    GW --&gt;|&quot;REST: guarantees, exposure&quot;| GUA
+    GW --&gt;|&quot;REST: audit log, notifications&quot;| AUD
+    GW -.-&gt;|&quot;cache read / write&quot;| REDIS
+
+    IDS --&gt; IDDB
+    CS --&gt; CDB
+    SCH --&gt; SDB
+    PAY --&gt; PDB
+    GUA --&gt; GDB
+    AUD --&gt; ADB
+
+    IDS --&gt;|&quot;OIDC&quot;| IDP
+    PAY --&gt;|&quot;charge, verify&quot;| PSP
+    PSP --&gt;|&quot;signed webhook&quot;| GW
+    AUD --&gt;|&quot;send&quot;| SMS
+    ADM --&gt;|&quot;open meeting point&quot;| MAPS
+    PAY --&gt;|&quot;receipt PDF&quot;| FILES
+    IDS --&gt;|&quot;ID scans&quot;| FILES
+
+    IDS -.-&gt;|&quot;PersonRegistered / PersonUpdated&quot;| BROKER
+    CS -.-&gt;|&quot;MembershipOpened / ShareIssued / ShareTransferred&quot;| BROKER
+    SCH -.-&gt;|&quot;TurnSwapped / RoundOpened / RoundClosed&quot;| BROKER
+    PAY -.-&gt;|&quot;PaymentRecorded / PenaltyPosted / PayoutReleased&quot;| BROKER
+    GUA -.-&gt;|&quot;GuaranteeRegistered / GuaranteeCalled&quot;| BROKER
+    BROKER -.-&gt;|&quot;every event&quot;| AUD
+    BROKER -.-&gt;|&quot;membership, share, round, guarantee copies&quot;| PAY
+    BROKER -.-&gt;|&quot;share and membership events&quot;| SCH
+    BROKER -.-&gt;|&quot;payment and penalty events&quot;| GUA
+</code></pre>
+<p>Read the diagram as three rings: clients reach exactly one door; the door reaches services synchronously; services reach each other only through the broker or a named direct call. The payment provider's webhook also enters through the gateway, because it is an untrusted HTTP caller like any other and must be signature-checked at the edge.</p>
+<h3 id="3-communication-between-services">3. Communication between services</h3>
+<p><strong>The query: total owed by each member in each circle (Q2).</strong> The money is in Payments (<code>contribution.amount_due</code>, <code>payment.amount</code>, <code>penalty.amount</code> where not waived). The membership -- which person is in which circle -- is in Circle. The name is in Identity. So the query needs three services' data.</p>
+<p>Two ways to answer it:</p>
+<table>
+<thead>
+<tr>
+<th>Option</th>
+<th>How</th>
+<th>Cost</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>A. API composition</strong></td>
+<td>Gateway calls Payments for balances, Circle for memberships, Identity for names, then joins</td>
+<td>three round trips, an N+1 risk, and the query fails when Identity is down even though the money is fine</td>
+</tr>
+<tr>
+<td><strong>B. Event-fed read model</strong> (chosen)</td>
+<td>Payments keeps <code>membership_ref(membership_id, circle_id, person_id, status)</code> and <code>person_ref(person_id, full_name)</code>, updated from events; the query is one local SQL statement in Payments</td>
+<td>bounded staleness (the event lag); some duplicated data</td>
+</tr>
+</tbody>
+</table>
+<p>We choose <strong>B</strong>. Payments subscribes to <code>MembershipOpened</code>, <code>MembershipDropped</code>, <code>ShareTransferred</code> and <code>PersonUpdated</code>, so at query time the gateway calls <strong>Payments only</strong>:</p>
+<pre><code class="language-sql">SELECT m.circle_id, p.full_name,
+       SUM(c.amount_due + COALESCE(pen.amount, 0) - COALESCE(paid.amount, 0)) AS owed
+FROM contribution c
+JOIN membership_ref m ON m.membership_id = c.responsible_membership_id
+JOIN person_ref     p ON p.person_id     = m.person_id
+LEFT JOIN (SELECT contribution_id, SUM(amount) amount FROM payment GROUP BY contribution_id) paid USING (contribution_id)
+LEFT JOIN (SELECT contribution_id, SUM(amount) amount FROM penalty WHERE waived = 0 GROUP BY contribution_id) pen USING (contribution_id)
+GROUP BY m.circle_id, p.person_id;
+</code></pre>
+<p>The statement is stamped with the last event it has applied ("as of 12:04"), so the organizer knows it is a near-real-time answer, not a frozen one. This is a projection in the CQRS sense: Payments owns the money facts, and the projection makes the join local.</p>
+<p><strong>Who talks directly, and who sends events.</strong></p>
+<table>
+<thead>
+<tr>
+<th>Direct (request + response)</th>
+<th>Why it must be synchronous</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Gateway → all six services</td>
+<td>the client is waiting for an answer</td>
+</tr>
+<tr>
+<td>Identity → identity provider</td>
+<td>a login or national-ID check cannot be replayed later</td>
+</tr>
+<tr>
+<td>Payments → payment provider</td>
+<td>a charge must be confirmed before the receipt is issued</td>
+</tr>
+<tr>
+<td>Payments → Guarantee (only when a guarantor pays)</td>
+<td>the guarantee must be active <em>now</em>; the replica is the fallback when the call fails</td>
+</tr>
+<tr>
+<td>Circle → Identity (only when enrolling a brand-new person)</td>
+<td>the person must exist before a membership points at them</td>
+</tr>
+</tbody>
+</table>
+<table>
+<thead>
+<tr>
+<th>Asynchronous (events through the broker)</th>
+<th>Producer → consumers</th>
+<th>Why it is an event</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>PersonRegistered</code>, <code>PersonUpdated</code></td>
+<td>Identity → Payments, Circle, Guarantee, Audit</td>
+<td>other services need a copy, not an answer</td>
+</tr>
+<tr>
+<td><code>MembershipOpened</code>, <code>MembershipDropped</code>, <code>ShareIssued</code>, <code>ShareTransferred</code></td>
+<td>Circle → Payments, Schedule, Guarantee, Audit</td>
+<td>the membership changed; readers catch up</td>
+</tr>
+<tr>
+<td><code>TurnSwapped</code>, <code>RoundOpened</code>, <code>RoundClosed</code></td>
+<td>Schedule → Payments, Audit</td>
+<td>the order or the collection window moved</td>
+</tr>
+<tr>
+<td><code>PaymentRecorded</code>, <code>PenaltyPosted</code>, <code>PenaltyWaived</code>, <code>PayoutReleased</code></td>
+<td>Payments → Guarantee, Audit, Notification</td>
+<td>money happened; other services react</td>
+</tr>
+<tr>
+<td><code>GuaranteeRegistered</code>, <code>GuaranteeCalled</code>, <code>GuaranteeReleased</code></td>
+<td>Guarantee → Payments, Audit</td>
+<td>the backing changed</td>
+</tr>
+</tbody>
+</table>
+<p>Event names are past-tense facts from the story, never commands: <code>PaymentRecorded</code>, not <code>UpdateStatement</code>. Each event carries an event id and the version of the aggregate, and every consumer is idempotent (it ignores an event id it has already applied).</p>
+<h3 id="4-design-patterns">4. Design patterns</h3>
+<p>Six patterns: three architectural, three object-oriented. Each one names a real problem in this story, not a generic benefit.</p>
+<h4 id="41-api-gateway-architectural">4.1 API Gateway (architectural)</h4>
+<p><strong>Problem.</strong> Three clients (member web, member mobile, organizer admin), six services and a payment-provider webhook. Without one door, every client needs six addresses, six auth schemes and six retry policies; the webhook has nowhere safe to land.</p>
+<p><strong>Where.</strong> The edge, in front of all six services.</p>
+<pre><code class="language-mermaid">classDiagram
+    class MemberWeb
+    class MemberMobile
+    class OrganizerAdmin
+    class ApiGateway {
+      +handle(request)
+      -authenticate(jwt)
+      -rateLimit(key)
+      -route(path)
+    }
+    class IdentityRoute
+    class CircleRoute
+    class PaymentsRoute
+    MemberWeb --&gt; ApiGateway
+    MemberMobile --&gt; ApiGateway
+    OrganizerAdmin --&gt; ApiGateway
+    ApiGateway --&gt; IdentityRoute
+    ApiGateway --&gt; CircleRoute
+    ApiGateway --&gt; PaymentsRoute
+</code></pre>
+<p>The gateway authenticates and routes; it deliberately does <strong>not</strong> decide whether this member may see that contribution -- it does not have the rows. That check stays in the owning service (§6).</p>
+<h4 id="42-database-per-service-architectural">4.2 Database per Service (architectural)</h4>
+<p><strong>Problem.</strong> In the notebook one clerk writes everything. If six services wrote the same 14 relations, the penalty trigger and the statement query would fight over the same rows, one team's migration would break another, and a dead SMS provider could lock the money table.</p>
+<p><strong>Where.</strong> <code>identity_db</code>, <code>circle_db</code>, <code>schedule_db</code>, <code>payments_db</code>, <code>guarantee_db</code>, <code>audit_db</code> -- one per service in §1.</p>
+<pre><code class="language-mermaid">classDiagram
+    class IdentityService
+    class CircleService
+    class PaymentsService
+    class IdentityDb
+    class CircleDb
+    class PaymentsDb
+    IdentityService --&gt; IdentityDb : owns
+    CircleService --&gt; CircleDb : owns
+    PaymentsService --&gt; PaymentsDb : owns
+    CircleService ..&gt; PaymentsService : MembershipOpened
+</code></pre>
+<p>The 3NF relations already group by meaning -- people, circle, time, money, trust, audit -- so the database boundary follows the model's own clusters. The cost is the cross-service references in §1; the benefit is that the one-penalty trigger and the statement query live in Payments, while a swap never touches money.</p>
+<h4 id="43-publishsubscribe-architectural">4.3 Publish–Subscribe (architectural)</h4>
+<p><strong>Problem.</strong> Recording a payment must update the statement (same service), the audit log, the guarantee exposure and the SMS queue -- without Payments knowing any of them. If Payments called each one synchronously, a dead SMS provider would block a member's payment.</p>
+<p><strong>Where.</strong> Payments → broker → Audit, Guarantee, Notification; Circle → broker → Payments, Schedule.</p>
+<pre><code class="language-mermaid">classDiagram
+    class PaymentService {
+      +record(cmd)
+    }
+    class OutboxRelay {
+      +publishPending()
+    }
+    class Broker
+    class AuditListener {
+      +onPaymentRecorded(e)
+    }
+    class GuaranteeListener {
+      +onPaymentRecorded(e)
+    }
+    class NotificationListener {
+      +onPaymentRecorded(e)
+    }
+    PaymentService --&gt; OutboxRelay
+    OutboxRelay --&gt; Broker
+    Broker --&gt; AuditListener
+    Broker --&gt; GuaranteeListener
+    Broker --&gt; NotificationListener
+</code></pre>
+<p>The relay is the detail that makes it safe: the event row is written to an <strong>outbox in the same transaction</strong> as the payment, so there is no "payment saved but event lost" and no "event sent but payment rolled back". Delivery is at-least-once; consumers are idempotent.</p>
+<h4 id="44-state-object-oriented">4.4 State (object-oriented)</h4>
+<p><strong>Problem.</strong> A round is <code>scheduled</code>, <code>collecting</code>, <code>paid_out</code> or <code>closed</code>. A payment is legal while collecting (and for late money after the pot was paid), a payout is legal once, a round closes after the pot is out. The database has <code>round.status</code> with a CHECK, but a status column cannot say <em>which operation is allowed now</em>.</p>
+<p><strong>Where.</strong> Schedule Service, the <code>Round</code> aggregate around <code>round.status</code>.</p>
+<pre><code class="language-mermaid">classDiagram
+    class Round {
+      +open()
+      +collect()
+      +payOut()
+      +close()
+    }
+    class RoundState {
+      &lt;&lt;interface&gt;&gt;
+      +canRecordPayment()
+      +canPayOut()
+      +canClose()
+    }
+    class Scheduled
+    class Collecting
+    class PaidOut
+    class Closed
+    Round --&gt; RoundState
+    RoundState &lt;|.. Scheduled
+    RoundState &lt;|.. Collecting
+    RoundState &lt;|.. PaidOut
+    RoundState &lt;|.. Closed
+</code></pre>
+<p>The transitions encode the story's hard case: the pot may be paid before every contribution arrives, because the organizer carries the shortfall. So <code>Collecting.payOut()</code> is allowed, and the round becomes <code>PaidOut</code> while late payments are still accepted. With a string <code>if</code> every operation would repeat the same switch, and adding a state (say <code>disputed</code>) would mean editing all of them.</p>
+<h4 id="45-strategy-object-oriented">4.5 Strategy (object-oriented)</h4>
+<p><strong>Problem.</strong> The late penalty is not one formula. A circle can charge per late day, cap it (the sample caps at 300 EGP), charge a flat fee, or charge nothing (<code>penalty_per_late_day = 0</code>). The rate is data on <code>circle</code>; the calculation is behaviour.</p>
+<p><strong>Where.</strong> Payments Service, when a payment arrives after <code>round.due_date</code>.</p>
+<pre><code class="language-mermaid">classDiagram
+    class PaymentService
+    class PenaltyPolicy {
+      &lt;&lt;interface&gt;&gt;
+      +penalty(daysLate, amountDue, circle)
+    }
+    class PerDayPolicy
+    class CappedPerDayPolicy
+    class FlatFeePolicy
+    class NoPenaltyPolicy
+    PaymentService --&gt; PenaltyPolicy
+    PenaltyPolicy &lt;|.. PerDayPolicy
+    PenaltyPolicy &lt;|.. CappedPerDayPolicy
+    PenaltyPolicy &lt;|.. FlatFeePolicy
+    PenaltyPolicy &lt;|.. NoPenaltyPolicy
+</code></pre>
+<p>The policy is chosen from the circle's settings, computed in one tested place, and the database still enforces the invariants (amount &gt; 0, one posted penalty per contribution, waiver needs a reason). A <code>CASE</code> inside the trigger would work for one formula and become unmaintainable for four.</p>
+<h4 id="46-adapter-object-oriented">4.6 Adapter (object-oriented)</h4>
+<p><strong>Problem.</strong> Money arrives as cash from the organizer, a bank transfer, a wallet payment or a guarantor's payment, and each outside provider has its own API, its own status codes and its own webhook format. The domain must not speak their JSON.</p>
+<p><strong>Where.</strong> Payments (<code>PaymentGateway</code> port), Notification (<code>SmsGateway</code>, <code>EmailGateway</code>), Identity (<code>NationalIdVerifier</code>).</p>
+<pre><code class="language-mermaid">classDiagram
+    class PaymentService
+    class PaymentGateway {
+      &lt;&lt;interface&gt;&gt;
+      +charge(amount, ref)
+      +verify(webhook)
+    }
+    class InstapayAdapter
+    class WalletAdapter
+    class BankTransferAdapter
+    class CashAdapter
+    PaymentService --&gt; PaymentGateway
+    PaymentGateway &lt;|.. InstapayAdapter
+    PaymentGateway &lt;|.. WalletAdapter
+    PaymentGateway &lt;|.. BankTransferAdapter
+    PaymentGateway &lt;|.. CashAdapter
+</code></pre>
+<p>Cash is an adapter too: it "charges" nothing outside but produces a receipt the organizer signs. Adding a provider is a new class, not a change to <code>recordPayment</code>; the <code>payment.method</code> CHECK still limits what can be stored.</p>
+<h3 id="5-one-critical-flow">5. One critical flow</h3>
+<p><strong>A member pays the monthly contribution and the organizer's statement updates</strong> (the critical flow assigned to this idea).</p>
+<pre><code class="language-mermaid">sequenceDiagram
+    autonumber
+    actor M as Member
+    participant G as API Gateway
+    participant P as Payments Service
+    participant D as payments_db
+    participant B as Broker
+    participant A as Audit &amp; Notification Service
+    participant U as Guarantee Service
+    actor O as Organizer
+
+    M-&gt;&gt;G: POST /payments (Idempotency-Key, contribution 4411, 1000 EGP, wallet)
+    G-&gt;&gt;G: verify JWT (JWKS cache), role, rate limit
+    G-&gt;&gt;P: RecordPayment(command)
+    P-&gt;&gt;D: read contribution + membership copy
+    P-&gt;&gt;P: authorize payer, compute penalty = policy.lateFee(daysLate)
+    P-&gt;&gt;D: BEGIN
+    P-&gt;&gt;D: INSERT payment (receipt 2041)
+    P-&gt;&gt;D: INSERT penalty (150 EGP) if late
+    P-&gt;&gt;D: UPDATE statement_projection
+    P-&gt;&gt;D: INSERT outbox (PaymentRecorded, PenaltyPosted)
+    P-&gt;&gt;D: COMMIT
+    P--&gt;&gt;G: 201 Created (receipt 2041, balance 0)
+    G--&gt;&gt;M: receipt
+    P-&gt;&gt;B: outbox relay publishes PaymentRecorded
+    B--&gt;&gt;A: PaymentRecorded
+    A-&gt;&gt;A: append audit_event, send SMS to member and organizer
+    B--&gt;&gt;U: refresh exposure
+    O-&gt;&gt;G: GET /statements/circle/1
+    G-&gt;&gt;P: statement(circle 1)
+    P--&gt;&gt;O: updated totals (as of 12:04)
+</code></pre>
+<p>Two things happen at different speeds on purpose: the <strong>statement update is in the payment transaction</strong> (the organizer sees a correct number immediately), while audit, exposure and SMS are <strong>eventual</strong> and cannot block the money. The client retries with the same <code>Idempotency-Key</code>, so a retried request returns receipt 2041 instead of charging twice.</p>
+<p><strong>What if one service in the flow is down?</strong></p>
+<table>
+<thead>
+<tr>
+<th>Down</th>
+<th>Member sees</th>
+<th>What is saved</th>
+<th>Recovery</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>API Gateway</td>
+<td>timeout / 502</td>
+<td>nothing</td>
+<td>another gateway replica; client retries</td>
+</tr>
+<tr>
+<td>Payments</td>
+<td>503</td>
+<td>nothing</td>
+<td>retry with the same idempotency key; no partial write</td>
+</tr>
+<tr>
+<td><code>payments_db</code></td>
+<td>503</td>
+<td>nothing (the transaction aborts)</td>
+<td>retry; the outbox is consistent with the payment</td>
+</tr>
+<tr>
+<td>Broker</td>
+<td>201 with receipt</td>
+<td>payment + outbox row</td>
+<td>relay retries with backoff; consumers catch up; no event lost</td>
+</tr>
+<tr>
+<td>Audit &amp; Notification</td>
+<td>201 with receipt</td>
+<td>payment</td>
+<td>audit and SMS lag; replay the topic, dead-letter the SMS; consumers are idempotent</td>
+</tr>
+<tr>
+<td>Guarantee</td>
+<td>201 with receipt</td>
+<td>payment</td>
+<td>exposure is stale until it returns; it rebuilds from events</td>
+</tr>
+<tr>
+<td>Redis</td>
+<td>401 only if the JWKS cache is cold</td>
+<td>nothing</td>
+<td>cache miss reloads JWKS; rate limiting degrades, auth does not</td>
+</tr>
+</tbody>
+</table>
+<p>The rule behind the table: the money write is <strong>atomic and local</strong>, everything downstream is <strong>retryable and idempotent</strong>. A failure can delay a statement or an SMS; it cannot split a payment in half.</p>
+<h3 id="6-security-roles-visibility-enforcement">6. Security: roles, visibility, enforcement</h3>
+<p>Roles are not tables -- the model already decided that a member, an organizer and a guarantor are the same human wearing different hats. Authorization resolves the hat from the relationship: <code>membership.person_id</code>, <code>circle.organizer_id</code>, <code>guarantee.guarantor_person_id</code>.</p>
+<table>
+<thead>
+<tr>
+<th>Role</th>
+<th>Where the model says so</th>
+<th>Can see</th>
+<th>Can do</th>
+<th>Cannot</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Member</strong></td>
+<td><code>membership.person_id</code></td>
+<td>own circles, shares, contributions, payments, penalties, statement, turn position, public circle info</td>
+<td>pay own contribution, upload receipt, request swap or transfer, read own statement</td>
+<td>see other members' balances, waive a penalty, change the order</td>
+</tr>
+<tr>
+<td><strong>Organizer</strong></td>
+<td><code>circle.organizer_id</code></td>
+<td>every member, balance, round, penalty and payout in the circles they organize</td>
+<td>open/close rounds, record cash, approve swap or transfer, waive with a reason, release the pot</td>
+<td>touch circles they do not organize, edit a posted payment (a correction is a new audited row)</td>
+</tr>
+<tr>
+<td><strong>Guarantor</strong></td>
+<td><code>guarantee.guarantor_person_id</code> + period</td>
+<td>exposure of the memberships they guarantee, and what they have covered</td>
+<td>pay for a guaranteed member, read the guarantee statement</td>
+<td>see unrelated members, change guarantee terms alone</td>
+</tr>
+<tr>
+<td><strong>Auditor</strong></td>
+<td>staff role</td>
+<td>all statements and <code>audit_event</code>, read-only</td>
+<td>query and export</td>
+<td>write anything</td>
+</tr>
+<tr>
+<td><strong>Administrator</strong></td>
+<td>staff role</td>
+<td>accounts, circle settings, service health</td>
+<td>create/suspend accounts, break-glass with a reason</td>
+<td>edit money rows directly; every action is audited</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Where the checks happen -- four layers, each doing only what it can do:</strong></p>
+<ol>
+<li><strong>Identity provider</strong> authenticates (password + OTP) and issues a JWT whose <code>sub</code> is the <code>person_id</code>. It never decides what that person may see.</li>
+<li><strong>API Gateway</strong> verifies signature and expiry against cached JWKS, applies rate limits, routes, and rejects anonymous calls. It does not check row ownership, because it does not have the rows.</li>
+<li><strong>The owning service</strong> checks authorization next to the data: <code>Payments.requireCanPay(actor, contribution)</code> accepts the responsible member, the circle's organizer or an active guarantor; <code>Schedule.requireOrganizer(actor, circle)</code>; <code>Guarantee.requireGuarantor(actor, membership)</code>. This is where the story's roles become a decision.</li>
+<li><strong>The database</strong> is the last line: keys, CHECKs and triggers still reject an impossible row, <code>audit_event</code> is append-only (no UPDATE/DELETE grant), and every audit row records the actor.</li>
+</ol>
+<p>Between services: mTLS and per-service database credentials, broker ACLs per topic. For people: <code>national_id</code> is encrypted at rest, phone numbers are masked in logs, and file storage (ID scans, receipts, agreements) is reached only by signed URL.</p>
+<hr />
+<p><strong>Traceability.</strong> Services and ownership §1 · architecture §2 · cross-service query and event catalogue §3 · patterns §4 · critical flow and failure table §5 · roles and enforcement §6. The 14 entity classes are the 14 relations of <a href="database.html"><code>04-logical-model.md</code></a>; the money rules that stay in SQL are in <a href="https://github.com/Ahmedbakr78/gam3eya-information-modeling/blob/main/sql/01_schema.sql"><code>01_schema.sql</code></a>.</p></article></div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-bottom">
+      <span>© 2026 Ahmed Abobakr · Information Modeling project · <a href="https://github.com/Ahmedbakr78/gam3eya-information-modeling/blob/main/LICENSE" target="_blank" rel="noopener">AGPL-3.0</a></span>
+    </div>
+  </footer>
+
+  <div class="toast-stack" id="toast-stack" aria-live="polite"></div>
+  <script src="assets/js/site.js"></script>
+  <script defer src="assets/js/vendor/mermaid.min.js"></script>
+  <script defer src="assets/js/mermaid-init.js"></script>
+</body>
+</html>

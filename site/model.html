@@ -80,7 +80,10 @@
 <li><a href="#6-relationships-each-as-two-sentences">6. Relationships, each as two sentences</a></li>
 <li><a href="#7-design-decisions-and-the-alternatives-we-rejected">7. Design decisions and the alternatives we rejected</a></li>
 <li><a href="#8-the-difficult-cases-in-the-story-and-how-the-model-handles-them">8. The difficult cases in the story, and how the model handles them</a></li>
-<li><a href="#9-delivered-artefacts">9. Delivered artefacts</a></li>
+<li><a href="#9-delivered-artefacts">9. Delivered artefacts</a><ul>
+<li><a href="#the-brief-item-by-item">The brief, item by item</a></li>
+</ul>
+</li>
 <li><a href="#10-sources-and-tools-used">10. Sources and tools used</a></li>
 </ul>
 </div>
@@ -567,8 +570,94 @@ A person may perform zero, one or more audited actions, and every audit event is
 <td><code>docs/09-defense-guide.md</code></td>
 </tr>
 <tr>
+<td>System design (bonus)</td>
+<td><code>docs/10-system-design.md</code></td>
+</tr>
+<tr>
 <td>Web app (light/dark, mobile, real SQLite)</td>
 <td><code>site/index.html</code>, <code>site/app.html</code></td>
+</tr>
+</tbody>
+</table>
+<h4 id="the-brief-item-by-item">The brief, item by item</h4>
+<table>
+<thead>
+<tr>
+<th>The brief asks for</th>
+<th>Where it is</th>
+<th>The evidence</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Client interview, at least 10 questions, assumptions where the answer is unknown</td>
+<td>§3, §4</td>
+<td>12 questions and 15 numbered assumptions</td>
+</tr>
+<tr>
+<td>Surprise change request: name the entity classes, relationships and tables that change before touching the database</td>
+<td><code>docs/09-defense-guide.md</code> §G, README "Surprise-change drill"</td>
+<td>worked rules with the impacted classes, relationships and tables</td>
+</tr>
+<tr>
+<td>Circles, members, shares, cycles and rounds, turn order and swaps</td>
+<td>§5-6; <code>circle</code>, <code>membership</code>, <code>share</code>, <code>turn</code>, <code>turn_swap</code>, <code>round</code></td>
+<td>Q3 proves the order after all swaps</td>
+</tr>
+<tr>
+<td>Contributions, payouts, late payments and penalties</td>
+<td>§5-6; <code>contribution</code>, <code>payment</code>, <code>penalty</code>, <code>payout</code></td>
+<td>Q4, Q5, Q10</td>
+</tr>
+<tr>
+<td>Guarantors, the organizer, dropouts and replacements</td>
+<td>§5-6; <code>guarantee</code>, <code>circle.organizer_id</code>, <code>share_transfer</code></td>
+<td>Q6, Q7</td>
+</tr>
+<tr>
+<td>Required query: members who received the pot but have not fully paid</td>
+<td><code>sql/04_queries.sql</code> Q1</td>
+<td>saved output in <code>sql/outputs/</code></td>
+</tr>
+<tr>
+<td>Required query: total owed by each member in each circle</td>
+<td>Q2</td>
+<td>saved output</td>
+</tr>
+<tr>
+<td>Required query: turn order after all swaps</td>
+<td>Q3</td>
+<td>saved output</td>
+</tr>
+<tr>
+<td>Required query: late payments per member</td>
+<td>Q4</td>
+<td>saved output</td>
+</tr>
+<tr>
+<td>Everything explained and cited</td>
+<td>§7, §10, <code>docs/06-problems-faced.md</code></td>
+<td>decisions with rejected alternatives; every tool listed</td>
+</tr>
+<tr>
+<td>3NF</td>
+<td><code>docs/05-normalization.md</code></td>
+<td>two UNF → 3NF walks plus the audit of all 14 relations</td>
+</tr>
+<tr>
+<td>SQL script, sample data, saved outputs</td>
+<td><code>sql/01_schema.sql</code>, <code>sql/02_seed.sql</code>, <code>sql/outputs/</code></td>
+<td><code>./tools/run_all.sh</code> reproduces all of them</td>
+</tr>
+<tr>
+<td>Report and documentation</td>
+<td><code>docs/</code></td>
+<td>10 documents, the website generated from them</td>
+</tr>
+<tr>
+<td>Bonus: system design</td>
+<td><code>docs/10-system-design.md</code></td>
+<td>6 services, architecture, patterns, critical flow, security</td>
 </tr>
 </tbody>
 </table>

@@ -211,7 +211,27 @@ A person may perform zero, one or more audited actions, and every audit event is
 | One-command proof | `tools/run_all.sh` |
 | Architecture & data flow | `docs/08-architecture.md` |
 | Defense guide (Q&A + change drill) | `docs/09-defense-guide.md` |
+| System design (bonus) | `docs/10-system-design.md` |
 | Web app (light/dark, mobile, real SQLite) | `site/index.html`, `site/app.html` |
+
+### The brief, item by item
+
+| The brief asks for | Where it is | The evidence |
+|---|---|---|
+| Client interview, at least 10 questions, assumptions where the answer is unknown | §3, §4 | 12 questions and 15 numbered assumptions |
+| Surprise change request: name the entity classes, relationships and tables that change before touching the database | `docs/09-defense-guide.md` §G, README "Surprise-change drill" | worked rules with the impacted classes, relationships and tables |
+| Circles, members, shares, cycles and rounds, turn order and swaps | §5-6; `circle`, `membership`, `share`, `turn`, `turn_swap`, `round` | Q3 proves the order after all swaps |
+| Contributions, payouts, late payments and penalties | §5-6; `contribution`, `payment`, `penalty`, `payout` | Q4, Q5, Q10 |
+| Guarantors, the organizer, dropouts and replacements | §5-6; `guarantee`, `circle.organizer_id`, `share_transfer` | Q6, Q7 |
+| Required query: members who received the pot but have not fully paid | `sql/04_queries.sql` Q1 | saved output in `sql/outputs/` |
+| Required query: total owed by each member in each circle | Q2 | saved output |
+| Required query: turn order after all swaps | Q3 | saved output |
+| Required query: late payments per member | Q4 | saved output |
+| Everything explained and cited | §7, §10, `docs/06-problems-faced.md` | decisions with rejected alternatives; every tool listed |
+| 3NF | `docs/05-normalization.md` | two UNF → 3NF walks plus the audit of all 14 relations |
+| SQL script, sample data, saved outputs | `sql/01_schema.sql`, `sql/02_seed.sql`, `sql/outputs/` | `./tools/run_all.sh` reproduces all of them |
+| Report and documentation | `docs/` | 10 documents, the website generated from them |
+| Bonus: system design | `docs/10-system-design.md` | 6 services, architecture, patterns, critical flow, security |
 
 ## 10. Sources and tools used
 

@@ -9,7 +9,7 @@ Four build scripts, one runner and one test. They are the "build system" of the 
 | [`build_site.py`](build_site.py) | `python3 tools/build_site.py` | `site/*.html` from `site/_layout.html`, `site/src/` and `docs/*.md` |
 | [`check_links.py`](check_links.py) | `python3 tools/check_links.py` | A report of broken internal links/anchors (exit 1 if any) |
 | [`run_all.sh`](run_all.sh) | `./tools/run_all.sh` | Rebuilds the database, checks FKs, runs all queries and refreshes `sql/outputs/` |
-| [`test_constraints.sh`](test_constraints.sh) | `./tools/test_constraints.sh` | Tries 20 bad writes on a disposable copy; every one must be rejected |
+| [`test_constraints.sh`](test_constraints.sh) | `./tools/test_constraints.sh` | Tries 42 bad writes on a disposable copy; every one must be rejected |
 
 ## Order matters
 

@@ -15,7 +15,7 @@
   <a href="sql/01_schema.sql"><img alt="27 triggers and 5 views" src="https://img.shields.io/badge/triggers-27_%C2%B7_views-5-b7791f"></a>
   <a href="sql/04_queries.sql"><img alt="12 proof queries" src="https://img.shields.io/badge/proof_queries-12-b7791f"></a>
   <a href="site/app.html"><img alt="10 app views" src="https://img.shields.io/badge/app_views-10-0e7c6b"></a>
-  <a href="tools/test_constraints.sh"><img alt="20 constraint checks" src="https://img.shields.io/badge/constraint_checks-20-b7791f"></a>
+  <a href="tools/test_constraints.sh"><img alt="42 constraint checks" src="https://img.shields.io/badge/constraint_checks-42-b7791f"></a>
   <a href="sql/outputs/row_counts.txt"><img alt="102,459 seeded rows" src="https://img.shields.io/badge/seeded_rows-102459-6b7280"></a>
   <a href="site/app.html"><img alt="Runs offline" src="https://img.shields.io/badge/runs-offline-0e7c6b"></a>
   <a href="LICENSE"><img alt="AGPL-3.0 License" src="https://img.shields.io/badge/license-AGPL--3.0-0e7c6b"></a>
@@ -87,7 +87,7 @@ A complete information-modeling project, not a snippet: the business analysis, t
 | Question | Short answer |
 |----------|--------------|
 | **What is modeled?** | A gam'eya: people, circles, memberships, shares, transfers, turns, swaps, rounds, contributions, guarantees, payments, penalties, payouts and audit events. |
-| **How complete is it?** | 14 relations in 3NF, 27 triggers, 5 views, 102,459 seed rows, 12 queries with saved output, 9 website pages, a 10-view app running real SQLite. |
+| **How complete is it?** | 14 relations in 3NF, 27 triggers, 5 views, 102,459 seed rows, 12 queries with saved output, 10 website pages, a 10-view app running real SQLite. |
 | **What can I run?** | `./tools/run_all.sh` rebuilds the database and every saved proof output. `make serve` opens the website. |
 | **What do I need?** | SQLite 3 and Python 3. Nothing else at runtime. |
 | **Who is it for?** | Anyone learning or teaching information modeling, database designers curious about ROSCA domains, and developers who like small, dependency-free web apps. |
@@ -116,7 +116,7 @@ flowchart TB
         N --> DDL["SQLite DDL<br/>keys, checks, 27 triggers, 5 views"]
         DDL --> SEED["Deterministic seed<br/>102,459 rows"]
         SEED --> DB[("gam3eya.db<br/>7.4 MB")]
-        DB --> P["12 proof queries<br/>6 integrity checks"]
+        DB --> P["12 proof queries<br/>10 integrity checks"]
     end
     subgraph W["The web"]
         DB --> BUNDLE["app-sql.js<br/>schema + views + sample"]
@@ -252,10 +252,10 @@ Every number below is reproducible from this repository -- counts from `sql/outp
 | Reporting views | 5 |
 | Integrity triggers | 7 |
 | Proof queries | 12 (4 required + 8 extra) |
-| Integrity checks | 6, all returning 0 |
-| Constraint attacks rejected | 20 of 20 |
+| Integrity checks | 10, all returning 0 |
+| Constraint attacks rejected | 42 of 42 |
 | App views | 10 |
-| Built website pages | 9 |
+| Built website pages | 10 |
 | Database file | 7.4 MB |
 | Browser SQL bundle (`app-sql.js`) | 6.0 MB |
 | SQLite WebAssembly engine | 0.9 MB |
@@ -287,7 +287,7 @@ flowchart LR
         APPSQL["tools/export_app_sql.py"]
         BUNDLE["site/assets/js/app-sql.js<br/>schema · views · sample"]
         BUILD["tools/build_site.py"]
-        SITE["site/*.html<br/>11 pages"]
+        SITE["site/*.html<br/>10 pages"]
         APP["app.html<br/>interactive ledger"]
     end
     GEN --> SEED
@@ -663,6 +663,7 @@ flowchart TD
     HOME --> PROBLEMS["problems.html<br/>the problems log"]
     HOME --> APP["app.html<br/>interactive ledger"]
     HOME --> ARCH["architecture.html<br/>data-flow diagrams"]
+    HOME --> SYS["system-design.html<br/>services · patterns · security"]
     HOME --> DEFENSE["defense.html<br/>Q&A + change drill"]
     HOME --> ABOUT["about.html<br/>tools · credits · license"]
 ```
@@ -750,7 +751,7 @@ Or with `make`:
 | `make app-data` | Refresh the app's exported rows from the database |
 | `make serve` | Serve the website at `http://localhost:8000` |
 | `make check` | Verify links and anchors in the built site and docs |
-| `make test` | Try 20 bad writes against a disposable copy; all must be rejected |
+| `make test` | Try 42 bad writes against a disposable copy; all must be rejected |
 | `make all` | `make db` + `make site` |
 | `make clean` | Remove the local database artifacts |
 
@@ -792,6 +793,7 @@ python3 tools/build_site.py       # rebuild the website from the docs
 │   ├── 07-query-results.md       # deliverable 4 (queries + results)
 │   ├── 08-architecture.md        # data flow, pipeline, lifecycles
 │   ├── 09-defense-guide.md       # expected questions + change drill
+│   ├── 10-system-design.md       # bonus: services, patterns, flow, security
 │   └── assets/banner.svg
 ├── sql/
 │   ├── README.md                # schema, views, queries, outputs
@@ -806,7 +808,7 @@ python3 tools/build_site.py       # rebuild the website from the docs
 │   ├── export_app_sql.py
 │   ├── build_site.py
 │   ├── check_links.py
-│   ├── test_constraints.sh      # 20 bad writes that must be rejected
+│   ├── test_constraints.sh      # 42 bad writes that must be rejected
 │   └── run_all.sh
 └── site/
     ├── README.md                # pages, app architecture, design system
@@ -833,6 +835,7 @@ python3 tools/build_site.py       # rebuild the website from the docs
 | [Problems faced](docs/06-problems-faced.md) | [problems.html](site/problems.html) |
 | [Architecture](docs/08-architecture.md) | [architecture.html](site/architecture.html) |
 | [Defense guide](docs/09-defense-guide.md) | [defense.html](site/defense.html) |
+| [System design (bonus)](docs/10-system-design.md) | [system-design.html](site/system-design.html) |
 | [About & credits](site/about.html) | [about.html](site/about.html) |
 
 Folder guides: [`docs/README.md`](docs/README.md) · [`sql/README.md`](sql/README.md) · [`sql/outputs/README.md`](sql/outputs/README.md) · [`tools/README.md`](tools/README.md) · [`site/README.md`](site/README.md) · [`site/assets/README.md`](site/assets/README.md) · [`.github/MAINTAINERS.md`](.github/MAINTAINERS.md).
@@ -854,9 +857,9 @@ $ SELECT COUNT(*) FROM integrity checks; -- all ten checks return 0
 ```
 
 - **Referential integrity** -- `PRAGMA foreign_key_check` is empty after the full seed.
-- **Business integrity** -- six cross-checks in query 11 (payout receiver vs turn holder, share/round circle, overpayment, duplicate share numbers, cross-circle membership, duplicate payout): all zero.
-- **Constraint tests** -- `./tools/test_constraints.sh` tries 20 bad writes on a disposable copy (negative amounts, impossible dates, duplicate keys, cross-circle rows, stale transfer holder, uncovered guarantee payment); all are rejected, and the valid transfer and waiver are accepted.
-- **Browser checks** -- every page and app view loads with no console errors; all 11 pages have zero horizontal overflow from 320 px to 1280 px; the app tabs, payment form, automatic penalty, turn swap, waiver and settings were exercised in a real browser.
+- **Business integrity** -- ten cross-checks in query 11 (payout receiver vs turn holder, share/round circle, overpayment, duplicate share numbers, cross-circle membership, duplicate payout, two turns on one share, penalty from another contribution, transfer to a dropped member, self-guarantee): all zero.
+- **Constraint tests** -- `./tools/test_constraints.sh` tries 42 bad writes on a disposable copy (negative amounts, impossible dates, duplicate keys, cross-circle rows, stale transfer holder, uncovered guarantee payment); all are rejected, and the valid transfer and waiver are accepted.
+- **Browser checks** -- every page and app view loads with no console errors; all 10 pages have zero horizontal overflow from 320 px to 1280 px; the app tabs, payment form, automatic penalty, turn swap, waiver and settings were exercised in a real browser.
 - **Reproducibility** -- `tools/run_all.sh` rebuilds the database from nothing and regenerates every saved output.
 
 ## Problems faced
@@ -895,12 +898,14 @@ We answer with the impacted classes, relationships and tables **before** touchin
 | Layer | Choice |
 |-------|--------|
 | Database | SQLite 3 (standard SQL, no server) |
-| Modelling | Chen-style E-R, relational notation, 3NF proof |
+| Modelling | Crow's-foot E-R (Mermaid), relational notation, 3NF proof |
 | Docs | Markdown + Mermaid (rendered by GitHub) |
 | Web app | Vanilla HTML, CSS and JavaScript -- no framework, no CDN, no tracker |
 | Build | Python 3: seed generator, data exporter, static site builder |
 | Design | Custom design tokens, light/dark themes, inline SVG icon set |
 | CI/CD | GitHub Actions → GitHub Pages (static deployment) |
+
+**Sources and credits.** Built with SQLite 3, sql.js (MIT), Mermaid (MIT), Python-Markdown (BSD-3-Clause) and OpenCode with AI coding agents for pair-programming, review and the documentation audit. The bundled third-party components are listed with their licences in [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md); each tool and how it was used is in [`docs/01-solution-document.md` §10](docs/01-solution-document.md#10-sources-and-tools-used).
 
 ## Design system
 
