@@ -21,10 +21,6 @@ Power edition: 11 views, 68 features, white light mode and refined dark mode.
 - [`docs/10-system-design.md`](docs/10-system-design.md): the bonus system design -- six services and their table ownership, the architecture diagram, the Q2 cross-service query, six design patterns, the payment flow with a failure table, and the role/security model -- published as `system-design.html`.
 - Ledger app power controls: privacy mode (`H`) that masks every amount, a compact icon-only sidebar, a silent reload from the database, and one-click diagnostics; the in-app feature list and README describe them.
 - Real screenshots of the website and app (light, dark and a 390 px phone view) in the README, and [`SUBMISSION.md`](SUBMISSION.md), a cover sheet plus one-page project summary.
-
-### Fixed
-
-- Mobile app navigation: a later rule forced every tab label back on at phone widths, so the compact icon strip never showed. Phones now show icons with only the active tab's label, and the measured layout has no horizontal overflow at 390 px.
 - `round.closed_on`, `payment.penalty_id` and 20 new integrity triggers (27 in total, every validation also on `UPDATE`).
 - `swap_stage`, an internal buffer used by `trg_swap_apply` (not a model table).
 
