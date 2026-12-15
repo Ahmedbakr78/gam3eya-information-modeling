@@ -41,6 +41,7 @@ This project models that business end to end -- **14 relations in 3NF**, a runna
 <summary><b>Table of contents</b></summary>
 
 - [What this is](#what-this-is)
+- [A look at it](#a-look-at-it)
 - [The project in one picture](#the-project-in-one-picture)
 - [The model at a glance](#the-model-at-a-glance)
 - [Numbers that matter](#numbers-that-matter)
@@ -98,6 +99,17 @@ A complete information-modeling project, not a snippet: the business analysis, t
 - **Database designers** -- a realistic domain with genuinely awkward cases (transfers, historical responsibility, derived balances, M:N guarantees with periods) solved in a small schema.
 - **Gam'eya / ROSCA builders** -- a starting point for the book-keeping model behind a rotating savings product.
 - **Web developers** -- a zero-dependency site and app built from design tokens, with themes, keyboard shortcuts and local-first state.
+
+## A look at it
+
+All four screenshots are real captures of the built site and app, not mockups:
+
+| The website | The ledger app |
+|---|---|
+| ![The website home page](site/assets/img/screenshots/home.jpeg) | ![The ledger app dashboard after loading the course sample](site/assets/img/screenshots/app.jpeg) |
+| **The database design** | **The system design (bonus)** |
+| ![The database design page](site/assets/img/screenshots/database.jpeg) | ![The system design page](site/assets/img/screenshots/system-design.jpeg) |
+
 
 ## The project in one picture
 
@@ -768,6 +780,7 @@ python3 tools/build_site.py       # rebuild the website from the docs
 ```text
 .
 ├── README.md
+├── SUBMISSION.md                 # cover sheet + one-page project summary
 ├── LICENSE
 ├── CONTRIBUTING.md
 ├── CHANGELOG.md
