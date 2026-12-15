@@ -32,7 +32,9 @@
     indigo: { light: ['#4f46e5', '#3730a3', 'rgba(79,70,229,.10)'], dark: ['#a5b4fc', '#c7d2fe', 'rgba(165,180,252,.12)'] },
     amber: { light: ['#b45309', '#92400e', 'rgba(180,83,9,.10)'], dark: ['#fbbf24', '#fcd34d', 'rgba(251,191,36,.12)'] },
     rose: { light: ['#be123c', '#9f1239', 'rgba(190,18,60,.10)'], dark: ['#fb7185', '#fda4af', 'rgba(251,113,133,.12)'] },
-    green: { light: ['#15803d', '#166534', 'rgba(21,128,61,.10)'], dark: ['#4ade80', '#86efac', 'rgba(74,222,128,.12)'] }
+    green: { light: ['#15803d', '#166534', 'rgba(21,128,61,.10)'], dark: ['#4ade80', '#86efac', 'rgba(74,222,128,.12)'] },
+    sky: { light: ['#0369a1', '#075985', 'rgba(3,105,161,.10)'], dark: ['#38bdf8', '#7dd3fc', 'rgba(56,189,248,.12)'] },
+    violet: { light: ['#6d28d9', '#5b21b6', 'rgba(109,40,217,.10)'], dark: ['#c4b5fd', '#ddd6fe', 'rgba(196,181,253,.12)'] }
   };
 
   /* ---------- tiny helpers ---------- */
@@ -74,6 +76,7 @@
     return String(Math.round(n || 0));
   }
   function money(n) {
+    if (prefs && prefs.privacy) return '••••';
     var v = n || 0;
     var label = prefs && prefs.currency === 'ar' ? 'ج.م' : 'EGP';
     if (prefs && prefs.compactMoney && Math.abs(v) >= 1000) {
@@ -139,7 +142,10 @@
     type: '<path d="M4 7V4h16v3M9 20h6M12 4v16"/>',
     list: '<path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/>',
     more: '<circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/>',
-    external: '<path d="M15 3h6v6M10 14 21 3M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/>'
+    external: '<path d="M15 3h6v6M10 14 21 3M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/>',
+    undo: '<path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/>',
+    terminal: '<path d="m4 17 6-6-6-6M12 19h8"/>',
+    sliders: '<path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6"/>'
   };
   function icon(name, cls) {
     return '<svg class="' + (cls || 'i') + '" viewBox="0 0 24 24" aria-hidden="true">' + (ICONS[name] || '') + '</svg>';
@@ -172,15 +178,36 @@
     if (params && params.length) db.run(sql, params);
     else db.run(sql);
   }
+  // Every write keeps the database image from before the transaction. The last
+  // ten images stay in memory so one click can restore the previous state.
+  var undoStack = [];
   function transaction(fn) {
+    var snapshot = null;
+    try { snapshot = db.export(); } catch (e) { snapshot = null; }
     run('BEGIN IMMEDIATE;');
     try {
       var out = fn();
       run('COMMIT;');
+      if (snapshot) { undoStack.push(snapshot); if (undoStack.length > 10) undoStack.shift(); }
       return out;
     } catch (err) {
       try { run('ROLLBACK;'); } catch (ignored) { /* already rolled back */ }
       throw err;
+    }
+  }
+  function undoLast() {
+    if (!undoStack.length) { toast('Nothing to undo', 'Make a change first.', 'danger'); return; }
+    var bytes = undoStack.pop();
+    try {
+      db = new SQL.Database(bytes);
+      run('PRAGMA foreign_keys = ON;');
+      persist();
+      loadState();
+      recompute();
+      renderApp();
+      toast('Last change undone', 'The database is back to the state before the last write.');
+    } catch (err) {
+      toast('Could not undo', String(err.message || err), 'danger');
     }
   }
   function loadState() {
@@ -281,6 +308,12 @@
     zebra: false,
     showCounts: true,
     stickySidebar: true,
+    privacy: false,
+    navCompact: false,
+    fontSize: 'normal',
+    corners: 'round',
+    payMethod: 'cash',
+    statementNewest: false,
     pageSize: 100,
     profile: { name: 'Sanaa Abdel-Rahman', role: 'Organizer', phone: '01000000013' }
   }, loadJson(PREFS_KEY) || {});
@@ -409,6 +442,9 @@
     root.dataset.sidebar = prefs.stickySidebar ? 'sticky' : 'flow';
     root.dataset.overdue = prefs.overdueHighlight ? 'on' : 'off';
     root.dataset.contrast = prefs.contrast || 'normal';
+    root.dataset.font = prefs.fontSize || 'normal';
+    root.dataset.corners = prefs.corners || 'round';
+    root.dataset.nav = prefs.navCompact ? 'compact' : 'full';
     var mode = window.Gam3eyaTheme ? window.Gam3eyaTheme.effective() : 'light';
     var set = (ACCENTS[prefs.accent] || ACCENTS.teal)[mode] || ACCENTS.teal.light;
     root.style.setProperty('--accent', set[0]);
@@ -466,7 +502,8 @@
     statements: { title: 'Statements', icon: 'file', render: viewStatements },
     proofs: { title: 'Proofs (Q1-Q4)', icon: 'check', render: viewProofs },
     activity: { title: 'Activity log', icon: 'activity', render: viewActivity },
-    account: { title: 'Account & settings', icon: 'settings', render: viewAccount }
+    account: { title: 'Account & settings', icon: 'settings', render: viewAccount },
+    sqlconsole: { title: 'SQL console', icon: 'terminal', render: viewSqlConsole }
   };
 
   function circle() { return D.idx.circle.get(prefs.circleId) || state.circle[0]; }
@@ -1052,6 +1089,8 @@
       var exp = D.guaranteeExposure.get(g.guarantee_id) || { memberOutstanding: 0, covered: 0 };
       var pct = exp.memberOutstanding + exp.covered > 0 ? Math.round(exp.covered / (exp.covered + exp.memberOutstanding) * 100) : 100;
       return '<div class="panel"><div class="panel-head"><h3>' + icon('shield', 'i i-sm panel-ico') + esc(guarantor.full_name) + ' → ' + esc(member.full_name) + '</h3>' +
+        (g.status === 'active' ? '<button class="btn btn-secondary btn-sm" data-action="guarantee-call" data-guarantee="' + g.guarantee_id + '">' + icon('alert', 'i i-sm') + ' Call</button>' : '') +
+        (g.status !== 'released' ? '<button class="btn btn-ghost btn-sm" data-action="guarantee-release" data-guarantee="' + g.guarantee_id + '">' + icon('check', 'i i-sm') + ' Release</button>' : '') +
         badge(g.status, g.status === 'active' ? 'ok' : g.status === 'called' ? 'danger' : '') + '</div>' +
         '<div class="panel-body"><div class="detail-list">' +
         '<div class="detail-row"><span class="dt">Guaranteed membership</span><span class="dd">#' + g.membership_id + ' · ' + esc(member.full_name) + '</span></div>' +
@@ -1077,12 +1116,14 @@
     var mem = D.idx.membership.get(+prefs.statementMembership);
     if (!mem) return emptyState('No members', '');
     var person = D.idx.person.get(mem.person_id) || { full_name: 'Unknown', phone: '' };
-    var rows = (D.contribByMembership.get(mem.membership_id) || []).map(function (c) { return D.balances.get(c.contribution_id); })
+    var rowsAsc = (D.contribByMembership.get(mem.membership_id) || []).map(function (c) { return D.balances.get(c.contribution_id); })
       .filter(Boolean)
       .sort(function (a, b) { return a.round.round_no - b.round.round_no; });
+    var run = 0;
+    rowsAsc.forEach(function (b) { run += b.balance; b.running = run; });
+    var rows = prefs.statementNewest ? rowsAsc.slice().reverse() : rowsAsc;
     var bal = D.memberBalance.get(mem.membership_id) || { due: 0, paid: 0, penalties: 0, outstanding: 0 };
     var pot = D.potReceived.get(mem.person_id + ':' + mem.circle_id) || 0;
-    var running = 0;
 
     var head = '<div class="statement-head">' + avatar(person, 'is-gold') +
       '<div><h3>' + esc(person.full_name) + '</h3><p>' + esc(circle().name) + ' · membership #' + mem.membership_id + ' · ' + mem.status + ' · ' + esc(person.phone || '--') + '</p></div>' +
@@ -1095,12 +1136,11 @@
 
     var table = '<div class="table-wrap mt-2"><table class="data-table"><thead><tr><th>Round</th><th>Due date</th><th class="num">Due</th><th class="num">Paid</th><th class="num">Penalty</th><th class="num">Balance</th><th class="num">Running</th><th>Payments</th><th>State</th></tr></thead><tbody>' +
       (rows.length ? rows.map(function (b) {
-        running += b.balance;
         var late = b.state === 'partial_overdue' || b.state === 'unpaid_overdue';
         return '<tr' + (late && prefs.overdueHighlight ? ' class="is-overdue"' : '') + '><td>' + b.round.round_no + '</td><td>' + fmtDate(b.dueDate) + '</td>' +
           '<td class="num">' + money(b.due) + '</td><td class="num">' + money(b.paid) + '</td>' +
           '<td class="num">' + money(b.penalties) + '</td><td class="num"><b>' + money(b.balance) + '</b></td>' +
-          '<td class="num">' + money(running) + '</td>' +
+          '<td class="num">' + money(b.running) + '</td>' +
           '<td style="font-size:11.5px">' + (b.payments.length ? b.payments.map(function (p) { return fmtDate(p.paid_on) + ' · ' + money(p.amount); }).join('<br>') : '<span class="faint">--</span>') + '</td>' +
           '<td>' + stateBadge(b.state) + '</td></tr>';
       }).join('') : '<tr><td colspan="9" class="empty">No contributions for this membership.</td></tr>') + '</tbody></table></div>';
@@ -1269,6 +1309,161 @@
     return panel('Activity log', body, '<span class="chip">' + icon('book', 'i i-sm') + 'audit_event</span>', true, 'activity');
   }
 
+  /* Calls and releases a guarantee, both as audited SQL updates. */
+  function callGuarantee(id) {
+    var g = D.idx.guarantee.get(id);
+    if (!g) return;
+    if (g.status !== 'active') { toast('Only an active guarantee can be called', '', 'danger'); return; }
+    try {
+      transaction(function () {
+        run("UPDATE guarantee SET status = 'called' WHERE guarantee_id = ?", [id]);
+        auditSql('call_guarantee', 'guarantee', id, 'Guarantee called for membership ' + g.membership_id);
+      });
+    } catch (err) { toast('Could not call the guarantee', String(err.message || err), 'danger'); return; }
+    afterWrite();
+    toast('Guarantee called', 'The guarantor is now asked to cover the member.');
+  }
+  function releaseGuarantee(id) {
+    var g = D.idx.guarantee.get(id);
+    if (!g) return;
+    if (g.status === 'released') { toast('This guarantee is already released', '', 'danger'); return; }
+    if (prefs.confirmActions && !window.confirm('Release guarantee #' + id + '? The record stays in the book.')) return;
+    var day = prefs.asOf || todayIso();
+    if (day < g.started_on) day = g.started_on;
+    try {
+      transaction(function () {
+        run("UPDATE guarantee SET status = 'released', ended_on = ? WHERE guarantee_id = ?", [day, id]);
+        auditSql('release_guarantee', 'guarantee', id, 'Guarantee released on ' + day);
+      });
+    } catch (err) { toast('Could not release the guarantee', String(err.message || err), 'danger'); return; }
+    afterWrite();
+    toast('Guarantee released', 'Ended on ' + fmtDate(day) + '.');
+  }
+
+  /* SQL console: one read-only statement at a time ------------------------- */
+  var consoleState = { sql: '', rows: null, cols: [], error: '', ms: 0, total: 0, ran: false };
+  var CONSOLE_SAMPLES = [
+    { label: 'Circles', sql: "SELECT circle_id, name, monthly_contribution, penalty_per_late_day, status FROM circle ORDER BY circle_id LIMIT 25;" },
+    { label: 'Top debtors', sql: "SELECT member, circle_name, printf('%,.2f', outstanding) AS owed FROM v_member_circle_balance ORDER BY outstanding DESC LIMIT 15;" },
+    { label: 'Turn order (circle 1)', sql: "SELECT turn_no, current_holder, current_share_no, original_holder, times_swapped FROM v_turn_order WHERE circle_id = 1 ORDER BY turn_no;" },
+    { label: 'Late payments', sql: "SELECT responsible_person AS member, circle_name, printf('%,.2f', balance) AS balance, penalty_total FROM v_contribution_balance WHERE balance > 0 AND amount_paid > 0 ORDER BY balance DESC LIMIT 15;" },
+    { label: 'Round funding (circle 1)', sql: "SELECT round_no, printf('%,.2f', pot_amount) AS pot, printf('%,.2f', collected) AS collected, printf('%,.2f', penalties) AS penalties, printf('%,.2f', paid_out) AS paid_out FROM v_pot_round WHERE circle_id = 1 ORDER BY round_no;" },
+    { label: 'Tables and views', sql: "SELECT name, type FROM sqlite_master WHERE type IN ('table','view') AND name NOT LIKE 'sqlite_%' ORDER BY type, name;" },
+    { label: 'Row counts', sql: "SELECT 'person' AS table_name, COUNT(*) AS rows FROM person UNION ALL SELECT 'circle', COUNT(*) FROM circle UNION ALL SELECT 'share', COUNT(*) FROM share UNION ALL SELECT 'contribution', COUNT(*) FROM contribution UNION ALL SELECT 'payment', COUNT(*) FROM payment UNION ALL SELECT 'penalty', COUNT(*) FROM penalty UNION ALL SELECT 'payout', COUNT(*) FROM payout;" },
+    { label: 'Schema of payment', sql: "SELECT sql FROM sqlite_master WHERE type = 'table' AND name = 'payment';" }
+  ];
+  function consoleGuard(sql) {
+    var s = String(sql || '').replace(/--[^\n]*/g, ' ').replace(/\/\*[\s\S]*?\*\//g, ' ').trim();
+    if (!s) return 'Write a query first.';
+    if (/;\s*\S/.test(s.replace(/;\s*$/, ''))) return 'Run one statement at a time.';
+    s = s.replace(/;\s*$/, '');
+    var bare = s.replace(/'(?:''|[^'])*'/g, "''").replace(/"(?:""|[^"])*"/g, '""');
+    if (!/^(select|with|pragma|explain|values)\b/i.test(bare)) return 'This console is read-only. Start with SELECT, WITH, PRAGMA, EXPLAIN or VALUES.';
+    if (/\b(insert|update|delete|replace|drop|alter|create|attach|detach|vacuum|reindex|begin|commit|rollback|savepoint)\b/i.test(bare)) {
+      return 'This console is read-only. Write operations are blocked: use the app buttons for real changes.';
+    }
+    return '';
+  }
+  function runConsoleSql(sql) {
+    consoleState.sql = String(sql == null ? consoleState.sql : sql);
+    var bad = consoleGuard(consoleState.sql);
+    if (bad) {
+      consoleState.error = bad; consoleState.rows = null; consoleState.cols = []; consoleState.ran = true; consoleState.total = 0; consoleState.ms = 0;
+      renderView();
+      return;
+    }
+    var t0 = (window.performance && performance.now) ? performance.now() : Date.now();
+    try {
+      var all = query(consoleState.sql.replace(/;\s*$/, ''));
+      consoleState.total = all.length;
+      consoleState.rows = all.slice(0, 250);
+      consoleState.cols = all.length ? Object.keys(all[0]) : [];
+      consoleState.error = '';
+      consoleState.ran = true;
+      consoleState.ms = Math.round(((window.performance && performance.now) ? performance.now() : Date.now()) - t0);
+    } catch (err) {
+      consoleState.error = String(err.message || err);
+      consoleState.rows = null; consoleState.cols = []; consoleState.ran = true; consoleState.total = 0;
+    }
+    renderView();
+    var ta = document.getElementById('console-sql');
+    if (ta) ta.focus();
+  }
+  function exportConsoleCsv() {
+    if (!consoleState.rows || !consoleState.rows.length) { toast('Nothing to export', 'Run a query that returns rows first.', 'danger'); return; }
+    var cols = consoleState.cols;
+    function cell(v) { v = String(v == null ? '' : v); return /[",\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; }
+    var lines = [cols.join(',')].concat(consoleState.rows.map(function (r) { return cols.map(function (c) { return cell(r[c]); }).join(','); }));
+    var blob = new Blob([lines.join('\n')], { type: 'text/csv;charset=utf-8' });
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'gam3eya-query-' + todayIso() + '.csv';
+    a.click();
+    URL.revokeObjectURL(a.href);
+    toast('CSV exported', lines.length - 1 + ' rows from your query.');
+  }
+  function viewSqlConsole() {
+    var sql = consoleState.sql || (CONSOLE_SAMPLES[0] ? CONSOLE_SAMPLES[0].sql : '');
+    var form = '<div class="field"><label for="console-sql">Your SQL (read-only)</label>' +
+      '<textarea class="textarea console-input" id="console-sql" rows="6" spellcheck="false" aria-label="SQL query" placeholder="SELECT * FROM circle LIMIT 10;">' + esc(sql) + '</textarea>' +
+      '<span class="hint">Press Ctrl + Enter to run. One read-only statement only: SELECT, WITH, PRAGMA, EXPLAIN or VALUES.</span></div>' +
+      '<div class="toolbar-mini">' +
+      '<button class="btn btn-primary btn-sm" data-action="console-run">' + icon('zap', 'i i-sm') + ' Run query</button>' +
+      '<button class="btn btn-secondary btn-sm" data-action="console-csv">' + icon('download', 'i i-sm') + ' Export CSV</button>' +
+      '<button class="btn btn-ghost btn-sm" data-action="console-clear">' + icon('trash', 'i i-sm') + ' Clear result</button>' +
+      '<span class="chip">' + icon('key', 'i i-sm') + 'read-only</span></div>' +
+      '<div class="flex gap-1 wrap mt-2">' + CONSOLE_SAMPLES.map(function (s, i) {
+        return '<button class="btn btn-ghost btn-sm" type="button" data-action="console-sample" data-sample="' + i + '">' + icon('list', 'i i-sm') + ' ' + esc(s.label) + '</button>';
+      }).join('') + '</div>';
+    var out = '';
+    if (consoleState.error) {
+      out = '<div class="console-error">' + icon('alert', 'i i-sm') + '<span><b>Query did not run</b>' + esc(consoleState.error) + '</span></div>';
+    } else if (consoleState.ran && consoleState.rows) {
+      if (!consoleState.rows.length) {
+        out = emptyState('Query ran, no rows returned', consoleState.ms + ' ms');
+      } else {
+        var cols = consoleState.cols;
+        out = '<div class="toolbar-mini" style="margin-bottom:8px"><span class="chip chip-ok">' + icon('check', 'i i-sm') + consoleState.total + ' rows · ' + consoleState.ms + ' ms</span>' +
+          (consoleState.total > consoleState.rows.length ? '<span class="chip">showing first ' + consoleState.rows.length + '</span>' : '') + '</div>' +
+          '<div class="table-wrap"><table class="data-table"><thead><tr>' +
+          cols.map(function (c) { return '<th>' + esc(c.replace(/_/g, ' ')) + '</th>'; }).join('') +
+          '</tr></thead><tbody>' + consoleState.rows.map(function (row) {
+            return '<tr>' + cols.map(function (c) { return '<td>' + esc(row[c] == null ? '' : row[c]) + '</td>'; }).join('') + '</tr>';
+          }).join('') + '</tbody></table></div>';
+      }
+    } else {
+      out = emptyState('Run a query', 'Pick a sample above or write your own SELECT statement.');
+    }
+    return '<div class="stack">' +
+      panel('SQL console', form, '<span class="chip">' + icon('database', 'i i-sm') + 'real SQLite</span>', false, 'terminal') +
+      panel('Result', out, '', consoleState.ran && !consoleState.error && consoleState.rows && consoleState.rows.length ? true : false, 'list') +
+      '</div>';
+  }
+  function filterFeatures(q) {
+    q = String(q || '').toLowerCase().trim();
+    var shown = 0;
+    Array.from(document.querySelectorAll('.feature-block')).forEach(function (block) {
+      var visible = 0;
+      Array.from(block.querySelectorAll('li')).forEach(function (li) {
+        var hit = !q || li.textContent.toLowerCase().indexOf(q) >= 0;
+        li.style.display = hit ? '' : 'none';
+        if (hit) visible++;
+      });
+      block.style.display = visible ? '' : 'none';
+      shown += visible;
+    });
+    var count = document.getElementById('feature-count');
+    if (count) count.textContent = shown + ' shown';
+  }
+  function goView(key) {
+    if (!VIEWS[key]) return;
+    prefs.view = key;
+    Array.from(document.querySelectorAll('.app-tab')).forEach(function (btn) {
+      btn.setAttribute('aria-selected', String(btn.dataset.tab === prefs.view));
+    });
+    renderView();
+  }
+
   /* Account --------------------------------------------------------------- */
   var FEATURES = [
     { title: 'Circles & members', icon: 'users', items: [
@@ -1307,6 +1502,8 @@
       ['Contrast', 'Normal or high contrast, in both themes.'],
       ['Money & dates', 'EGP or ج.م, compact amounts, short or ISO dates.'],
       ['Reading options', 'Overdue highlight, zebra rows, tab counts, sticky sidebar, confirmations.'],
+      ['Privacy mode', 'Masks every amount on screen (toolbar eye or H) without touching the data.'],
+      ['Compact sidebar', 'Icons only on desktop when you want more room for the book.'],
       ['As-of date', 'Changes what counts as late in proofs, statements and filters.'],
       ['Start view & page size', 'Open where you left off (or a fixed view) and choose how many rows to load.']
     ] },
@@ -1316,15 +1513,46 @@
       ['Export JSON', 'Every table as rows, for backup or a quick inspection.'],
       ['Import .sqlite', 'Replace the browser book with any valid gam\'eya database.'],
       ['Schema on demand', 'Download or copy the exact DDL the app is running.'],
+      ['Diagnostics', 'One click copies the theme, view, table counts and preferences for a bug report.'],
       ['Sample or empty', 'Load the fictional course sample, or clear everything and start real.']
     ] },
     { title: 'Experience', icon: 'spark', items: [
-      ['Silent reloads', 'Views re-render instantly: no spinners, no page transitions, no jump.'],
-      ['Keyboard shortcuts', 'T theme, P payment, S swap, G guarantee, R refresh, / search, 1-0 views, ? help.'],
+      ['Silent reloads', 'Views re-render instantly: no spinners, no page transitions, no jump. The toolbar reload is silent too.'],
+      ['Keyboard shortcuts', 'T theme, H privacy, P payment, S swap, G guarantee, R refresh, / search, 1-0 views, ? help.'],
       ['Mobile-first', 'The sidebar becomes a compact scrolling tab strip; tables scroll without a scrollbar.'],
       ['Works offline', 'No network, no fonts, no CDN, no tracker -- open the page and the book works.'],
       ['Console API', 'window.Gam3eyaApp exposes query, run, views, prefs, open and refresh for power users.'],
       ['Light and dark', 'Both themes are first-class, including charts and diagrams.']
+    ] },
+    { title: 'Power tools', icon: 'terminal', items: [
+      ['SQL console', 'Run your own read-only SELECT, WITH, PRAGMA, EXPLAIN or VALUES query and see the rows in a table.'],
+      ['Eight sample queries', 'One click loads and runs a ready statement: circles, debtors, turn order, funding, row counts, schema.'],
+      ['Export a query as CSV', 'Save the rows of your own query to a CSV file.'],
+      ['Undo the last change', 'Every write keeps a database snapshot; the last ten stay in memory and one click restores the previous one.'],
+      ['Call a guarantee', 'Mark an active guarantee as called when the guarantor is asked to pay.'],
+      ['Release a guarantee', 'Close a guarantee with an end date and keep the whole history.'],
+      ['Integrity checks live', 'Six cross-checks run in the browser; every count must be zero.'],
+      ['Safe SQL guard', 'The console blocks INSERT, UPDATE, DELETE, DDL and multiple statements, so your book cannot be changed by accident.']
+    ] },
+    { title: 'More appearance', icon: 'palette', items: [
+      ['Seven accents', 'Teal, indigo, amber, rose, green, sky and violet, tuned for light and dark.'],
+      ['Clean white mode', 'A crisp white and cool-grey light theme, paired with a deep ink dark theme.'],
+      ['Three appearance presets', 'Paper, Ink and High contrast set theme, accent and contrast in one click.'],
+      ['Text size', 'Normal or large text across the whole app.'],
+      ['Corner style', 'Rounded or square cards, panels and inputs.'],
+      ['Quick theme button', 'Every view has a one-click light/dark switch in its toolbar.'],
+      ['Feature search', 'Find any feature in this list by typing a word.'],
+      ['Grouped feature count', 'The list shows how many features each group holds and how many are shown.']
+    ] },
+    { title: 'More filters', icon: 'sliders', items: [
+      ['Circle picker search', 'Type to filter circles by name, status or amount owed.'],
+      ['Member search and sort', 'Search by name or phone; sort by most owed, name, pot received or most paid.'],
+      ['Payment filters', 'Search receipt or member, and filter by payment method.'],
+      ['Penalty filters', 'Search by member or reason and filter posted or waived.'],
+      ['Guarantee status filter', 'Show all, active, called or released guarantees.'],
+      ['Activity search', 'Search the audit trail by action, actor, entity or details.'],
+      ['Paging', 'Payments, penalties and activity load a page at a time with Show more.'],
+      ['Print-ready statement', 'A clean print layout for any member statement.']
     ] }
   ];
 
@@ -1339,8 +1567,9 @@
     var sw = function (name, label, checked) {
       return '<label class="switch"><span>' + label + '</span><input type="checkbox" data-setting="' + name + '"' + (checked ? ' checked' : '') + '></label>';
     };
+    var featureCount = FEATURES.reduce(function (n, g) { return n + g.items.length; }, 0);
     var featureGroups = FEATURES.map(function (g) {
-      return '<div class="feature-block"><h4>' + icon(g.icon) + esc(g.title) + '</h4><ul>' +
+      return '<div class="feature-block"><h4>' + icon(g.icon) + esc(g.title) + '<span class="feature-block-count">' + g.items.length + '</span></h4><ul>' +
         g.items.map(function (it) {
           return '<li>' + icon('check') + '<span><b>' + esc(it[0]) + '</b> -- ' + esc(it[1]) + '</span></li>';
         }).join('') + '</ul></div>';
@@ -1359,12 +1588,18 @@
 
         '<div class="setting-card"><h3>' + icon('palette', 'i i-sm') + ' Appearance</h3>' +
           '<div class="field"><label>Theme</label>' + seg('theme', [['auto', 'Auto'], ['light', 'Light'], ['dark', 'Dark']], theme) + '</div>' +
+          '<div class="field"><label>Quick preset</label><div class="preset-row">' +
+          '<button type="button" class="btn btn-secondary btn-sm" data-preset="paper">' + icon('sun', 'i i-sm') + ' Paper</button>' +
+          '<button type="button" class="btn btn-secondary btn-sm" data-preset="ink">' + icon('moon', 'i i-sm') + ' Ink</button>' +
+          '<button type="button" class="btn btn-secondary btn-sm" data-preset="focus">' + icon('eye', 'i i-sm') + ' High contrast</button></div></div>' +
           '<div class="field"><label>Accent</label><div class="swatch-row">' +
           Object.keys(ACCENTS).map(function (a) {
             var swatchColor = (ACCENTS[a][window.Gam3eyaTheme ? window.Gam3eyaTheme.effective() : 'light'] || ACCENTS[a].light)[0];
             return '<button type="button" class="swatch" data-setting="accent" data-value="' + a + '" aria-pressed="' + (prefs.accent === a) + '" style="background:' + swatchColor + '" title="' + a + '"></button>';
           }).join('') + '</div></div>' +
           '<div class="field"><label>Density</label>' + seg('density', [['comfortable', 'Comfortable'], ['compact', 'Compact']], prefs.density) + '</div>' +
+          '<div class="field"><label>Text size</label>' + seg('fontSize', [['normal', 'Normal'], ['large', 'Large']], prefs.fontSize || 'normal') + '</div>' +
+          '<div class="field"><label>Corners</label>' + seg('corners', [['round', 'Rounded'], ['square', 'Square']], prefs.corners || 'round') + '</div>' +
           '<div class="field"><label>Motion</label>' + seg('motion', [['off', 'Off (instant)'], ['on', 'Subtle']], prefs.motion) + '</div>' +
           '<div class="field"><label>Contrast</label>' + seg('contrast', [['normal', 'Normal'], ['high', 'High']], prefs.contrast || 'normal') + '</div>' +
           '<div class="field"><label>Money label</label>' + seg('currency', [['EGP', 'EGP'], ['ar', 'ج.م']], prefs.currency) + '</div>' +
@@ -1378,6 +1613,10 @@
           sw('zebra', 'Zebra-striped tables', prefs.zebra) +
           sw('showCounts', 'Counts on the sidebar tabs', prefs.showCounts) +
           sw('stickySidebar', 'Keep the sidebar in view (desktop)', prefs.stickySidebar) +
+          sw('navCompact', 'Compact sidebar -- icons only (desktop)', prefs.navCompact) +
+          sw('privacy', 'Privacy mode -- mask every amount', prefs.privacy) +
+          sw('statementNewest', 'Statements newest round first', prefs.statementNewest) +
+          '<div class="field"><label>Default payment method</label>' + seg('payMethod', [['cash', 'Cash'], ['bank_transfer', 'Bank'], ['wallet', 'Wallet']], prefs.payMethod || 'cash') + '</div>' +
           '<div class="field"><label for="as-of">Reporting date (as-of)</label><input class="input" type="date" id="as-of" data-setting="asOf" value="' + esc(prefs.asOf) + '">' +
           '<span class="hint">Changes which contributions count as overdue in proofs and statements.</span></div>' +
           '<div class="field"><label for="start-view">Start view</label><select class="select" id="start-view" data-setting="startView">' +
@@ -1398,8 +1637,11 @@
           '<button class="btn btn-secondary btn-sm" data-action="export-json">' + icon('file', 'i i-sm') + ' Export JSON</button>' +
           '<button class="btn btn-secondary btn-sm" data-action="import">' + icon('upload', 'i i-sm') + ' Import</button>' +
           '<button class="btn btn-secondary btn-sm" data-action="load-sample">' + icon('book', 'i i-sm') + ' Load sample</button>' +
+          '<button class="btn btn-secondary btn-sm" data-action="undo">' + icon('undo', 'i i-sm') + ' Undo last change</button>' +
           '<button class="btn btn-secondary btn-sm" data-action="download-schema">' + icon('file', 'i i-sm') + ' Schema .sql</button>' +
           '<button class="btn btn-secondary btn-sm" data-action="copy-schema">' + icon('copy', 'i i-sm') + ' Copy DDL</button>' +
+          '<button class="btn btn-secondary btn-sm" data-action="silent-refresh">' + icon('refresh', 'i i-sm') + ' Reload now (silent)</button>' +
+          '<button class="btn btn-secondary btn-sm" data-action="diagnostics">' + icon('info', 'i i-sm') + ' Copy diagnostics</button>' +
           '<button class="btn btn-danger btn-sm" data-action="clear-db">' + icon('trash', 'i i-sm') + ' Clear</button></div>' +
           '<div class="detail-list mt-1">' +
           '<div class="detail-row"><span class="dt">Storage used</span><span class="dd" id="storage-estimate">checking…</span></div>' +
@@ -1414,6 +1656,7 @@
           '<div class="detail-row"><span class="dt">Tables · views · triggers</span><span class="dd">' + stats.tables + ' · ' + stats.views + ' · ' + stats.triggers + '</span></div>' +
           '<div class="detail-row"><span class="dt">Storage</span><span class="dd">IndexedDB · SQLite (WebAssembly)</span></div>' +
           '<div class="detail-row"><span class="dt">Theme</span><span class="dd">' + esc(theme) + ' · ' + esc(window.Gam3eyaTheme ? window.Gam3eyaTheme.effective() : 'light') + '</span></div>' +
+          '<div class="detail-row"><span class="dt">Undo snapshots</span><span class="dd">' + undoStack.length + ' of 10</span></div>' +
           '<div class="detail-row"><span class="dt">Network</span><span class="dd">None -- fully offline</span></div>' +
           '</div></div>' +
 
@@ -1425,12 +1668,15 @@
           '<div class="detail-row"><span class="dt">Open swap form</span><span class="dd"><span class="mono">S</span></span></div>' +
           '<div class="detail-row"><span class="dt">Add a guarantee</span><span class="dd"><span class="mono">G</span></span></div>' +
           '<div class="detail-row"><span class="dt">Refresh from SQLite</span><span class="dd"><span class="mono">R</span></span></div>' +
+          '<div class="detail-row"><span class="dt">Undo the last change</span><span class="dd"><span class="mono">U</span></span></div>' +
+          '<div class="detail-row"><span class="dt">Open the SQL console</span><span class="dd"><span class="mono">Q</span></span></div>' +
           '<div class="detail-row"><span class="dt">Focus a search box</span><span class="dd"><span class="mono">/</span></span></div>' +
           '<div class="detail-row"><span class="dt">All shortcuts</span><span class="dd"><button class="btn btn-ghost btn-sm" data-action="shortcuts"><span class="mono">?</span> View</button></span></div>' +
           '</div></div>' +
 
-        '<div class="setting-card setting-card-wide"><h3>' + icon('spark', 'i i-sm') + ' Everything this app can do</h3>' +
-          '<p>One list, kept in the app: every feature below is implemented, not planned. It is grouped by the part of the book it serves.</p>' +
+        '<div class="setting-card setting-card-wide"><h3>' + icon('spark', 'i i-sm') + ' Everything this app can do ' + badge(featureCount + ' features', 'accent', 'check') + '</h3>' +
+          '<p>One list, kept in the app: every feature below is implemented, not planned. It is grouped by the part of the book it serves. Type a word to filter it.</p>' +
+          '<div class="toolbar-mini"><span class="search-box">' + icon('search') + '<input class="input" id="feature-search" type="search" placeholder="Search features..." aria-label="Search the feature list"></span><span class="chip" id="feature-count">' + featureCount + ' shown</span></div>' +
           '<div class="feature-groups">' + featureGroups + '</div></div>' +
       '</div></div>';
   }
@@ -1523,7 +1769,9 @@
       var p = D.idx.person.get(m.person_id);
       return '<option value="' + m.membership_id + '"' + (preselect && preselect.membership === m.membership_id ? ' selected' : '') + '>' + esc(p.full_name) + '</option>';
     }).join('');
-    var methodOptions = ['cash', 'bank_transfer', 'wallet', 'guarantor'].map(function (m) { return '<option value="' + m + '">' + m.replace('_', ' ') + '</option>'; }).join('');
+    var methodOptions = ['cash', 'bank_transfer', 'wallet', 'guarantor'].map(function (m) {
+      return '<option value="' + m + '"' + (prefs.payMethod === m ? ' selected' : '') + '>' + m.replace('_', ' ') + '</option>';
+    }).join('');
     // m20: "Paid by" only needs people who can pay here -- the circle's
     // members, its guarantors and the organizer -- not all 2,010 people.
     var payerIds = {};
@@ -1893,10 +2141,14 @@
   function shortcutsModal() {
     var rows = [
       ['T', 'Switch theme'],
+      ['H', 'Hide or show every amount'],
       ['P', 'Record a payment'],
       ['S', 'Swap two turns'],
       ['G', 'Add a guarantee'],
       ['R', 'Refresh from the database'],
+      ['U', 'Undo the last change'],
+      ['Q', 'Open the SQL console'],
+      ['Ctrl + Enter', 'Run the SQL console query'],
       ['/', 'Focus a search box'],
       ['1-9, 0', 'Jump to a view'],
       ['?', 'This shortcut list'],
@@ -1932,6 +2184,29 @@
     a.click();
     URL.revokeObjectURL(a.href);
     toast('CSV exported', lines.length + ' rows from this view.');
+  }
+
+  /* One clipboard blob with everything needed to reproduce a problem:
+     theme, view, circle, as-of date, table counts, schema stats, prefs. */
+  function copyDiagnostics() {
+    var counts = {};
+    TABLES.forEach(function (t) { counts[t] = state[t].length; });
+    var diag = {
+      app: "Gam'eya ledger",
+      generated_at: new Date().toISOString(),
+      theme: window.Gam3eyaTheme ? window.Gam3eyaTheme.get() : 'auto',
+      effective_theme: window.Gam3eyaTheme ? window.Gam3eyaTheme.effective() : 'light',
+      view: prefs.view,
+      circle: state.circle.length ? circle().name : null,
+      as_of: prefs.asOf,
+      viewport: window.innerWidth + 'x' + window.innerHeight,
+      schema: schemaStats(),
+      table_rows: counts,
+      preferences: clone(prefs),
+      user_agent: navigator.userAgent
+    };
+    copyText(JSON.stringify(diag, null, 2), 'Diagnostics copied',
+      'Theme, view, table counts and preferences are on your clipboard.');
   }
 
   /* ---------- modern circle picker ---------- */
@@ -2081,8 +2356,12 @@
     if (actions) {
       var mode = window.Gam3eyaTheme ? window.Gam3eyaTheme.effective() : 'light';
       actions.innerHTML =
+        '<button class="btn btn-ghost btn-sm" data-action="privacy-toggle" aria-pressed="' + !!prefs.privacy +
+        '" title="' + (prefs.privacy ? 'Show amounts' : 'Hide amounts') + ' (H)" aria-label="Toggle privacy mode">' + icon('eye', 'i i-sm') + '</button>' +
+        '<button class="btn btn-ghost btn-sm" data-action="silent-refresh" title="Reload from the database (R)" aria-label="Reload from the database">' + icon('refresh', 'i i-sm') + '</button>' +
         '<button class="btn btn-ghost btn-sm" data-action="theme-cycle" title="Switch to ' + (mode === 'dark' ? 'light' : 'dark') +
         ' theme (T)" aria-label="Switch colour theme">' + icon(mode === 'dark' ? 'sun' : 'moon', 'i i-sm') + '</button>' +
+        (undoStack.length ? '<button class="btn btn-ghost btn-sm" data-action="undo" title="Undo the last change (U)">' + icon('undo', 'i i-sm') + ' Undo</button>' : '') +
         toolbarFor(view);
     }
     var root = document.getElementById('view-root');
@@ -2122,6 +2401,13 @@
         return;
       }
       if (action === 'payment-open') paymentModal();
+      if (action === 'privacy-toggle') {
+        prefs.privacy = !prefs.privacy;
+        persistPrefs(); applyPrefs(); renderApp();
+        return;
+      }
+      if (action === 'silent-refresh') { loadState(); recompute(); renderApp(); return; }
+      if (action === 'diagnostics') { copyDiagnostics(); return; }
       if (action === 'swap-open') swapModal();
       if (action === 'waive-open') waiveModal(+el.dataset.penalty);
       if (action === 'transfer-open') transferShareModal();
@@ -2158,13 +2444,31 @@
         prefs.showCounts = true; prefs.stickySidebar = true; prefs.asOf = todayIso();
         prefs.startView = 'last'; prefs.pageSize = 100;
         prefs.contrast = 'normal';
+        prefs.fontSize = 'normal'; prefs.corners = 'round'; prefs.payMethod = 'cash'; prefs.statementNewest = false;
         if (window.Gam3eyaTheme) window.Gam3eyaTheme.set('auto', false);
         persistPrefs(); applyPrefs(); recompute(); renderApp();
         toast('Preferences reset', 'Everything is back to its default.');
       }
       if (action === 'refresh') { loadState(); recompute(); renderApp(); toast('Refreshed', 'Re-read from the SQLite database.'); }
       if (action === 'load-sample') loadSample();
+      if (action === 'undo') undoLast();
+      if (action === 'guarantee-call') callGuarantee(+el.dataset.guarantee);
+      if (action === 'guarantee-release') releaseGuarantee(+el.dataset.guarantee);
+      if (action === 'console-run') { var taEl = document.getElementById('console-sql'); runConsoleSql(taEl ? taEl.value : consoleState.sql); }
+      if (action === 'console-csv') exportConsoleCsv();
+      if (action === 'console-clear') { consoleState.ran = false; consoleState.rows = null; consoleState.error = ''; renderView(); }
+      if (action === 'console-sample') { var smp = CONSOLE_SAMPLES[+el.dataset.sample]; if (smp) runConsoleSql(smp.sql); }
       if (action === 'modal-close') closeModal();
+      return;
+    }
+    var presetBtn = e.target.closest('[data-preset]');
+    if (presetBtn) {
+      var presetName = presetBtn.dataset.preset;
+      if (presetName === 'paper') { prefs.contrast = 'normal'; prefs.accent = 'teal'; prefs.corners = 'round'; if (window.Gam3eyaTheme) window.Gam3eyaTheme.set('light', false); }
+      if (presetName === 'ink') { prefs.contrast = 'normal'; prefs.accent = 'teal'; if (window.Gam3eyaTheme) window.Gam3eyaTheme.set('dark', false); }
+      if (presetName === 'focus') { prefs.contrast = 'high'; prefs.accent = 'indigo'; if (window.Gam3eyaTheme) window.Gam3eyaTheme.set(window.Gam3eyaTheme.effective() === 'dark' ? 'dark' : 'light', false); }
+      persistPrefs(); applyPrefs(); renderApp();
+      toast('Preset applied', presetBtn.textContent.trim() + ' appearance is on.');
       return;
     }
     var tab = e.target.closest('[data-tab]');
@@ -2223,6 +2527,8 @@
     if (t.id === 'pen-search') { penFilter.q = t.value; penFilter.limit = +prefs.pageSize || 100; var pos3 = t.selectionStart; renderView(); var n3 = document.getElementById('pen-search'); if (n3) { n3.focus(); n3.setSelectionRange(pos3, pos3); } }
     if (t.id === 'act-search') { activityFilter.q = t.value; activityFilter.limit = +prefs.pageSize || 100; var pos4 = t.selectionStart; renderView(); var n4 = document.getElementById('act-search'); if (n4) { n4.focus(); n4.setSelectionRange(pos4, pos4); } }
     if (t.id === 'circle-search') filterCircleOptions(t.value);
+    if (t.id === 'console-sql') { consoleState.sql = t.value; }
+    if (t.id === 'feature-search') { filterFeatures(t.value); }
   });
 
   document.addEventListener('submit', function (e) {
@@ -2240,14 +2546,24 @@
   });
 
   document.addEventListener('keydown', function (e) {
+    if (e.target && e.target.id === 'console-sql' && (e.metaKey || e.ctrlKey) && e.key === 'Enter') {
+      e.preventDefault();
+      runConsoleSql(e.target.value);
+    }
+  });
+
+  document.addEventListener('keydown', function (e) {
     var tag = (e.target.tagName || '').toLowerCase();
     if (tag === 'input' || tag === 'textarea' || tag === 'select') return;
     if (e.metaKey || e.ctrlKey || e.altKey) return;
     if (e.key === 'Escape') { closeModal(); closeCirclePicker(); return; }
     if (document.getElementById('modal-root').innerHTML) return;
     if (e.key === 'p' || e.key === 'P') paymentModal();
+    if (e.key === 'h' || e.key === 'H') { prefs.privacy = !prefs.privacy; persistPrefs(); applyPrefs(); renderApp(); }
     if (e.key === 's' || e.key === 'S') swapModal();
     if (e.key === 'g' || e.key === 'G') guaranteeModal();
+    if (e.key === 'u' || e.key === 'U') undoLast();
+    if (e.key === 'q' || e.key === 'Q') goView('sqlconsole');
     if (e.key === 'r' || e.key === 'R') { loadState(); recompute(); renderApp(); toast('Refreshed', 'Re-read from the SQLite database.'); }
     if (e.key === '?') shortcutsModal();
     if (/^[0-9]$/.test(e.key)) {

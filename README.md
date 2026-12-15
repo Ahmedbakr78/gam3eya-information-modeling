@@ -104,11 +104,13 @@ A complete information-modeling project, not a snippet: the business analysis, t
 
 All four screenshots are real captures of the built site and app, not mockups:
 
-| The website | The ledger app |
+| The website | The ledger app -- light |
 |---|---|
-| ![The website home page](site/assets/img/screenshots/home.jpeg) | ![The ledger app dashboard after loading the course sample](site/assets/img/screenshots/app.jpeg) |
-| **The database design** | **The system design (bonus)** |
-| ![The database design page](site/assets/img/screenshots/database.jpeg) | ![The system design page](site/assets/img/screenshots/system-design.jpeg) |
+| ![The website home page](site/assets/img/screenshots/home.jpeg) | ![The ledger app dashboard in light mode](site/assets/img/screenshots/app-light.jpeg) |
+| **The ledger app -- dark** | **The database design** |
+| ![The ledger app dashboard in dark mode](site/assets/img/screenshots/app-dark.jpeg) | ![The database design page](site/assets/img/screenshots/database.jpeg) |
+| **The query results** | **The system design (bonus)** |
+| ![The query results page](site/assets/img/screenshots/queries.jpeg) | ![The system design page](site/assets/img/screenshots/system-design.jpeg) |
 
 
 ## The project in one picture
@@ -635,10 +637,11 @@ The full walk-through with the rejected alternatives is in [`docs/05-normalizati
 - **Real rules in the browser** -- recording a late payment runs the same SQL trigger, which posts the capped penalty; a swap rewrites the live turn order and logs history; a waiver requires a reason.
 - **Real ledger operations** -- record a pot payout, open the next round, transfer a share, add a guarantee and edit the circle settings, each as a SQL transaction with an audit event.
 - **The feature list lives in the app** -- Account & settings lists everything the app can do, grouped and checked; there is no separate Features page.
+- **Power controls** -- privacy mode (`H`) masks every amount on screen, a compact icon-only sidebar, a silent reload from the database, and one-click diagnostics for a bug report.
 - **Light / dark / auto**, five accent colours, compact density, motion off by default, and an as-of date that changes every overdue calculation.
 - **Real persistence** -- the SQLite file lives in IndexedDB; export/import the `.sqlite` file, load the optional sample, or clear it. No network.
 - **Mobile-first** -- the sidebar becomes a scrolling tab strip; tables scroll with hidden scrollbars; the page never scrolls sideways.
-- **Keyboard shortcuts** -- `T` theme, `P` payment, `S` swap, `G` guarantee, `R` refresh, `?` the full list, `Esc` close.
+- **Keyboard shortcuts** -- `T` theme, `H` privacy, `P` payment, `S` swap, `G` guarantee, `R` refresh, `?` the full list, `Esc` close.
 
 ```mermaid
 flowchart LR
