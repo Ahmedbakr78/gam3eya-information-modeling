@@ -225,3 +225,11 @@ Rule applied: for every functional dependency `X → A`, either X is a superkey,
 | `payout.received_by_person_id` next to the round's turn holder | records the physical receiver | `trg_payout_valid` |
 
 So the honest summary is: **12 relations are fully in 3NF; `share` and `turn` each keep one circle column on purpose**, and every copy above is protected by a trigger instead of a promise. This is why the project says "3NF with documented, trigger-enforced denormalisation" rather than claiming every table is perfectly normalized.
+
+**Nullable and snapshot attributes, checked.** A data-driven scan of the final database (every pair of non-prime attributes, asking whether one determines the other) found no determinant that contradicts the table above. It did surface three cases worth naming before someone else does:
+
+- `payment.penalty_id` -- *when it is not null*, `trg_penalty_payment_same_contribution` requires the penalty to belong to the payment's own contribution. But `penalty_id` is null for ordinary payments, so it is not a classical FD `penalty_id -> contribution_id` over the whole relation.
+- `membership.dropped_on` -- the CHECK ties it to `status = 'dropped'`, but it is null for both active and completed memberships, so it does not determine `status`.
+- `contribution.amount_due` -- uniform per member in the sample only because the seed charges the circle's monthly amount. It is the obligation of that round (a snapshot) and the schema deliberately allows it to differ, so it is not functionally dependent on the member.
+
+Every other determinant the scan reported is a coincidence of the sample -- a column that happens to be unique (a timestamp, a name), or a relationship the sample has at most one of (one penalty per contribution so far, one guarantee per membership) -- not a rule of the model.
