@@ -4,25 +4,7 @@
 
 > *Critical flow:* a member pays the monthly contribution and the organizer's statement updates.
 
-| Field | Value |
-|---|---|
-| Course | [course name / code] |
-| Instructor | [instructor name] |
-| Term | [term] |
-| Submitted | [date] |
-
-## Team
-
-Fill the bracketed fields before submitting.
-
-| # | Member (English) | الاسم بالعربية | University ID | Signature |
-|---|---|---|---|---|
-| 1 | Ahmed Abobakr | أحمد أبوبكر | [ID] | [signature] |
-| 2 | [name] | [الاسم] | [ID] | [signature] |
-| 3 | [name] | [الاسم] | [ID] | [signature] |
-| 4 | [name] | [الاسم] | [ID] | [signature] |
-| 5 | [name] | [الاسم] | [ID] | [signature] |
-| 6 | [name] | [الاسم] | [ID] | [signature] |
+Course details, team names, IDs and signatures are on the signed paper cover sheet.
 
 ## What the project is
 
@@ -44,7 +26,7 @@ A gam'eya is a rotating savings circle: twelve people pay 1,000 EGP a month and 
 | The 12 queries | [`sql/04_queries.sql`](sql/04_queries.sql) |
 | Surprise-change drill | [`docs/09-defense-guide.md`](docs/09-defense-guide.md) §G |
 | Sources and tools used | [`docs/01-solution-document.md`](docs/01-solution-document.md) §10, [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md) |
-| **Bonus:** system design | [`docs/10-system-design.md`](docs/10-system-design.md) |
+| **Bonus:** system design document (at most 8 pages) | [`submission/system-design.pdf`](submission/system-design.pdf) (source [`docs/10-system-design-submission.md`](docs/10-system-design-submission.md)); full version [`docs/10-system-design.md`](docs/10-system-design.md) |
 | Data dictionary | [`docs/11-data-dictionary.md`](docs/11-data-dictionary.md) |
 | Website | [`site/index.html`](site/index.html) -- live at <https://ahmedbakr78.github.io/gam3eya-information-modeling/> |
 | Interactive app | [`site/app.html`](site/app.html) |
@@ -77,7 +59,7 @@ Then open `site/index.html`, or `site/app.html` for the ledger.
 - Query 11 integrity checks: **10 of 10 return 0**.
 - `PRAGMA foreign_key_check`: **empty**.
 - The seed generator is deterministic: re-running it reproduces `02_seed.sql` byte for byte.
-- The site checks **270 links and 32 documentation links**, with 0 problems.
+- The site checks **516 links and 56 documentation links**, with 0 problems.
 - All Mermaid diagrams render in the built site with no console errors.
 
 ## Notes

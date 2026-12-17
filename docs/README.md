@@ -12,7 +12,8 @@ The written deliverables, kept as Markdown so GitHub renders them and `tools/bui
 | [`07-query-results.md`](07-query-results.md) | What each of the 12 queries proves, with the saved output | `queries.html` |
 | [`08-architecture.md`](08-architecture.md) | Data flow, build pipeline, payment sequence and lifecycle diagrams | `architecture.html` |
 | [`09-defense-guide.md`](09-defense-guide.md) | Expected discussion questions with short answers and a change-request drill | `defense.html` |
-| [`10-system-design.md`](10-system-design.md) | The bonus system design: 6 services and table ownership, architecture, a cross-service query, 4 design patterns, the payment flow, roles and security -- laid out to fit 8 printed pages | `system-design.html` |
+| [`10-system-design.md`](10-system-design.md) | The bonus system design: 6 services and table ownership, architecture, a cross-service query, 4 design patterns, the payment flow, roles and security (full version) | `system-design.html` |
+| [`10-system-design-submission.md`](10-system-design-submission.md) | The same bonus document condensed to the brief's limit of 8 pages including diagrams; printed as [`submission/system-design.pdf`](../submission/system-design.pdf) | PDF |
 | [`11-data-dictionary.md`](11-data-dictionary.md) | All 14 relations column by column: meaning, constraints, triggers, owner service, plus the views and the 29 triggers grouped | `data-dictionary.html` |
 | [`12-story-of-circle-one.md`](12-story-of-circle-one.md) | The narrative of Gam'eya El-Nour through its real rows: cast and balances, two swaps, the dropout and replacement, three guarantees, pot funding and Tarek's fixed statement | `story.html` |
 | [`assets/banner.svg`](assets/banner.svg) | The repository banner | README |

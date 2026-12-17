@@ -208,7 +208,7 @@ def main():
     page("system-design", "System design",
          "The gam'eya as a platform: six services, their tables, architecture, patterns, the payment flow and security roles.",
          doc_shell("Bonus · System design", "System design", "The book split into six services: who owns which table, how they talk, which patterns hold it together, the critical payment flow and who may see what.",
-                   sysdesign, '<a class="btn btn-secondary" href="database.html">Database design</a><a class="btn btn-ghost" href="architecture.html">Architecture &amp; data flow</a>'),
+                   sysdesign, '<a class="btn btn-secondary" href="database.html">Database design</a><a class="btn btn-ghost" href="architecture.html">Architecture &amp; data flow</a><a class="btn btn-ghost" href="' + REPO_URL + '/blob/main/submission/system-design.pdf">Submission PDF (6 pages)</a>'),
          MERMAID_SCRIPTS)
     built.append("system-design.html")
 

@@ -1,7 +1,7 @@
 # Solution Document -- Gam'eya (Rotating Savings Circle)
 
 > Information Modeling project · Gam'eya business problem
-> Team members: Ahmed Abobakr and the team
+> Team names, IDs and signatures: on the signed paper cover sheet
 > Database: SQLite 3 · 14 relations in 3NF · 2,010 people · 422 circles · 3,800 shares · 3,800 turns · 36,166 contributions · 36,277 payments
 > Web app: [`site/`](../site/index.html) · SQL: [`sql/`](../sql/01_schema.sql)
 

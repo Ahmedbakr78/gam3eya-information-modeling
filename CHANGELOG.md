@@ -15,6 +15,7 @@ Readiness release: two more integrity triggers (29 in total), 59 constraint chec
 - Two constraint checks on the seed data itself (59 checks in total): no swap is dated on or after a payout of either of its turns, and every payout went to the person who held the share on `paid_on`.
 - `tools/test_trigger_coverage.sh`, a mutation test that drops each trigger in turn and proves the suite notices. All 29 are covered.
 - The result of a functional-dependency scan of the final database, recorded in the 3NF audit (nullable and snapshot cases).
+- A submission version of the bonus system design within the brief's limit of 8 pages including diagrams: `submission/system-design.pdf`, printed from `docs/10-system-design-submission.md` by `tools/build_submission_pdf.py`. The full document is unchanged.
 
 ### Changed
 

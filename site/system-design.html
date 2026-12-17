@@ -67,7 +67,7 @@
   </header>
 
   <main id="main">
-    <header class="doc-hero"><div class="doc-hero-inner"><span class="eyebrow">Bonus · System design</span><h1>System design</h1><p>The book split into six services: who owns which table, how they talk, which patterns hold it together, the critical payment flow and who may see what.</p><div class="doc-actions"><a class="btn btn-secondary" href="database.html">Database design</a><a class="btn btn-ghost" href="architecture.html">Architecture &amp; data flow</a></div></div></header><div class="doc-body"><article class="prose"><div class="toc">
+    <header class="doc-hero"><div class="doc-hero-inner"><span class="eyebrow">Bonus · System design</span><h1>System design</h1><p>The book split into six services: who owns which table, how they talk, which patterns hold it together, the critical payment flow and who may see what.</p><div class="doc-actions"><a class="btn btn-secondary" href="database.html">Database design</a><a class="btn btn-ghost" href="architecture.html">Architecture &amp; data flow</a><a class="btn btn-ghost" href="https://github.com/Ahmedbakr78/gam3eya-information-modeling/blob/main/submission/system-design.pdf">Submission PDF (6 pages)</a></div></div></header><div class="doc-body"><article class="prose"><div class="toc">
 <ul>
 <li><a href="#1-services-and-table-ownership">1. Services and table ownership</a></li>
 <li><a href="#2-architecture">2. Architecture</a></li>
@@ -87,6 +87,7 @@
 <blockquote>
 <p>Bonus deliverable: <strong>6 services</strong>, one architecture, one cross-service query, <strong>4 design patterns</strong>, the critical flow, roles and security -- every part tied to the Gam'eya story and the 14 entity classes of the E-R model.</p>
 </blockquote>
+<p>The ≤ 8-page submission version is <a href="https://github.com/Ahmedbakr78/gam3eya-information-modeling/blob/main/submission/system-design.pdf"><code>submission/system-design.pdf</code></a>; this page is the full version.</p>
 <p>The database project answers <em>what is the book?</em> This document answers <em>who keeps which page, and how do the pages stay in agreement?</em> The model has 14 entity classes and 14 relations. The platform splits them by <strong>business area, not by table</strong>, so each service has one reason to change: identity, membership, the payout order, money, guarantees, audit. <code>swap_stage</code> is not an entity class; it is an internal scratch table of the swap trigger and lives inside the Schedule Service.</p>
 <h3 id="1-services-and-table-ownership">1. Services and table ownership</h3>
 <p>Six services. A service <strong>owns</strong> a table when it is the only writer; another service may keep a read-only copy fed by events, but never writes it.</p>

@@ -2,6 +2,8 @@
 
 > Bonus deliverable: **6 services**, one architecture, one cross-service query, **4 design patterns**, the critical flow, roles and security -- every part tied to the Gam'eya story and the 14 entity classes of the E-R model.
 
+The ≤ 8-page submission version is [`submission/system-design.pdf`](../submission/system-design.pdf); this page is the full version.
+
 The database project answers *what is the book?* This document answers *who keeps which page, and how do the pages stay in agreement?* The model has 14 entity classes and 14 relations. The platform splits them by **business area, not by table**, so each service has one reason to change: identity, membership, the payout order, money, guarantees, audit. `swap_stage` is not an entity class; it is an internal scratch table of the swap trigger and lives inside the Schedule Service.
 
 ## 1. Services and table ownership
