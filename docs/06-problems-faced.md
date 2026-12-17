@@ -143,15 +143,15 @@ joined_on TEXT NOT NULL CHECK (joined_on IS date(joined_on))
 
 ---
 
-## P8. Payout receiver vs turn holder -- checked by a query, not by the database (partly unsolved)
+## P8. Payout receiver vs turn holder -- first checked by a query, now enforced by a trigger (solved in v1.7)
 
 **What went wrong.** A payout could name a receiver who is not the holder of that round's turn, and no constraint would complain.
 
-**Why.** The turn order is *history*: a swap applied after a payout must not rewrite who already received the money. The database stores only the live order (`turn.current_share_id`), not the order as of each payout date, so a constraint comparing payout to today's turn would reject correct historical payouts or accept wrong ones depending on the date.
+**Why.** The turn order is *history*: the database stores only the live order (`turn.current_share_id`), not the order as of each payout date. In the first versions we thought this ruled out a constraint and left the rule to query 11.
 
-**What we did.** Recorded `payout.received_by_person_id` explicitly, documented that the physical receiver may differ (a spouse can collect the cash), and added query 11 which checks today's consistency (0 violations on our data). The rule "if the receiver is not the turn holder, a reason must be in `payout.note`" is a business rule, not enforced.
+**What we did.** Added `trg_payout_valid` (+ `trg_payout_valid_upd`): a payout is rejected unless the receiver is the person who holds the round's turn, the amount equals the pot and the date is not before the due date. Query 11 re-checks the receiver over the whole book (0 violations). Someone else (a spouse, for example) can no longer be recorded as the receiver.
 
-**Why it is still open.** Enforcing it needs a temporal table (`turn_order_history` with valid-from/valid-to dates) or a trigger that captures the turn holder at payout time into the payout row. That is a real design extension, not a patch. We left it as a documented limitation.
+**What about history.** The trigger compares with the *live* order at the moment the payout is written. That stays correct afterwards because `trg_swap_not_paid` rejects a swap that involves a turn already paid out. A full as-of-date history of the order (a `turn_order_history` table) is still not modelled.
 
 ---
 
