@@ -125,7 +125,7 @@ flowchart TB
     BOOK["The organizer's notebook"]
     subgraph S["The story"]
         BOOK --> Q["12 client questions<br/>15 assumptions"]
-        Q --> E["14 entity classes<br/>20 relationships"]
+        Q --> E["14 entity classes<br/>24 relationships"]
     end
     subgraph M["The model"]
         E --> L["Logical model<br/>14 relations in 3NF"]
@@ -163,7 +163,7 @@ erDiagram
     TURN ||--o{ TURN_SWAP : swapped_in
     CIRCLE ||--|{ ROUND : runs
     TURN ||--o| ROUND : is_scheduled_as
-    ROUND ||--|{ CONTRIBUTION : collects
+    ROUND ||--o{ CONTRIBUTION : collects
     SHARE ||--o{ CONTRIBUTION : owes
     MEMBERSHIP ||--o{ CONTRIBUTION : is_responsible_for
     PERSON ||--o{ GUARANTEE : gives
@@ -1286,7 +1286,7 @@ GitHub repository **About** description (set on the repository):
 | Topic / tag | Why it fits | Where to look |
 |-------------|-------------|---------------|
 | `information-modeling` | The course subject: story to entity classes to relational model | `docs/01-solution-document.md` |
-| `data-modeling` | Conceptual E-R, 20 relationships, logical model | `docs/03-er-diagram.md`, `docs/04-logical-model.md` |
+| `data-modeling` | Conceptual E-R, 24 relationships, logical model | `docs/03-er-diagram.md`, `docs/04-logical-model.md` |
 | `database-design` | 14 relations, keys, checks, referential actions | `sql/01_schema.sql`, `docs/11-data-dictionary.md` |
 | `entity-relationship` / `er-diagram` | Crow's-foot E-R and the hand-drawn SVG | `docs/03-er-diagram.md`, `site/src/er-core.svg` |
 | `normalization` / `3nf` | Two raw forms taken UNF -> 1NF -> 2NF -> 3NF, then all 14 relations audited | `docs/05-normalization.md` |

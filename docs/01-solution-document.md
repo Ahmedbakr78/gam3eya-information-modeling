@@ -136,11 +136,11 @@ Every round must be scheduled for exactly one turn.
 Every turn has at most one round in the cycle (exactly one once the schedule is complete); `round.turn_id` is UNIQUE.
 
 **R10. Round -- Contribution.**
-A round must collect one or more contributions (one per share).
+A round may collect zero, one or more contributions (none while it is only scheduled; one per share once it opens).
 Every contribution belongs to exactly one round.
 
 **R11. Share -- Contribution.**
-A share must owe one or more contributions over the life of the circle, at most one per round (`UNIQUE (round_id, share_id)`).
+A share may owe zero, one or more contributions over the life of the circle, at most one per round (`UNIQUE (round_id, share_id)`).
 Every contribution is owed by exactly one share.
 
 **R12. Membership -- Contribution (responsible for).**
@@ -178,6 +178,22 @@ Every payout is received by exactly one person.
 **R20. Person -- Audit event (actor).**
 A person may perform zero, one or more audited actions.
 Every audit event is performed by exactly one person.
+
+**R21. Circle -- Share.**
+A circle must own one or more shares.
+Every share belongs to exactly one circle.
+
+**R22. Person -- Share transfer (approved by).**
+A person may approve zero, one or more share transfers.
+Every share transfer is approved by exactly one person.
+
+**R23. Person -- Turn swap (agreed by).**
+A person may agree zero, one or more turn swaps.
+Every turn swap is agreed by exactly one person.
+
+**R24. Penalty -- Payment.**
+A penalty may be settled by zero, one or more payments.
+A payment may settle at most one penalty, which must be charged on the payment's own contribution.
 
 ## 7. Design decisions and the alternatives we rejected
 

@@ -22,10 +22,10 @@ erDiagram
     SHARE ||--o{ TURN : "is live on"
     TURN ||--o{ TURN_SWAP : "is swapped in"
     PERSON ||--o{ TURN_SWAP : "agrees"
-    CIRCLE ||--o{ TURN_SWAP : "contains (via its turns)"
+    CIRCLE ||--o{ TURN_SWAP : "contains (derived, via its turns)"
     CIRCLE ||--|{ ROUND : "has"
     TURN ||--o| ROUND : "is scheduled as"
-    ROUND ||--|{ CONTRIBUTION : "collects"
+    ROUND ||--o{ CONTRIBUTION : "collects"
     SHARE ||--o{ CONTRIBUTION : "owes"
     MEMBERSHIP ||--o{ CONTRIBUTION : "is responsible for"
     PERSON ||--o{ GUARANTEE : "gives"
@@ -181,10 +181,10 @@ erDiagram
     SHARE ||--o{ TURN : live_on
     TURN ||--o{ TURN_SWAP : swapped
     PERSON ||--o{ TURN_SWAP : agrees
-    CIRCLE ||--o{ TURN_SWAP : contains
+    CIRCLE ||--o{ TURN_SWAP : contains_derived
     CIRCLE ||--|{ ROUND : has
     TURN ||--o| ROUND : scheduled
-    ROUND ||--|{ CONTRIBUTION : collects
+    ROUND ||--o{ CONTRIBUTION : collects
     SHARE ||--o{ CONTRIBUTION : owes
     MEMBERSHIP ||--o{ CONTRIBUTION : responsible
     PERSON ||--o{ GUARANTEE : gives
@@ -211,5 +211,5 @@ erDiagram
 
 ## 4. Relationship sentences
 
-The full two-sentence description of all 20 relationships (must/may, one/one or more) is in
+The full two-sentence description of all 24 relationships (must/may, one/one or more) is in
 [`01-solution-document.md` §6](01-solution-document.md#6-relationships-each-as-two-sentences).
