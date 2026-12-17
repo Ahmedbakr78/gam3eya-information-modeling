@@ -200,9 +200,9 @@ Rule applied: for every functional dependency `X → A`, either X is a superkey,
 | person | person_id; phone; national_id | person_id → all; phone → person_id; national_id → person_id | yes -- all determinants are candidate keys |
 | circle | circle_id; name | circle_id → all; name → circle_id | yes |
 | membership | membership_id; (circle_id, person_id) | membership_id → all; (circle_id, person_id) → status, dropped_on | yes |
-| share | share_id; (circle_id, share_no) | share_id → all; (circle_id, share_no) → share_id; share_id → current_membership_id → circle_id | **no, documented**: `circle_id` is derivable from the holder, kept for the natural key and checked by `trg_share_circle_match` |
+| share | share_id; (circle_id, share_no) | share_id → all; (circle_id, share_no) → share_id; share_id → current_membership_id → circle_id | **yes (3NF; not BCNF — `current_membership_id` → `circle_id` has a non-key determinant)**: `circle_id` is prime (part of `(circle_id, share_no)`), kept for the natural key and checked by `trg_share_circle_match` |
 | share_transfer | transfer_id | transfer_id → all | yes (only key determinant) |
-| turn | turn_id; (circle_id, turn_no) | turn_id → all; (circle_id, turn_no) → turn_id; turn_id → share_id → circle_id | **no, documented**: `circle_id` is derivable from its shares, kept for `UNIQUE(circle_id, turn_no)` and checked by `trg_turn_circle_match` |
+| turn | turn_id; (circle_id, turn_no) | turn_id → all; (circle_id, turn_no) → turn_id; turn_id → share_id → circle_id | **yes (3NF; not BCNF — `original_share_id` / `current_share_id` → `circle_id` have non-key determinants)**: `circle_id` is prime (part of `(circle_id, turn_no)`), kept for `UNIQUE(circle_id, turn_no)` and checked by `trg_turn_circle_match` |
 | turn_swap | swap_id | swap_id → all | yes (no copied circle) |
 | round | round_id; (circle_id, round_no); turn_id | round_id → all; turn_id → round_id; (circle_id, round_no) → round_id | yes |
 | contribution | contribution_id; (round_id, share_id) | contribution_id → all; (round_id, share_id) → responsible_membership_id, amount_due | yes |
