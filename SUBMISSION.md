@@ -73,7 +73,7 @@ Then open `site/index.html`, or `site/app.html` for the ledger.
 
 ## Verification summary
 
-- `./tools/test_constraints.sh`: **42 passed, 0 failed** -- bad writes are rejected, valid ones accepted.
+- `./tools/test_constraints.sh`: **55 passed, 0 failed** -- bad writes are rejected, valid ones accepted.
 - Query 11 integrity checks: **10 of 10 return 0**.
 - `PRAGMA foreign_key_check`: **empty**.
 - The seed generator is deterministic: re-running it reproduces `02_seed.sql` byte for byte.

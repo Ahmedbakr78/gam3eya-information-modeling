@@ -24,6 +24,7 @@ Power edition: 11 views, 68 features, white light mode and refined dark mode, pl
 - README sections "Meet Circle 1: the story in rows", "The platform behind the book (bonus system design)" and "Data dictionary at a glance"; the topics/About section now lists the 20 real GitHub topics.
 - Site footer links to all 12 pages; the homepage gains an "extra chapters" section for the system design, data dictionary, story and architecture/defense pages; the About page counts match the files.
 - Ledger app power controls: privacy mode (`H`) that masks every amount, a compact icon-only sidebar, a silent reload from the database, and one-click diagnostics; the in-app feature list and README describe them.
+- Thirteen new constraint tests (55 in total) covering the triggers the suite never exercised, and `tools/test_trigger_coverage.sh`, a mutation test that drops each of the 27 triggers in turn and proves the suite notices. All 27 are now covered.
 - Real screenshots of the website and app (light, dark and a 390 px phone view) in the README, and [`SUBMISSION.md`](SUBMISSION.md), a cover sheet plus one-page project summary.
 - `round.closed_on`, `payment.penalty_id` and 20 new integrity triggers (27 in total, every validation also on `UPDATE`).
 - `swap_stage`, an internal buffer used by `trg_swap_apply` (not a model table).

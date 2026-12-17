@@ -37,3 +37,6 @@ jobs:
 
       - name: Try to break the schema
         run: ./tools/test_constraints.sh
+
+      - name: Every trigger must be exercised by the suite
+        run: ./tools/test_trigger_coverage.sh

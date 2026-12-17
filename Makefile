@@ -5,7 +5,7 @@
 PY ?= python3
 DB ?= gam3eya.db
 
-.PHONY: all db site app-data serve check test clean
+.PHONY: all db site app-data serve check test coverage clean
 
 all: db site
 
@@ -26,6 +26,9 @@ check:         ## verify links and anchors in the built site and docs
 
 test:          ## try to break the schema on a disposable copy (needs gam3eya.db)
 	./tools/test_constraints.sh
+
+coverage:      ## mutation-test every trigger against the constraint suite
+	./tools/test_trigger_coverage.sh
 
 clean:
 	rm -f $(DB) $(DB)-journal $(DB)-wal

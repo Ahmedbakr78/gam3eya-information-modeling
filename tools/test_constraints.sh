@@ -210,6 +210,70 @@ expect_ok "UPDATE circle SET penalty_per_late_day = 10 WHERE circle_id = 999999;
 expect_value "SELECT COUNT(*) FROM penalty WHERE contribution_id = 999999;" "1" \
              "closing the round posted exactly one penalty"
 
+echo "TRIGGERS: the remaining mutations"
+
+# circle agreement on INSERT (the _upd halves are above)
+expect_fail "INSERT INTO share (circle_id, share_no, current_membership_id, holder_since)
+             VALUES (1, 9999, (SELECT membership_id FROM membership WHERE circle_id = 2 LIMIT 1), '2026-12-01');" \
+            "share: holder is not a member of the share circle"
+expect_fail "INSERT INTO turn (circle_id, turn_no, original_share_id, current_share_id)
+             VALUES (1, 9999, (SELECT share_id FROM share WHERE circle_id = 1 LIMIT 1),
+                              (SELECT share_id FROM share WHERE circle_id = 2 LIMIT 1));" \
+            "turn: original or current share is from another circle"
+
+# the _upd halves of rules whose INSERT half is tested above
+SW=$(sqlite3 "$TMP" "SELECT swap_id FROM turn_swap LIMIT 1;")
+SW_OTHER=$(sqlite3 "$TMP" "SELECT turn_id FROM turn WHERE circle_id <> (SELECT circle_id FROM turn WHERE turn_id = (SELECT turn_a_id FROM turn_swap WHERE swap_id = $SW)) LIMIT 1;")
+expect_fail "UPDATE turn_swap SET turn_b_id = $SW_OTHER WHERE swap_id = $SW;" \
+            "turn_swap: both turns must belong to the same circle"
+
+TR=$(sqlite3 "$TMP" "SELECT transfer_id FROM share_transfer LIMIT 1;")
+M_DROPPED=$(sqlite3 "$TMP" "SELECT membership_id FROM membership WHERE status = 'dropped' LIMIT 1;")
+expect_fail "UPDATE share_transfer SET to_membership_id = $M_DROPPED WHERE transfer_id = $TR;" \
+            "share_transfer: invalid holder, circle mismatch, or dropped receiver"
+
+PAY1=$(sqlite3 "$TMP" "SELECT payment_id FROM payment LIMIT 1;")
+expect_fail "UPDATE payment SET amount = 999999 WHERE payment_id = $PAY1;" \
+            "payment: exceeds amount due plus unwaived penalties"
+PO1=$(sqlite3 "$TMP" "SELECT payout_id FROM payout LIMIT 1;")
+expect_fail "UPDATE payout SET amount = amount + 1 WHERE payout_id = $PO1;" \
+            "payout: wrong receiver, wrong amount, or before the due date"
+
+PAY2=$(sqlite3 "$TMP" "SELECT payment_id FROM payment WHERE penalty_id IS NULL LIMIT 1;")
+PEN_OTHER=$(sqlite3 "$TMP" "SELECT penalty_id FROM penalty WHERE contribution_id <> (SELECT contribution_id FROM payment WHERE payment_id = $PAY2) LIMIT 1;")
+expect_fail "UPDATE payment SET penalty_id = $PEN_OTHER WHERE payment_id = $PAY2;" \
+            "payment: penalty belongs to another contribution"
+
+PAY3=$(sqlite3 "$TMP" "SELECT payment_id FROM payment WHERE guarantee_id IS NOT NULL LIMIT 1;")
+G_BAD=$(sqlite3 "$TMP" "SELECT g.guarantee_id FROM guarantee g WHERE g.membership_id <> (SELECT c.responsible_membership_id FROM payment p JOIN contribution c ON c.contribution_id = p.contribution_id WHERE p.payment_id = $PAY3) LIMIT 1;")
+expect_fail "UPDATE payment SET guarantee_id = $G_BAD WHERE payment_id = $PAY3;" \
+            "payment: guarantee does not cover the owing membership"
+
+P_SELF=$(sqlite3 "$TMP" "SELECT person_id FROM membership WHERE circle_id = 1 LIMIT 1;")
+M_SELF=$(sqlite3 "$TMP" "SELECT membership_id FROM membership WHERE circle_id = 1 AND person_id = $P_SELF;")
+M_OTHER=$(sqlite3 "$TMP" "SELECT membership_id FROM membership WHERE circle_id = 1 AND person_id <> $P_SELF LIMIT 1;")
+expect_ok "INSERT INTO guarantee (guarantor_person_id, membership_id, started_on, status)
+           VALUES ($P_SELF, $M_OTHER, '2026-01-01', 'active');" "guarantee fixture for the update test"
+G_SELF=$(sqlite3 "$TMP" "SELECT MAX(guarantee_id) FROM guarantee;")
+expect_fail "UPDATE guarantee SET membership_id = $M_SELF WHERE guarantee_id = $G_SELF;" \
+            "guarantee: a person cannot guarantee their own membership"
+
+# the automatic penalty really posts in a circle that charges one
+# (the test circle's rate was set to 10 above; this is a fresh share/round)
+SETUP_LATE="INSERT INTO share (share_id, circle_id, share_no, current_membership_id, holder_since)
+               VALUES (999998, 999999, 2, 999999, '2026-01-01');
+             INSERT INTO turn (turn_id, circle_id, turn_no, original_share_id, current_share_id)
+               VALUES (999998, 999999, 2, 999998, 999998);
+             INSERT INTO round (round_id, circle_id, turn_id, round_no, due_date, pot_amount, status)
+               VALUES (999998, 999999, 999998, 2, '2026-01-01', 100, 'collecting');
+             INSERT INTO contribution (contribution_id, round_id, share_id, responsible_membership_id, amount_due)
+               VALUES (999998, 999998, 999998, 999999, 100);"
+expect_ok "$SETUP_LATE" "second share and round in the test circle"
+expect_ok "INSERT INTO payment (contribution_id, amount, paid_on, method, paid_by_person_id, receipt_no)
+           VALUES (999998, 25, '2026-01-10', 'cash', 1, 'TEST-LATE-PEN');" "late payment in a rate-bearing circle"
+expect_value "SELECT COUNT(*) FROM penalty WHERE contribution_id = 999998;" "1" \
+             "late payment posted exactly one penalty"
+
 echo
 echo "RESULT: $pass passed, $fail failed"
 [ "$fail" -eq 0 ]
