@@ -38,7 +38,7 @@ A gam'eya is a rotating savings circle: twelve people pay 1,000 EGP a month and 
 | Normalization UNF -> 3NF + audit | [`docs/05-normalization.md`](docs/05-normalization.md) |
 | Problems faced log | [`docs/06-problems-faced.md`](docs/06-problems-faced.md) |
 | Query results | [`docs/07-query-results.md`](docs/07-query-results.md), [`sql/outputs/queries_output.txt`](sql/outputs/queries_output.txt) |
-| Schema (DDL, keys, checks, 27 triggers) | [`sql/01_schema.sql`](sql/01_schema.sql) |
+| Schema (DDL, keys, checks, 29 triggers) | [`sql/01_schema.sql`](sql/01_schema.sql) |
 | Sample data | [`sql/02_seed.sql`](sql/02_seed.sql) |
 | Reporting views | [`sql/03_views.sql`](sql/03_views.sql) |
 | The 12 queries | [`sql/04_queries.sql`](sql/04_queries.sql) |
@@ -73,7 +73,7 @@ Then open `site/index.html`, or `site/app.html` for the ledger.
 
 ## Verification summary
 
-- `./tools/test_constraints.sh`: **55 passed, 0 failed** -- bad writes are rejected, valid ones accepted.
+- `./tools/test_constraints.sh`: **57 passed, 0 failed** -- bad writes are rejected, valid ones accepted.
 - Query 11 integrity checks: **10 of 10 return 0**.
 - `PRAGMA foreign_key_check`: **empty**.
 - The seed generator is deterministic: re-running it reproduces `02_seed.sql` byte for byte.

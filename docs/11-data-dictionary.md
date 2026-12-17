@@ -158,7 +158,7 @@ A position in the payout order. The agreed order and the live order are stored s
 | `original_share_id` | INTEGER | NOT NULL, FK -> `share`, RESTRICT | The agreed order. |
 | `current_share_id` | INTEGER | NOT NULL, FK -> `share`, RESTRICT | The live order after swaps. |
 
-`UNIQUE (circle_id, turn_no)`. `trg_turn_circle_match` (+`_upd`) checks both shares are in the circle; `trg_turn_share_unique` stops two turns pointing at one share; `trg_swap_apply` does the exchange.
+`UNIQUE (circle_id, turn_no)`. `trg_turn_circle_match` (+`_upd`) checks both shares are in the circle; `trg_turn_share_unique` (+`_upd`) stops two turns pointing at one share; `trg_swap_not_paid` refuses a swap of a paid-out turn; `trg_swap_apply` does the exchange.
 
 ## 7. turn_swap
 
@@ -234,7 +234,7 @@ Money actually received. Payments are rows, never a flag: partial payments, guar
 | `paid_on` | TEXT | NOT NULL, CK is a date | When. |
 | `method` | TEXT | NOT NULL, CK in (`cash`,`bank_transfer`,`wallet`,`guarantor`) | How. |
 | `paid_by_person_id` | INTEGER | NOT NULL, FK -> `person`, RESTRICT | Who handed over the money (may be the guarantor). |
-| `guarantee_id` | INTEGER | FK -> `guarantee`, SET NULL | Required when `method = 'guarantor'`. |
+| `guarantee_id` | INTEGER | FK -> `guarantee`, SET NULL | Required when `method = 'guarantor'`; other methods may also carry one (a guarantor who pays in cash). |
 | `penalty_id` | INTEGER | FK -> `penalty`, SET NULL | Set when this payment settles a penalty. |
 | `receipt_no` | TEXT | NOT NULL, UQ | Natural receipt key. |
 | `note` | TEXT | -- | Free text. |
@@ -303,7 +303,7 @@ Views never store a total; they derive it, so a query and the app always agree w
 | `v_pot_round` | one row per round | expected, collected, penalties and pot paid | Q5 |
 | `v_guarantee_exposure` | one row per guarantee | member outstanding and amount the guarantor covered | Q6 |
 
-## The 27 triggers, grouped
+## The 29 triggers, grouped
 
 Every validation exists twice when the row can be edited: one `BEFORE INSERT` and one `BEFORE UPDATE` (`_upd`). That is the M2 fix.
 
@@ -316,7 +316,8 @@ Every validation exists twice when the row can be edited: one `BEFORE INSERT` an
 | A transfer actually moves the share | `trg_transfer_apply` | 1 |
 | `share.circle_id` matches its holder | `trg_share_circle_match`, `_upd` | 2 |
 | `turn.circle_id` matches both shares | `trg_turn_circle_match`, `_upd` | 2 |
-| Two turns cannot point at one share | `trg_turn_share_unique` | 1 |
+| Two turns cannot point at one share | `trg_turn_share_unique`, `_upd` | 2 |
+| A paid-out turn cannot be swapped | `trg_swap_not_paid` | 1 |
 | A swap exchanges the live shares | `trg_swap_apply` | 1 |
 | A late payment posts one capped penalty | `trg_penalty_on_late_payment` | 1 |
 | Closing a round charges unpaid members | `trg_round_close_penalties` | 1 |
@@ -325,7 +326,7 @@ Every validation exists twice when the row can be edited: one `BEFORE INSERT` an
 | A payment cannot exceed due plus unwaived penalties | `trg_payment_limit`, `_upd` | 2 |
 | A payout goes once, to the turn holder, for the pot | `trg_payout_valid`, `_upd` | 2 |
 | Nobody guarantees themselves | `trg_guarantee_not_self`, `_upd` | 2 |
-| | **total** | **27** |
+| | **total** | **29** |
 
 ## Cross-relation invariants
 
@@ -373,7 +374,7 @@ The columns above were read from the built database:
 ```bash
 sqlite3 gam3eya.db "PRAGMA table_info(payment);"     # columns, types, defaults, keys
 sqlite3 gam3eya.db ".schema payment"                  # the full DDL with checks and FKs
-grep -c '^CREATE TRIGGER' sql/01_schema.sql           # 27
+grep -c '^CREATE TRIGGER' sql/01_schema.sql           # 29
 ```
 
 `sql/outputs/schema.sql` is the schema of the last build, and `sql/outputs/row_counts.txt` is where the row counts come from.

@@ -22,7 +22,7 @@ The site has **12 pages**. Every page carries the same header and a footer with 
 | `problems.html` | `../docs/06-problems-faced.md` | Problems log (13 entries) |
 | `architecture.html` | `../docs/08-architecture.md` | Architecture and data flow diagrams |
 | `system-design.html` | `../docs/10-system-design.md` | Bonus system design: six services, four patterns, payment flow, security |
-| `data-dictionary.html` | `../docs/11-data-dictionary.md` | Data dictionary: 14 relations, 5 views, 27 triggers |
+| `data-dictionary.html` | `../docs/11-data-dictionary.md` | Data dictionary: 14 relations, 5 views, 29 triggers |
 | `story.html` | `../docs/12-story-of-circle-one.md` | The Circle 1 story: cast, swaps, dropout, guarantees, pot funding, Tarek's statement |
 | `defense.html` | `../docs/09-defense-guide.md` | Defense guide |
 | `app.html` | `src/app.html` | The interactive ledger |

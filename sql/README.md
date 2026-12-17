@@ -4,7 +4,7 @@ Everything the database needs, in the order it must run.
 
 | File | Runs | What it does |
 |------|------|--------------|
-| [`01_schema.sql`](01_schema.sql) | first | Drops and creates 14 tables, their keys, checks, indexes and 27 triggers. |
+| [`01_schema.sql`](01_schema.sql) | first | Drops and creates 14 tables, their keys, checks, indexes and 29 triggers. |
 | [`02_seed.sql`](02_seed.sql) | second | Inserts the story: 102,459 rows. **Generated** by `../tools/generate_seed.py` -- do not edit. |
 | [`03_views.sql`](03_views.sql) | third | Creates the 5 reporting views. |
 | [`04_queries.sql`](04_queries.sql) | any time | The 12 proof queries (4 required + 8 extra). Uses `:as_of` = `2026-12-09`. |
@@ -70,7 +70,7 @@ The schema also has one non-model table: `swap_stage`, an internal two-column bu
 
 Views are the only place totals are stored: they are recomputed from base rows, so they cannot drift.
 
-## The 27 triggers
+## The 29 triggers
 
 Every validation runs twice: once for `INSERT` and once for `UPDATE` (`_upd` suffix), so a row edited later cannot escape a rule a new row must pass. The two `AFTER` triggers keep derived state in step.
 
@@ -78,7 +78,7 @@ Every validation runs twice: once for `INSERT` and once for `UPDATE` (`_upd` suf
 |-------|----------|------|
 | Cross-table circle | `trg_round_turn_same_circle`, `trg_contribution_same_circle`, `trg_swap_same_circle`, `trg_share_circle_match`, `trg_turn_circle_match` (+ `_upd`) | every denormalised `circle_id` agrees with the row it was copied from |
 | Transfers | `trg_transfer_valid` (+ `_upd`), `trg_transfer_apply` | the sender holds the share, both memberships share a circle, the receiver is not dropped; the share then moves to the new holder |
-| Swaps | `trg_turn_share_unique`, `trg_swap_apply` | two turns never point at one share; recording a swap exchanges the two turns' shares |
+| Swaps | `trg_turn_share_unique` (+ `_upd`), `trg_swap_not_paid`, `trg_swap_apply` | two turns never point at one share; a paid-out turn cannot be swapped; recording a swap exchanges the two turns' shares |
 | Penalties | `trg_penalty_on_late_payment`, `trg_round_close_penalties` | a late payment posts `min(300, days late x circle rate)` (nothing at rate 0); closing a round posts the same for members who still owe |
 | Payments | `trg_guarantee_payment_valid`, `trg_penalty_payment_same_contribution`, `trg_payment_limit` (+ `_upd`) | a guarantee payment backs the owing membership, a penalty payment names a penalty of the same contribution, and no payment exceeds amount due + unwaived penalties |
 | Payouts & guarantees | `trg_payout_valid`, `trg_guarantee_not_self` (+ `_upd`) | the pot goes to the round's turn holder for exactly the pot, no earlier than the due date; nobody guarantees their own membership |

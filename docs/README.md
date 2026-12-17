@@ -13,7 +13,7 @@ The written deliverables, kept as Markdown so GitHub renders them and `tools/bui
 | [`08-architecture.md`](08-architecture.md) | Data flow, build pipeline, payment sequence and lifecycle diagrams | `architecture.html` |
 | [`09-defense-guide.md`](09-defense-guide.md) | Expected discussion questions with short answers and a change-request drill | `defense.html` |
 | [`10-system-design.md`](10-system-design.md) | The bonus system design: 6 services and table ownership, architecture, a cross-service query, 4 design patterns, the payment flow, roles and security -- laid out to fit 8 printed pages | `system-design.html` |
-| [`11-data-dictionary.md`](11-data-dictionary.md) | All 14 relations column by column: meaning, constraints, triggers, owner service, plus the views and the 27 triggers grouped | `data-dictionary.html` |
+| [`11-data-dictionary.md`](11-data-dictionary.md) | All 14 relations column by column: meaning, constraints, triggers, owner service, plus the views and the 29 triggers grouped | `data-dictionary.html` |
 | [`12-story-of-circle-one.md`](12-story-of-circle-one.md) | The narrative of Gam'eya El-Nour through its real rows: cast and balances, two swaps, the dropout and replacement, three guarantees, pot funding and Tarek's fixed statement | `story.html` |
 | [`assets/banner.svg`](assets/banner.svg) | The repository banner | README |
 | [`assets/social-preview.png`](assets/social-preview.png) | The 1280×640 social card for the GitHub repository (set in repository settings) | GitHub |
