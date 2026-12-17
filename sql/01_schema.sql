@@ -439,9 +439,9 @@ BEGIN
     SELECT RAISE(ABORT, 'turn: original or current share is from another circle');
 END;
 
--- 7. Two turns in a circle may never point at the same share. Checked on
---    INSERT only: the swap trigger below exchanges two rows and would be
---    blocked by a transient duplicate halfway through.
+-- 7. Two turns in a circle may never point at the same share. The UPDATE
+--    half stands aside while swap_stage holds rows: the swap trigger below
+--    exchanges two rows and passes through a transient duplicate halfway.
 CREATE TRIGGER trg_turn_share_unique
 BEFORE INSERT ON turn
 FOR EACH ROW
@@ -449,6 +449,28 @@ WHEN EXISTS (SELECT 1 FROM turn
               WHERE circle_id = NEW.circle_id AND current_share_id = NEW.current_share_id)
 BEGIN
     SELECT RAISE(ABORT, 'turn: two turns cannot point to the same share');
+END;
+
+CREATE TRIGGER trg_turn_share_unique_upd
+BEFORE UPDATE OF current_share_id ON turn
+FOR EACH ROW
+WHEN NOT EXISTS (SELECT 1 FROM swap_stage)
+ AND EXISTS (SELECT 1 FROM turn
+              WHERE circle_id = NEW.circle_id AND current_share_id = NEW.current_share_id
+                AND turn_id <> NEW.turn_id)
+BEGIN
+    SELECT RAISE(ABORT, 'turn: two turns cannot point to the same share');
+END;
+
+-- A turn whose pot has been paid out is history: it cannot be swapped, or
+-- the live order would no longer match who actually collected.
+CREATE TRIGGER trg_swap_not_paid
+BEFORE INSERT ON turn_swap
+FOR EACH ROW
+WHEN EXISTS (SELECT 1 FROM round r JOIN payout po ON po.round_id = r.round_id
+              WHERE r.turn_id IN (NEW.turn_a_id, NEW.turn_b_id))
+BEGIN
+    SELECT RAISE(ABORT, 'turn_swap: a paid-out turn cannot be swapped');
 END;
 
 -- 8. Recording a swap exchanges the two turns' current shares, so the live

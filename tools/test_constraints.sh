@@ -97,8 +97,8 @@ expect_fail "INSERT INTO contribution (round_id, share_id, responsible_membershi
 expect_fail "UPDATE contribution SET share_id = (SELECT share_id FROM share WHERE circle_id = 2 LIMIT 1) WHERE contribution_id = 1;" \
             "contribution: share, round and membership must be in one circle"
 expect_fail "INSERT INTO turn_swap (turn_a_id, turn_b_id, swapped_on, reason, agreed_by_id)
-             VALUES ((SELECT turn_id FROM turn WHERE circle_id = 1 LIMIT 1),
-                        (SELECT turn_id FROM turn WHERE circle_id = 2 LIMIT 1), '2026-12-01', 'x', 1);" \
+             VALUES ((SELECT turn_id FROM turn t WHERE circle_id = 1 AND NOT EXISTS (SELECT 1 FROM round r JOIN payout po ON po.round_id = r.round_id WHERE r.turn_id = t.turn_id) LIMIT 1),
+                        (SELECT turn_id FROM turn t WHERE circle_id <> 1 AND NOT EXISTS (SELECT 1 FROM round r JOIN payout po ON po.round_id = r.round_id WHERE r.turn_id = t.turn_id) LIMIT 1), '2026-12-01', 'x', 1);" \
             "turn_swap: both turns must belong to the same circle"
 expect_fail "UPDATE share SET current_membership_id = (SELECT membership_id FROM membership WHERE circle_id = 2 LIMIT 1) WHERE share_id = 1;" \
             "share: holder is not a member of the share circle"
@@ -164,17 +164,26 @@ expect_fail "INSERT INTO share_transfer (share_id, from_membership_id, to_member
 expect_ok "UPDATE penalty SET waived = 1, waived_reason = 'constraint test'
            WHERE penalty_id = (SELECT MIN(penalty_id) FROM penalty);" "valid waiver with a reason"
 
-# M1: a recorded swap exchanges the two turns' shares.
-A_SHARE=$(sqlite3 "$TMP" "SELECT current_share_id FROM turn WHERE turn_id = 1;")
-B_SHARE=$(sqlite3 "$TMP" "SELECT current_share_id FROM turn WHERE turn_id = 2;")
+# M1: a recorded swap exchanges the two turns' shares (both turns not yet paid out).
+UNPAID="FROM turn t WHERE NOT EXISTS (SELECT 1 FROM round r JOIN payout po ON po.round_id = r.round_id WHERE r.turn_id = t.turn_id)"
+T_A=$(sqlite3 "$TMP" "SELECT MIN(turn_id) $UNPAID AND t.circle_id = 1;")
+T_B=$(sqlite3 "$TMP" "SELECT MAX(turn_id) $UNPAID AND t.circle_id = 1;")
+A_SHARE=$(sqlite3 "$TMP" "SELECT current_share_id FROM turn WHERE turn_id = $T_A;")
+B_SHARE=$(sqlite3 "$TMP" "SELECT current_share_id FROM turn WHERE turn_id = $T_B;")
 expect_ok "INSERT INTO turn_swap (turn_a_id, turn_b_id, swapped_on, reason, agreed_by_id)
-           VALUES (1, 2, '2026-12-04', 'constraint test', 1);" "valid swap"
-expect_value "SELECT current_share_id FROM turn WHERE turn_id = 1;" "$B_SHARE" "swap trigger moved turn 1 to the other share"
-expect_value "SELECT current_share_id FROM turn WHERE turn_id = 2;" "$A_SHARE" "swap trigger moved turn 2 to the other share"
+           VALUES ($T_A, $T_B, '2026-12-04', 'constraint test', 1);" "valid swap"
+expect_value "SELECT current_share_id FROM turn WHERE turn_id = $T_A;" "$B_SHARE" "swap trigger moved the first turn to the other share"
+expect_value "SELECT current_share_id FROM turn WHERE turn_id = $T_B;" "$A_SHARE" "swap trigger moved the second turn to the other share"
 expect_fail "INSERT INTO turn (circle_id, turn_no, original_share_id, current_share_id)
              VALUES (1, 9999, (SELECT current_share_id FROM turn WHERE turn_id = 1),
                      (SELECT current_share_id FROM turn WHERE turn_id = 1));" \
             "turn: two turns cannot point to the same share"
+expect_fail "UPDATE turn SET current_share_id = $B_SHARE WHERE turn_id = $T_B;" \
+            "turn: two turns cannot point to the same share"
+T_PAID=$(sqlite3 "$TMP" "SELECT r.turn_id FROM round r JOIN payout po ON po.round_id = r.round_id WHERE r.circle_id = 1 LIMIT 1;")
+expect_fail "INSERT INTO turn_swap (turn_a_id, turn_b_id, swapped_on, reason, agreed_by_id)
+             VALUES ($T_PAID, $T_A, '2026-12-04', 'constraint test', 1);" \
+            "turn_swap: a paid-out turn cannot be swapped"
 
 # C1: a zero-rate circle charges no penalty for a late payment.
 SETUP_ZERO="INSERT INTO circle (circle_id, name, monthly_contribution, penalty_per_late_day, start_date, status, organizer_id)

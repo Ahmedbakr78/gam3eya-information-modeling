@@ -301,6 +301,24 @@ WHEN EXISTS (SELECT 1 FROM turn
 BEGIN
     SELECT RAISE(ABORT, 'turn: two turns cannot point to the same share');
 END;
+CREATE TRIGGER trg_turn_share_unique_upd
+BEFORE UPDATE OF current_share_id ON turn
+FOR EACH ROW
+WHEN NOT EXISTS (SELECT 1 FROM swap_stage)
+ AND EXISTS (SELECT 1 FROM turn
+              WHERE circle_id = NEW.circle_id AND current_share_id = NEW.current_share_id
+                AND turn_id <> NEW.turn_id)
+BEGIN
+    SELECT RAISE(ABORT, 'turn: two turns cannot point to the same share');
+END;
+CREATE TRIGGER trg_swap_not_paid
+BEFORE INSERT ON turn_swap
+FOR EACH ROW
+WHEN EXISTS (SELECT 1 FROM round r JOIN payout po ON po.round_id = r.round_id
+              WHERE r.turn_id IN (NEW.turn_a_id, NEW.turn_b_id))
+BEGIN
+    SELECT RAISE(ABORT, 'turn_swap: a paid-out turn cannot be swapped');
+END;
 CREATE TRIGGER trg_swap_apply
 AFTER INSERT ON turn_swap
 FOR EACH ROW
