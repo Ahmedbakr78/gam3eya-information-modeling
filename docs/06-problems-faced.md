@@ -143,7 +143,7 @@ joined_on TEXT NOT NULL CHECK (joined_on IS date(joined_on))
 
 ---
 
-## P8. Payout receiver vs turn holder -- first checked by a query, now enforced by a trigger (solved in v1.7)
+## P8. Payout receiver vs turn holder -- first checked by a query, now enforced by a trigger (solved in v1.8.0)
 
 **What went wrong.** A payout could name a receiver who is not the holder of that round's turn, and no constraint would complain.
 
