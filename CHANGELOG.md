@@ -3,6 +3,31 @@
 All notable changes to this project are documented here.
 Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versioning on [SemVer](https://semver.org/).
 
+## [1.8.1] - 2026-12-17
+
+Readiness release: two more integrity triggers (29 in total), 57 constraint checks with mutation coverage, and documentation brought in line with the schema.
+
+### Added
+
+- `trg_swap_not_paid`: the database itself rejects a swap that involves a turn whose pot was already paid out (until now only the app blocked it).
+- `trg_turn_share_unique_upd`: an `UPDATE` can no longer point two turns of a circle at the same share; `trg_swap_apply` still exchanges shares normally.
+- Thirteen constraint tests covering the triggers the suite had never exercised (55), plus tests for the two new triggers (57 in total).
+- `tools/test_trigger_coverage.sh`, a mutation test that drops each trigger in turn and proves the suite notices. All 29 are covered.
+- The result of a functional-dependency scan of the final database, recorded in the 3NF audit (nullable and snapshot cases).
+
+### Changed
+
+- Relationships R3-R20 in the solution document are written as two sentences each, one per direction, like R1 and R2.
+- One wording for normal forms everywhere: all 14 relations are in 3NF, 12 are also in BCNF, `share` and `turn` are 3NF but not BCNF.
+- The proof log is regenerated with the current SQLite CLI.
+
+### Fixed
+
+- Problems log P8 (and the summaries of it in the README, solution document, logical model and normalization document) said the payout receiver was not enforced; `trg_payout_valid` enforces it.
+- The logical E-R diagram shows the `notes`/`note` columns and its share-to-turn reading matches relationship R6.
+- Smaller documentation errors: automatic penalties per contribution, the Khaled penalty figure, the scope of "two swaps and one transfer", a truncated receipt number, "JSON" for what is an SQL bundle, a `UK` abbreviation.
+- Documented that a non-guarantor payment may carry a `guarantee_id`, and that many Q1 rows owe only penalties. Lighthouse scores quoted in old changelog entries are marked unverified.
+
 ## [1.8.0] - 2026-12-15
 
 Power edition: 11 views, 68 features, white light mode and refined dark mode, plus the complete extra documentation set (bonus system design, data dictionary, Circle 1 story).
@@ -24,7 +49,6 @@ Power edition: 11 views, 68 features, white light mode and refined dark mode, pl
 - README sections "Meet Circle 1: the story in rows", "The platform behind the book (bonus system design)" and "Data dictionary at a glance"; the topics/About section now lists the 20 real GitHub topics.
 - Site footer links to all 12 pages; the homepage gains an "extra chapters" section for the system design, data dictionary, story and architecture/defense pages; the About page counts match the files.
 - Ledger app power controls: privacy mode (`H`) that masks every amount, a compact icon-only sidebar, a silent reload from the database, and one-click diagnostics; the in-app feature list and README describe them.
-- Thirteen new constraint tests (55 in total) covering the triggers the suite never exercised, and `tools/test_trigger_coverage.sh`, a mutation test that drops each of the 27 triggers in turn and proves the suite notices. All 27 are now covered.
 - Real screenshots of the website and app (light, dark and a 390 px phone view) in the README, and [`SUBMISSION.md`](SUBMISSION.md), a cover sheet plus one-page project summary.
 - `round.closed_on`, `payment.penalty_id` and 20 new integrity triggers (27 in total, every validation also on `UPDATE`).
 - `swap_stage`, an internal buffer used by `trg_swap_apply` (not a model table).
@@ -35,7 +59,7 @@ Power edition: 11 views, 68 features, white light mode and refined dark mode, pl
 - `site/README.md` now documents all eleven app views, the write operations (including guarantee call/release and undo), keyboard shortcuts, the mobile layout and the app data flow.
 - The site footer links to the AGPL-3.0 license.
 - `tools/run_all.sh` accepts an output directory; `run.sh` suggests a virtualenv for `markdown` and finds the LAN IP on macOS as well as Linux.
-- The normalization document now states the controlled duplication honestly: 12 relations are fully in 3NF, `share` and `turn` keep one trigger-checked circle column each.
+- The normalization document now states the controlled duplication honestly: all 14 relations are in 3NF and 12 are also in BCNF; `share` and `turn` are 3NF but not BCNF because each keeps one trigger-checked circle column.
 
 ### Fixed
 
@@ -126,7 +150,7 @@ A hundred thousand rows, and a dashboard that shows them.
 ### Verified
 
 - The 100,327-row sample loads into the browser database in ~1.1 s; the 17-panel dashboard renders in ~43 ms.
-- Lighthouse on the app: Accessibility 100, Best Practices 100, SEO 100.
+- Lighthouse on the app: Accessibility 100, Best Practices 100, SEO 100 (unverified).
 - No horizontal overflow on any of the nine views at 320 px; all twelve queries and six integrity checks still pass.
 - The app still performs every write against the real database: a share transfer moved the holder, a guarantee and a payout were inserted, the next round created 12 contributions, and CSV export produced 98 rows.
 
@@ -154,7 +178,7 @@ The app becomes a complete ledger, and its feature list moves inside it.
 ### Verified
 
 - Every new operation was exercised against the real browser database: settings update, guarantee insert, round opening (12 new contributions), payout, share transfer (holder changed) and CSV export (98 rows).
-- Lighthouse on the app: Accessibility 100, Best Practices 100, SEO 100.
+- Lighthouse on the app: Accessibility 100, Best Practices 100, SEO 100 (unverified).
 - No horizontal overflow at 320 px.
 
 ## [1.4.0] - 2026-12-09
@@ -179,7 +203,7 @@ More data, more diagrams, more of the book.
 ### Verified
 
 - The full 23,887-row sample loads into the browser database in ~270 ms; all nine app views render in under 60 ms.
-- Dashboard Lighthouse: Accessibility 100, Best Practices 100, SEO 100.
+- Dashboard Lighthouse: Accessibility 100, Best Practices 100, SEO 100 (unverified).
 - No horizontal overflow at 320 px; all 12 queries still return the six integrity checks at zero.
 
 ## [1.3.0] - 2026-12-09

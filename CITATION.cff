@@ -10,8 +10,8 @@ authors:
 repository-code: "https://github.com/Ahmedbakr78/gam3eya-information-modeling"
 url: "https://ahmedbakr78.github.io/gam3eya-information-modeling/"
 license: AGPL-3.0
-version: 1.8.0
-date-released: "2026-12-15"
+version: 1.8.1
+date-released: "2026-12-17"
 keywords:
   - information modeling
   - database design
@@ -25,7 +25,7 @@ keywords:
   - data modeling
 abstract: >-
   A complete information-modeling project for a gam'eya (rotating savings
-  circle): 14 relations in 3NF, a runnable SQLite schema with 7 triggers and
-  5 views, 100,327 rows of deliberately messy sample data, 12 proof queries
+  circle): 14 relations in 3NF, a runnable SQLite schema with 29 triggers and
+  5 views, 102,459 rows of deliberately messy sample data, 12 proof queries
   with saved output, a normalization proof, and a zero-dependency website
-  with a 10-view interactive ledger app.
+  with an 11-view interactive ledger app.

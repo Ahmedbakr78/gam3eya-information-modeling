@@ -12,15 +12,15 @@
   <a href="sql/01_schema.sql"><img alt="SQLite 3" src="https://img.shields.io/badge/SQLite-3-003B57?logo=sqlite&logoColor=white"></a>
   <a href="docs/05-normalization.md"><img alt="3NF" src="https://img.shields.io/badge/schema-3NF-0e7c6b"></a>
   <a href="sql/01_schema.sql"><img alt="14 relations" src="https://img.shields.io/badge/relations-14-6b7280"></a>
-  <a href="sql/01_schema.sql"><img alt="27 triggers and 5 views" src="https://img.shields.io/badge/triggers-27_%C2%B7_views-5-b7791f"></a>
+  <a href="sql/01_schema.sql"><img alt="29 triggers and 5 views" src="https://img.shields.io/badge/triggers-29_%C2%B7_views-5-b7791f"></a>
   <a href="sql/04_queries.sql"><img alt="12 proof queries" src="https://img.shields.io/badge/proof_queries-12-b7791f"></a>
   <a href="site/app.html"><img alt="11 app views" src="https://img.shields.io/badge/app_views-11-0e7c6b"></a>
   <a href="site/app.html"><img alt="68 app features" src="https://img.shields.io/badge/features-68-0e7c6b"></a>
-  <a href="tools/test_constraints.sh"><img alt="55 constraint checks" src="https://img.shields.io/badge/constraint_checks-55-b7791f"></a>
+  <a href="tools/test_constraints.sh"><img alt="57 constraint checks" src="https://img.shields.io/badge/constraint_checks-57-b7791f"></a>
   <a href="sql/outputs/row_counts.txt"><img alt="102,459 seeded rows" src="https://img.shields.io/badge/seeded_rows-102459-6b7280"></a>
   <a href="site/app.html"><img alt="Runs offline" src="https://img.shields.io/badge/runs-offline-0e7c6b"></a>
   <a href="LICENSE"><img alt="AGPL-3.0 License" src="https://img.shields.io/badge/license-AGPL--3.0-0e7c6b"></a>
-  <a href="https://github.com/Ahmedbakr78/gam3eya-information-modeling/releases"><img alt="Release v1.8.0" src="https://img.shields.io/badge/release-v1.8.0-0e7c6b"></a>
+  <a href="https://github.com/Ahmedbakr78/gam3eya-information-modeling/releases"><img alt="Release v1.8.1" src="https://img.shields.io/badge/release-v1.8.1-0e7c6b"></a>
 </p>
 
 <p align="center">
@@ -93,7 +93,7 @@ A complete information-modeling project, not a snippet: the business analysis, t
 | Question | Short answer |
 |----------|--------------|
 | **What is modeled?** | A gam'eya: people, circles, memberships, shares, transfers, turns, swaps, rounds, contributions, guarantees, payments, penalties, payouts and audit events. |
-| **How complete is it?** | 14 relations in 3NF, 27 triggers, 5 views, 102,459 seed rows, 12 queries with saved output, a bonus 6-service system design, a data dictionary, a Circle 1 story, 12 website pages, and an 11-view app with 68 features running real SQLite. |
+| **How complete is it?** | 14 relations in 3NF, 29 triggers, 5 views, 102,459 seed rows, 12 queries with saved output, a bonus 6-service system design, a data dictionary, a Circle 1 story, 12 website pages, and an 11-view app with 68 features running real SQLite. |
 | **What can I run?** | `./tools/run_all.sh` rebuilds the database and every saved proof output. `make serve` opens the website. |
 | **What do I need?** | SQLite 3 and Python 3. Nothing else at runtime. |
 | **Who is it for?** | Anyone learning or teaching information modeling, database designers curious about ROSCA domains, and developers who like small, dependency-free web apps. |
@@ -132,7 +132,7 @@ flowchart TB
         L --> N["Two raw forms<br/>UNF to 3NF, step by step"]
     end
     subgraph D["The database"]
-        N --> DDL["SQLite DDL<br/>keys, checks, 27 triggers, 5 views"]
+        N --> DDL["SQLite DDL<br/>keys, checks, 29 triggers, 5 views"]
         DDL --> SEED["Deterministic seed<br/>102,459 rows"]
         SEED --> DB[("gam3eya.db<br/>8.0 MB")]
         DB --> P["12 proof queries<br/>10 integrity checks"]
@@ -269,10 +269,10 @@ Every number below is reproducible from this repository -- counts from `sql/outp
 | Measure | Value |
 |---------|------:|
 | Reporting views | 5 |
-| Integrity triggers | 27 |
+| Integrity triggers | 29 |
 | Proof queries | 12 (4 required + 8 extra) |
 | Integrity checks | 10, all returning 0 |
-| Constraint attacks rejected | 55 of 55 |
+| Constraint attacks rejected | 57 of 57 |
 | App views | 11 |
 | Built website pages | 12 |
 | Database file | 8.0 MB |
@@ -293,7 +293,7 @@ flowchart LR
         GEN["tools/generate_seed.py<br/>the sample story in code"]
     end
     subgraph SQL["SQLite"]
-        SCHEMA["sql/01_schema.sql<br/>14 tables · 27 triggers"]
+        SCHEMA["sql/01_schema.sql<br/>14 tables · 29 triggers"]
         SEED["sql/02_seed.sql<br/>102,459 rows"]
         VIEWS["sql/03_views.sql<br/>5 views"]
         QUERIES["sql/04_queries.sql<br/>12 queries"]
@@ -789,7 +789,7 @@ The site has **12 pages**, all reachable from the footer on every page.
 | `app.html` | The interactive ledger |
 | `architecture.html` | Data flow, build pipeline, payment sequence and lifecycle diagrams |
 | `system-design.html` | Bonus system design: six services, patterns, critical flow and security |
-| `data-dictionary.html` | Every relation and column, the five views and the 27 triggers grouped |
+| `data-dictionary.html` | Every relation and column, the five views and the 29 triggers grouped |
 | `story.html` | The Circle 1 story: cast, swaps, dropout, guarantees, pot funding and Tarek's statement |
 | `defense.html` | Expected discussion questions with answers and the change drill |
 | `about.html` | About, tools, credits, topics and license |
@@ -905,7 +905,7 @@ Or with `make`:
 | `make app-data` | Refresh the app's exported rows from the database |
 | `make serve` | Serve the website at `http://localhost:8000` |
 | `make check` | Verify links and anchors in the built site and docs |
-| `make test` | Try 55 bad writes against a disposable copy; all must be rejected |
+| `make test` | Try 57 bad writes against a disposable copy; all must be rejected |
 | `make all` | `make db` + `make site` |
 | `make clean` | Remove the local database artifacts |
 
@@ -955,7 +955,7 @@ python3 tools/build_site.py       # rebuild the website from the docs
 │   └── assets/banner.svg
 ├── sql/
 │   ├── README.md                # schema, views, queries, outputs
-│   ├── 01_schema.sql             # DDL: 14 tables, 27 triggers, constraints
+│   ├── 01_schema.sql             # DDL: 14 tables, 29 triggers, constraints
 │   ├── 02_seed.sql              # 102,459 rows (generated)
 │   ├── 03_views.sql             # 5 reporting views
 │   ├── 04_queries.sql           # 12 queries
@@ -966,7 +966,7 @@ python3 tools/build_site.py       # rebuild the website from the docs
 │   ├── export_app_sql.py
 │   ├── build_site.py
 │   ├── check_links.py
-│   ├── test_constraints.sh      # 55 bad writes that must be rejected
+│   ├── test_constraints.sh      # 57 bad writes that must be rejected
 │   ├── test_trigger_coverage.sh # mutation test: every trigger is exercised
 │   └── run_all.sh
 └── site/
@@ -1005,8 +1005,8 @@ Every relation, every column, its type, constraints, triggers and owner service 
 | | **Total** | | **102,459** | |
 
 - **5 views** derive the numbers instead of storing them: `v_contribution_balance`, `v_member_circle_balance`, `v_turn_order`, `v_pot_round`, `v_guarantee_exposure`.
-- **27 triggers** enforce what CHECKs cannot: date validity, cross-circle consistency, payout = pot and receiver, guarantee period covering payments, penalty posting and waivers, swap side effects, audit trail.
-- **55 constraint attacks** in [`tools/test_constraints.sh`](tools/test_constraints.sh) try to break those rules and must all fail; `swap_stage` is an internal trigger buffer, not a 15th relation.
+- **29 triggers** enforce what CHECKs cannot: date validity, cross-circle consistency, payout = pot and receiver, guarantee period covering payments, penalty posting and waivers, swap side effects, audit trail.
+- **57 constraint attacks** in [`tools/test_constraints.sh`](tools/test_constraints.sh) try to break those rules and must all fail; `swap_stage` is an internal trigger buffer, not a 15th relation.
 - **10 integrity checks** in Query 11 return 0 violations on the seeded book.
 
 ## Documentation index
@@ -1046,8 +1046,8 @@ $ SELECT COUNT(*) FROM integrity checks; -- all ten checks return 0
 
 - **Referential integrity** -- `PRAGMA foreign_key_check` is empty after the full seed.
 - **Business integrity** -- ten cross-checks in query 11 (payout receiver vs turn holder, share/round circle, overpayment, duplicate share numbers, cross-circle membership, duplicate payout, two turns on one share, penalty from another contribution, transfer to a dropped member, self-guarantee): all zero.
-- **Constraint tests** -- `./tools/test_constraints.sh` tries 55 bad writes on a disposable copy (negative amounts, impossible dates, duplicate keys, cross-circle rows, stale transfer holder, uncovered guarantee payment); all are rejected, and the valid transfer and waiver are accepted.
-- **Trigger coverage** -- `./tools/test_trigger_coverage.sh` drops each of the 27 triggers in turn; every drop makes the suite fail, so no trigger is untested.
+- **Constraint tests** -- `./tools/test_constraints.sh` tries 57 bad writes on a disposable copy (negative amounts, impossible dates, duplicate keys, cross-circle rows, stale transfer holder, uncovered guarantee payment); all are rejected, and the valid transfer and waiver are accepted.
+- **Trigger coverage** -- `./tools/test_trigger_coverage.sh` drops each of the 29 triggers in turn; every drop makes the suite fail, so no trigger is untested.
 - **Browser checks** -- every page and app view loads with no console errors; Mermaid diagrams render on the pages that contain them (system design, architecture, database, data dictionary, story); tables scroll inside their own box on narrow screens; the app tabs, payment form, automatic penalty, turn swap, waiver and settings were exercised in a real browser.
 - **Reproducibility** -- `tools/run_all.sh` rebuilds the database from nothing and regenerates every saved output.
 
@@ -1080,7 +1080,7 @@ We answer with the impacted classes, relationships and tables **before** touchin
 
 1. **Money is `REAL`.** Exact for whole EGP, not for 0.10. Production should use integer piasters (documented as D11).
 2. **Guarantee exposure is an upper bound.** The view sums the member's whole balance, even rounds outside the guarantee period, because the business rule for that case is not in the story.
-3. **Payout receiver vs turn holder is checked, not constrained.** The turn order at payout time is history; enforcing it needs a `turn_order_history` table. Query 11 checks today's consistency.
+3. **The turn order keeps no as-of-date history.** The payout receiver is enforced against the live order (`trg_payout_valid`) and paid-out turns cannot be swapped (`trg_swap_not_paid`), but answering "what was the order on date X?" from the schema alone would need a `turn_order_history` table.
 4. **Single-user, no authentication.** The app is a local single-user tool; the database has no users or permissions.
 5. **The as-of date is a parameter.** Saved query output is stamped with 2026-12-09; rerun with another date to change what counts as overdue.
 
@@ -1186,6 +1186,7 @@ Versioning follows [Semantic Versioning](https://semver.org/), and the history f
 
 | Version | Date | Summary |
 |---------|------|---------|
+| **v1.8.1** | 2026-12-17 | Readiness release: paid-out turns cannot be swapped and two turns cannot share one share (29 triggers), 57 constraint checks with mutation coverage, relationships as two sentences, documentation fixes |
 | **v1.8.0** | 2026-12-15 | Power edition: 11 views and 68 features -- read-only SQL console with eight samples and CSV export, undo the last change, call and release guarantees, clean white light mode and refined dark mode, seven accents, three presets, large text, square corners, privacy mode, compact sidebar, silent reload, diagnostics, feature search, redesigned mobile pill tabs and wrapped toolbars. Plus the bonus system design (6 services, 4 patterns, 8 pages), the full data dictionary, the Circle 1 story, 13 logged problems, fixed Mermaid rendering and corrected query Q8. |
 | **v1.7.0** | 2026-12-13 | Ten-view edition: activity log, in-app feature inventory, proof SQL viewer, integrity checks, more controls and filters, a mobile tab strip and silent rendering. The date CHECKs are hardened, the query log is labelled and the documentation numbers are audited against the data. |
 | **v1.6.0** | 2026-12-10 | Hundred-thousand-row edition: the sample book grows to 100,327 rows across 422 circles, names stay realistic, and the live dashboard gains cash-flow, arrears-ageing, collection-quality and database-snapshot diagrams. |
@@ -1278,7 +1279,7 @@ See the reading order above, or `docs/README.md` for the documentation map.
 
 GitHub repository **About** description (set on the repository):
 
-> Gam'eya (ROSCA) information model in 3NF: 14 relations, SQLite schema with 27 triggers, 102,459 sample rows, 12 proof queries, bonus system design (6 services, 4 patterns), full data dictionary, and an offline 11-view ledger app (68 features) running SQLite in the browser.
+> Gam'eya (ROSCA) information model in 3NF: 14 relations, SQLite schema with 29 triggers, 102,459 sample rows, 12 proof queries, bonus system design (6 services, 4 patterns), full data dictionary, and an offline 11-view ledger app (68 features) running SQLite in the browser.
 
 **Topics** (20 -- the GitHub maximum):
 
@@ -1289,7 +1290,7 @@ GitHub repository **About** description (set on the repository):
 | `database-design` | 14 relations, keys, checks, referential actions | `sql/01_schema.sql`, `docs/11-data-dictionary.md` |
 | `entity-relationship` / `er-diagram` | Crow's-foot E-R and the hand-drawn SVG | `docs/03-er-diagram.md`, `site/src/er-core.svg` |
 | `normalization` / `3nf` | Two raw forms taken UNF -> 1NF -> 2NF -> 3NF, then all 14 relations audited | `docs/05-normalization.md` |
-| `sql` / `sqlite` | Runnable SQLite schema, 27 triggers, 5 views, 12 queries | `sql/` |
+| `sql` / `sqlite` | Runnable SQLite schema, 29 triggers, 5 views, 12 queries | `sql/` |
 | `sqlite-wasm` / `indexeddb` | The same database runs in the browser and persists locally | `site/assets/js/app.js` |
 | `offline-first` | No network request at runtime; works from a folder | `site/` |
 | `vanilla-js` | Zero framework, zero CDN, zero tracker | `site/assets/` |
@@ -1298,7 +1299,7 @@ GitHub repository **About** description (set on the repository):
 | `fintech` | Contributions, payouts, penalties, guarantees and audit trail | `sql/01_schema.sql` |
 | `system-design` / `software-architecture` | Bonus: 6 services, 4 patterns, events, security | `docs/10-system-design.md` |
 
-**Release tags:** `v1.0.0`, `v1.2.1`, `v1.7.0`, `v1.8.0` on the [releases page](https://github.com/Ahmedbakr78/gam3eya-information-modeling/releases) (see [Releases and versioning](#releases-and-versioning)).
+**Release tags:** `v1.0.0`, `v1.2.1`, `v1.7.0`, `v1.8.0`, `v1.8.1` on the [releases page](https://github.com/Ahmedbakr78/gam3eya-information-modeling/releases) (see [Releases and versioning](#releases-and-versioning)).
 
 ## Community
 
