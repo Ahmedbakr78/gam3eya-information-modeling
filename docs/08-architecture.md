@@ -79,7 +79,7 @@ sequenceDiagram
     participant V as v_contribution_balance
 
     M->>O: Pays 1,000 EGP late (13 May, due 1 May)
-    O->>PAY: INSERT payment (receipt RC1-R02-S03)
+    O->>PAY: INSERT payment (receipt RC1-R02-S03-015)
     PAY->>TRG: AFTER INSERT fires
     TRG->>TRG: days late = 12, rate = 10 EGP/day
     TRG->>PEN: INSERT penalty 120 (cap 300)
@@ -156,4 +156,4 @@ flowchart LR
     DOC --> MER["mermaid.min.js<br/>(vendored diagrams)"]
 ```
 
-There is no server, no account and no network call: the site is a folder of files. The database file is the source; the app's JSON is a snapshot of it; the app's edits live only in your browser until you export them.
+There is no server, no account and no network call: the site is a folder of files. The database file is the source; the app's SQL bundle is a snapshot of it; the app's edits live only in your browser until you export them.

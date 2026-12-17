@@ -60,6 +60,7 @@ erDiagram
         TEXT start_date
         TEXT status
         INTEGER organizer_id FK
+        TEXT notes
     }
     MEMBERSHIP {
         INTEGER membership_id PK
@@ -124,6 +125,7 @@ erDiagram
         TEXT started_on
         TEXT ended_on
         TEXT status
+        TEXT note
     }
     PAYMENT {
         INTEGER payment_id PK
@@ -135,6 +137,7 @@ erDiagram
         INTEGER guarantee_id FK
         INTEGER penalty_id FK
         TEXT receipt_no UK
+        TEXT note
     }
     PENALTY {
         INTEGER penalty_id PK
@@ -152,6 +155,7 @@ erDiagram
         TEXT paid_on
         TEXT method
         INTEGER received_by_person_id FK
+        TEXT note
     }
     AUDIT_EVENT {
         INTEGER event_id PK
@@ -202,7 +206,7 @@ erDiagram
 | `TURN ||--o| ROUND` | Every round is exactly one turn; a turn has at most one round (exactly one when the schedule is complete). |
 | `GUARANTEE |o--o{ PAYMENT` | A payment may be covered by zero or one guarantee; a guarantee may cover zero or more payments. |
 | `MEMBERSHIP ||--o{ SHARE` | A share is held by exactly one membership; a membership may hold zero shares after transferring its last one. |
-| `SHARE ||--o{ TURN` | A turn points to exactly one (current) share; a share can be on more than one turn only if shares are split, which our data does not do. |
+| `SHARE ||--o{ TURN` | Every turn points to exactly one agreed share and exactly one live share; a share may sit on zero, one or more turns over the history (in our data each share sits on exactly one turn). See R6. |
 | `ROUND ||--o| PAYOUT` | A round is paid out at most once; every payout belongs to exactly one round. |
 
 ## 4. Relationship sentences

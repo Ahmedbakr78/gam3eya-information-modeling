@@ -31,6 +31,8 @@
 
 ## 3. Excerpts from the saved output
 
+Penalties count towards what a member owes: 1,546 of the 3,195 Q1 rows owe only penalties (their contributions are fully paid), and only one seeded payment settles a penalty.
+
 **Q1 -- pot received but still owing (top rows of 3,195):**
 
 ```text

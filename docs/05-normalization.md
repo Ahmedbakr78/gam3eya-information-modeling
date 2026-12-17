@@ -175,7 +175,7 @@ PAYOUT(circle_name, month_no, due_date, recipient_name, payout_date, payout_amou
 ### B.3 -- 3NF
 
 - `turn_no → member_name` is the *agreed* holder only until a swap. The live holder is not a base fact: it is the agreed share plus the applied swaps. Storing both `agreed_member` and `current_member` would be a transitive/derived dependency. We do store `original_share_id`, `current_share_id` (a materialized state) **and** the immutable `turn_swap` log -- a deliberate pair: the log explains the state, and `trg_swap_apply` moves the state whenever a swap is logged, so the two cannot drift. Query 3 reconstructs the order from either.
-- `recipient_name` depends on the turn, which depends on the swaps at payout time -- another derived value. The payout stores the *actual* receiver and is checked against the turn (query 11).
+- `recipient_name` depends on the turn, which depends on the swaps at payout time -- another derived value. The payout stores the *actual* receiver, checked against the turn by `trg_payout_valid` (and again by query 11).
 - `pot_amount = shares × monthly_amount` is derivable but is stored per round because the pot is a commitment (the organizer may pay a fixed amount even when collection is short). This is a deliberate, documented redundancy, not an accident.
 - `member_phone` moves to `person`, `agreed_by_phone` too.
 - `month_no → due_date` stays in `round`; `payout` is 1:1 with the round, so it gets `round_id` and no copied date.
@@ -220,11 +220,11 @@ Rule applied: for every functional dependency `X → A`, either X is a superkey,
 |------------|-----|-----------------------|
 | `share.circle_id` next to `current_membership_id → membership.circle_id` | the natural key `(circle_id, share_no)` and circle-level filtering | `trg_share_circle_match` (insert and update) |
 | `turn.circle_id` next to its two shares | `UNIQUE(circle_id, turn_no)` and fast per-circle reads | `trg_turn_circle_match` (insert and update) |
-| `turn.current_share_id` next to the `turn_swap` log | live order without replaying 142 swaps | `trg_swap_apply` exchanges the shares when a swap is logged; `trg_turn_share_unique` forbids two turns on one share |
+| `turn.current_share_id` next to the `turn_swap` log | live order without replaying 142 swaps | `trg_swap_apply` exchanges the shares when a swap is logged; `trg_turn_share_unique` (+ `_upd`) forbids two turns on one share |
 | `round.pot_amount` next to `shares × monthly_contribution` | the pot is a commitment, not the sum of collection | `trg_payout_valid` pays exactly this amount |
 | `payout.received_by_person_id` next to the round's turn holder | records the physical receiver | `trg_payout_valid` |
 
-So the honest summary is: **12 relations are fully in 3NF; `share` and `turn` each keep one circle column on purpose**, and every copy above is protected by a trigger instead of a promise. This is why the project says "3NF with documented, trigger-enforced denormalisation" rather than claiming every table is perfectly normalized.
+All 14 relations are in 3NF; 12 are also in BCNF. `share` and `turn` are 3NF but not BCNF, because a non-key determines the prime attribute `circle_id` (part of the candidate keys `(circle_id, share_no)` and `(circle_id, turn_no)`); that dependency is checked by triggers.
 
 **Nullable and snapshot attributes, checked.** A data-driven scan of the final database (every pair of non-prime attributes, asking whether one determines the other) found no determinant that contradicts the table above. It did surface three cases worth naming before someone else does:
 

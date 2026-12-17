@@ -19,7 +19,7 @@
 | 10 | **guarantee** | `guarantee_id` PK | `guarantor_person_id` FK → person, `membership_id` FK → membership, `started_on`, `ended_on`, `status`, `note` |
 | 11 | **payment** | `payment_id` PK | `contribution_id` FK → contribution, `amount`, `paid_on`, `method`, `paid_by_person_id` FK → person, `guarantee_id` FK → guarantee, `penalty_id` FK → penalty, `receipt_no` UK, `note` |
 | 12 | **penalty** | `penalty_id` PK | `contribution_id` FK → contribution, `amount`, `reason`, `imposed_on`, `waived`, `waived_reason` |
-| 13 | **payout** | `payout_id` PK | `round_id` FK → round, UK, `amount`, `paid_on`, `method`, `received_by_person_id` FK → person, `note` |
+| 13 | **payout** | `payout_id` PK | `round_id` FK → round, UNIQUE, `amount`, `paid_on`, `method`, `received_by_person_id` FK → person, `note` |
 | 14 | **audit_event** | `event_id` PK | `happened_at`, `actor_person_id` FK → person, `action`, `entity`, `entity_id`, `details` |
 
 ## 2. Keys at a glance
@@ -46,9 +46,9 @@
 - **Surrogate keys** (`*_id`) are stable even when a name changes or a receipt is renumbered, and they keep the foreign keys short. Every surrogate key is backed by a natural candidate key where one exists (phone/national ID for a person, circle name, share number within a circle, receipt number for a payment).
 - **`round.turn_id` is both UNIQUE and a foreign key**: one round pays one turn, one turn is paid by one round. This is the 1:1 relationship of the schedule.
 - **`contribution` has two "owners"**: the share (which unit owes) and the membership (who owes). They are different facts -- after a transfer the share is held by Dina but rounds 1-4 are still owed by Hana -- so both are kept, with a trigger that they belong to the same circle.
-- **`payment.guarantee_id` is nullable**: a normal payment is not covered by any guarantee; a guarantor payment must be covered by a guarantee for the owing membership (enforced by trigger `trg_guarantee_payment_valid`).
+- **`payment.guarantee_id` is nullable**: a normal payment is not covered by any guarantee; a guarantor payment must be covered by a guarantee for the owing membership (enforced by trigger `trg_guarantee_payment_valid`). The check is deliberately one-directional: a `cash` (or other) payment may also carry a `guarantee_id`, because a guarantor may pay in cash.
 - **`payment.penalty_id` is nullable**: when set, the payment settles that posted penalty, and a trigger requires it to belong to the same contribution. Without it a penalty could never be paid off.
-- **`payout.round_id` is UNIQUE**: a round can be paid out once. `received_by_person_id` is not derived because the physical receiver can differ from the turn holder; query 11 checks the two agree in our data.
+- **`payout.round_id` is UNIQUE**: a round can be paid out once. `received_by_person_id` is stored as the fact on the receipt; `trg_payout_valid` requires it to be the turn holder at the time the payout is written, and query 11 re-checks the two agree.
 
 ## 4. Referential actions
 
