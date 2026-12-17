@@ -5,24 +5,27 @@ Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versio
 
 ## [1.8.1] - 2026-12-17
 
-Readiness release: two more integrity triggers (29 in total), 57 constraint checks with mutation coverage, and documentation brought in line with the schema.
+Readiness release: two more integrity triggers (29 in total), 59 constraint checks with mutation coverage, and documentation brought in line with the schema.
 
 ### Added
 
 - `trg_swap_not_paid`: the database itself rejects a swap that involves a turn whose pot was already paid out (until now only the app blocked it).
 - `trg_turn_share_unique_upd`: an `UPDATE` can no longer point two turns of a circle at the same share; `trg_swap_apply` still exchanges shares normally.
 - Thirteen constraint tests covering the triggers the suite had never exercised (55), plus tests for the two new triggers (57 in total).
+- Two constraint checks on the seed data itself (59 checks in total): no swap is dated on or after a payout of either of its turns, and every payout went to the person who held the share on `paid_on`.
 - `tools/test_trigger_coverage.sh`, a mutation test that drops each trigger in turn and proves the suite notices. All 29 are covered.
 - The result of a functional-dependency scan of the final database, recorded in the 3NF audit (nullable and snapshot cases).
 
 ### Changed
 
-- Relationships R3-R20 in the solution document are written as two sentences each, one per direction, like R1 and R2.
+- Relationships R3-R20 in the solution document are written as two sentences each, one per direction, like R1 and R2, and R21-R24 add the four relationships that were only in the E-R diagram. R10, R11 and the diagram now agree: a scheduled round has no contributions yet, and a share may owe none yet.
 - One wording for normal forms everywhere: all 14 relations are in 3NF, 12 are also in BCNF, `share` and `turn` are 3NF but not BCNF.
-- The proof log is regenerated with the current SQLite CLI.
+- The proof log is regenerated with the current SQLite CLI and the corrected seed. Row counts are unchanged; Q1 now totals 2,696,715 EGP, Q4 returns 3,389 rows (1,865 people), and some Q1, Q2, Q4, Q7 and Q10 rows name different members.
 
 ### Fixed
 
+- Seed data: in the generated circles, 99 of 142 swaps were dated after a payout of one of their turns, and 43 payouts were credited to a replacement who did not hold the share yet. Swaps and share transfers are now dated before the affected payouts.
+- The 3NF audit table marked `share` and `turn` as not 3NF; they are 3NF and not BCNF. P8 named v1.7 as the fix version; it was v1.8.0.
 - Problems log P8 (and the summaries of it in the README, solution document, logical model and normalization document) said the payout receiver was not enforced; `trg_payout_valid` enforces it.
 - The logical E-R diagram shows the `notes`/`note` columns and its share-to-turn reading matches relationship R6.
 - Smaller documentation errors: automatic penalties per contribution, the Khaled penalty figure, the scope of "two swaps and one transfer", a truncated receipt number, "JSON" for what is an SQL bundle, a `UK` abbreviation.
