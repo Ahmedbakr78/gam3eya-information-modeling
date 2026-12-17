@@ -51,6 +51,26 @@ expect_value() { # SQL, expected, label
   fi
 }
 
+
+# Checked first, on the untouched copy: the seed must be chronologically
+# consistent with trg_swap_not_paid and trg_payout_valid (those compare
+# insertion order, not dates).
+echo "Seed data chronology"
+expect_value "SELECT COUNT(DISTINCT ts.swap_id) FROM turn_swap ts
+              JOIN round r ON r.turn_id IN (ts.turn_a_id, ts.turn_b_id)
+              JOIN payout po ON po.round_id = r.round_id
+              WHERE po.paid_on <= ts.swapped_on;" "0" "no seeded swap is dated on or after a payout of either turn"
+expect_value "SELECT COUNT(*) FROM payout po
+              JOIN round r ON r.round_id = po.round_id
+              JOIN turn t ON t.turn_id = r.turn_id
+              JOIN share s ON s.share_id = t.current_share_id
+              JOIN membership m ON m.membership_id = COALESCE(
+                (SELECT st.from_membership_id FROM share_transfer st
+                 WHERE st.share_id = s.share_id AND st.transferred_on > po.paid_on
+                 ORDER BY st.transferred_on, st.transfer_id LIMIT 1),
+                s.current_membership_id)
+              WHERE m.person_id <> po.received_by_person_id;" "0" "every seeded payout went to the holder of the share on paid_on"
+
 echo "CHECK constraints"
 expect_fail "INSERT INTO payment (contribution_id, amount, paid_on, method, paid_by_person_id, receipt_no)
              VALUES (1, -5, '2026-12-01', 'cash', 1, 'TEST-NEG');" "CHECK constraint failed"

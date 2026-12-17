@@ -649,7 +649,8 @@ for ci_idx, (cname, monthly, n_shares, start, late_rate) in enumerate(PLANS, sta
 
     if n_shares >= 6 and ci_idx % 3 == 0:
         a, b = _rng.sample(range(1, n_shares + 1), 2)
-        s_date = iso(add_months(start, min(opened - 1, 4)))
+        # agreed on the earlier round's due date, so before either pot is paid
+        s_date = iso(add_months(start, min(a, b, opened) - 1))
         ext_swaps.append((_next_swap, turn_ids[a - 1], turn_ids[b - 1], s_date,
                           "The two members agreed to exchange turns.", organizer))
         turn_share[a], turn_share[b] = b, a
@@ -663,9 +664,18 @@ for ci_idx, (cname, monthly, n_shares, start, late_rate) in enumerate(PLANS, sta
 
     # --- dropout / replacement ------------------------------------------------
     transfer = None
+    t_share = None
     if opened >= 6 and ci_idx % 4 == 0:
         t_round = _rng.randint(3, opened - 2)
-        t_share = _rng.randint(1, n_shares)
+        t_first = _rng.randint(1, n_shares)
+        # only a share whose turn is still unpaid on the transfer date can move
+        turn_of = {sh: tn for tn, sh in turn_share.items()}
+        for k in range(n_shares):
+            cand = (t_first - 1 + k) % n_shares + 1
+            if turn_of[cand] >= t_round:
+                t_share = cand
+                break
+    if t_share is not None:
         t_date = iso(add_months(start, t_round - 1))
         old_mem = holder[t_share]
         repl = new_person()
