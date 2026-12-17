@@ -369,10 +369,10 @@ Read a line as: <strong>left entity (left marker) -- right entity (right marker)
     SHARE ||--o{ TURN : live_on
     TURN ||--o{ TURN_SWAP : swapped
     PERSON ||--o{ TURN_SWAP : agrees
-    CIRCLE ||--o{ TURN_SWAP : contains
+    CIRCLE ||--o{ TURN_SWAP : contains_derived
     CIRCLE ||--|{ ROUND : has
     TURN ||--o| ROUND : scheduled
-    ROUND ||--|{ CONTRIBUTION : collects
+    ROUND ||--o{ CONTRIBUTION : collects
     SHARE ||--o{ CONTRIBUTION : owes
     MEMBERSHIP ||--o{ CONTRIBUTION : responsible
     PERSON ||--o{ GUARANTEE : gives
@@ -418,7 +418,7 @@ Read a line as: <strong>left entity (left marker) -- right entity (right marker)
 </tbody>
 </table>
 <h3 id="4-relationship-sentences">4. Relationship sentences</h3>
-<p>The full two-sentence description of all 20 relationships (must/may, one/one or more) is in
+<p>The full two-sentence description of all 24 relationships (must/may, one/one or more) is in
 <a href="model.html#6-relationships-each-as-two-sentences"><code>01-solution-document.md</code> §6</a>.</p>
 <hr />
 <h2 id="logical-relational-model-3nf">Logical Relational Model (3NF)</h2>
@@ -1067,7 +1067,7 @@ payout(payout_id, round_id, amount, paid_on, method, received_by_person_id, note
 <td>share</td>
 <td>share_id; (circle_id, share_no)</td>
 <td>share_id → all; (circle_id, share_no) → share_id; share_id → current_membership_id → circle_id</td>
-<td><strong>no, documented</strong>: <code>circle_id</code> is derivable from the holder, kept for the natural key and checked by <code>trg_share_circle_match</code></td>
+<td><strong>yes (3NF; not BCNF — <code>current_membership_id</code> → <code>circle_id</code> has a non-key determinant)</strong>: <code>circle_id</code> is prime (part of <code>(circle_id, share_no)</code>), kept for the natural key and checked by <code>trg_share_circle_match</code></td>
 </tr>
 <tr>
 <td>share_transfer</td>
@@ -1079,7 +1079,7 @@ payout(payout_id, round_id, amount, paid_on, method, received_by_person_id, note
 <td>turn</td>
 <td>turn_id; (circle_id, turn_no)</td>
 <td>turn_id → all; (circle_id, turn_no) → turn_id; turn_id → share_id → circle_id</td>
-<td><strong>no, documented</strong>: <code>circle_id</code> is derivable from its shares, kept for <code>UNIQUE(circle_id, turn_no)</code> and checked by <code>trg_turn_circle_match</code></td>
+<td><strong>yes (3NF; not BCNF — <code>original_share_id</code> / <code>current_share_id</code> → <code>circle_id</code> have non-key determinants)</strong>: <code>circle_id</code> is prime (part of <code>(circle_id, turn_no)</code>), kept for <code>UNIQUE(circle_id, turn_no)</code> and checked by <code>trg_turn_circle_match</code></td>
 </tr>
 <tr>
 <td>turn_swap</td>

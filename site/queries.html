@@ -76,7 +76,7 @@
 </div>
 <h2 id="query-results-what-the-database-proves">Query Results -- what the database proves</h2>
 <blockquote>
-<p>Full SQL: <a href="https://github.com/Ahmedbakr78/gam3eya-information-modeling/blob/main/sql/04_queries.sql"><code>sql/04_queries.sql</code></a> · Complete saved output, labelled by query (20,943 lines): <a href="https://github.com/Ahmedbakr78/gam3eya-information-modeling/blob/main/sql/outputs/queries_output.txt"><code>sql/outputs/queries_output.txt</code></a>
+<p>Full SQL: <a href="https://github.com/Ahmedbakr78/gam3eya-information-modeling/blob/main/sql/04_queries.sql"><code>sql/04_queries.sql</code></a> · Complete saved output, labelled by query (20,900 lines): <a href="https://github.com/Ahmedbakr78/gam3eya-information-modeling/blob/main/sql/outputs/queries_output.txt"><code>sql/outputs/queries_output.txt</code></a>
 Reporting date: <strong>2026-12-09</strong> (the <code>:as_of</code> parameter). Sample book: <strong>102,459 rows, 422 circles, 2,010 people, 3,800 shares</strong>.</p>
 </blockquote>
 <h3 id="1-the-twelve-queries-at-a-glance">1. The twelve queries at a glance</h3>
@@ -96,7 +96,7 @@ Reporting date: <strong>2026-12-09</strong> (the <code>:as_of</code> parameter).
 <td>Pot received but not fully paid</td>
 <td><strong>yes</strong></td>
 <td>Which members took money and still owe?</td>
-<td><strong>3,195 member-circle pairs</strong>, <strong>2,700,350 EGP</strong> still owed by pot receivers; Zeinab Amr Naguib and Nourhan Rizk top it at 7,390 and 7,200</td>
+<td><strong>3,195 member-circle pairs</strong>, <strong>2,696,715 EGP</strong> still owed by pot receivers; Zeinab Amr Naguib and Nourhan Rizk top it at 7,390 and 7,200</td>
 </tr>
 <tr>
 <td>Q2</td>
@@ -117,7 +117,7 @@ Reporting date: <strong>2026-12-09</strong> (the <code>:as_of</code> parameter).
 <td>Late payments per member</td>
 <td><strong>yes</strong></td>
 <td>Who pays late and who is overdue?</td>
-<td><strong>3,391 member-circle rows</strong> (1,864 people) with late/overdue items: 5,753 late payments + 2,171 currently overdue; Khaled is still 4 late + 2 overdue</td>
+<td><strong>3,389 member-circle rows</strong> (1,865 people) with late/overdue items: 5,753 late payments + 2,171 currently overdue; Khaled is still 4 late + 2 overdue</td>
 </tr>
 <tr>
 <td>Q5</td>
@@ -179,7 +179,7 @@ Reporting date: <strong>2026-12-09</strong> (the <code>:as_of</code> parameter).
 </table>
 <h3 id="2-what-we-learn-from-the-answers">2. What we learn from the answers</h3>
 <ol>
-<li><strong>Receiving the pot is not the same as being square.</strong> 3,195 member-circle pairs took a pot and still owe 2,700,350 EGP in total. Tarek (circle 1) is the example the documents follow: pot in round 2, still 3,090 short after round 9.</li>
+<li><strong>Receiving the pot is not the same as being square.</strong> 3,195 member-circle pairs took a pot and still owe 2,696,715 EGP in total. Tarek (circle 1) is the example the documents follow: pot in round 2, still 3,090 short after round 9.</li>
 <li><strong>Organizers silently finance their circles.</strong> In the four already-paid rounds of circle 1 the collection was below the 12,000 pot, and the organizer paid the difference: 5,100 EGP. Round 9 is currently 8,000 short. A fair book must make this visible.</li>
 <li><strong>The same person can be late in two different ways.</strong> Khaled has 4 rounds paid late and 2 still overdue. A single "late" count hides the difference between <em>was late</em> and <em>is late</em>.</li>
 <li><strong>Guarantees work but leave exposure.</strong> Guarantors have paid 32,600 EGP across the book; Sanaa's guarantee for Hana was called and Hana still owes 880.</li>
@@ -187,7 +187,7 @@ Reporting date: <strong>2026-12-09</strong> (the <code>:as_of</code> parameter).
 <li><strong>The model is internally consistent.</strong> All ten integrity checks return 0, including "payout receiver is the round's turn holder", even after 142 swaps and 105 transfers.</li>
 </ol>
 <h3 id="3-excerpts-from-the-saved-output">3. Excerpts from the saved output</h3>
-<p>Penalties count towards what a member owes: 1,546 of the 3,195 Q1 rows owe only penalties (their contributions are fully paid), and only one seeded payment settles a penalty.</p>
+<p>Penalties count towards what a member owes: 1,545 of the 3,195 Q1 rows owe only penalties (their contributions are fully paid), and only one seeded payment settles a penalty.</p>
 <p><strong>Q1 -- pot received but still owing (top rows of 3,195):</strong></p>
 <pre><code class="language-text">            member                          circle              pot_received   charged     paid     still_owed  net_position
 -------------------------------  -----------------------------  ------------  ---------  ---------  ----------  ------------

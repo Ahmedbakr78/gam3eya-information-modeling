@@ -339,10 +339,10 @@ Every round belongs to exactly one circle.</p>
 Every round must be scheduled for exactly one turn.
 Every turn has at most one round in the cycle (exactly one once the schedule is complete); <code>round.turn_id</code> is UNIQUE.</p>
 <p><strong>R10. Round -- Contribution.</strong>
-A round must collect one or more contributions (one per share).
+A round may collect zero, one or more contributions (none while it is only scheduled; one per share once it opens).
 Every contribution belongs to exactly one round.</p>
 <p><strong>R11. Share -- Contribution.</strong>
-A share must owe one or more contributions over the life of the circle, at most one per round (<code>UNIQUE (round_id, share_id)</code>).
+A share may owe zero, one or more contributions over the life of the circle, at most one per round (<code>UNIQUE (round_id, share_id)</code>).
 Every contribution is owed by exactly one share.</p>
 <p><strong>R12. Membership -- Contribution (responsible for).</strong>
 A membership may be responsible for zero, one or more contributions.
@@ -371,6 +371,18 @@ Every payout is received by exactly one person.</p>
 <p><strong>R20. Person -- Audit event (actor).</strong>
 A person may perform zero, one or more audited actions.
 Every audit event is performed by exactly one person.</p>
+<p><strong>R21. Circle -- Share.</strong>
+A circle must own one or more shares.
+Every share belongs to exactly one circle.</p>
+<p><strong>R22. Person -- Share transfer (approved by).</strong>
+A person may approve zero, one or more share transfers.
+Every share transfer is approved by exactly one person.</p>
+<p><strong>R23. Person -- Turn swap (agreed by).</strong>
+A person may agree zero, one or more turn swaps.
+Every turn swap is agreed by exactly one person.</p>
+<p><strong>R24. Penalty -- Payment.</strong>
+A penalty may be settled by zero, one or more payments.
+A payment may settle at most one penalty, which must be charged on the payment's own contribution.</p>
 <h3 id="7-design-decisions-and-the-alternatives-we-rejected">7. Design decisions and the alternatives we rejected</h3>
 <table>
 <thead>

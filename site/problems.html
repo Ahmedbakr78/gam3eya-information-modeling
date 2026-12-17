@@ -77,7 +77,7 @@
 <li><a href="#p6-penalty-accrual-charged-penalties-on-penalties">P6. Penalty accrual charged penalties on penalties</a></li>
 <li><a href="#p7-the-schema-could-not-stop-acquired_on-from-lying">P7. The schema could not stop acquired_on from lying</a></li>
 <li><a href="#p7b-a-date-check-accepted-impossible-dates">P7b. A date CHECK accepted impossible dates</a></li>
-<li><a href="#p8-payout-receiver-vs-turn-holder-first-checked-by-a-query-now-enforced-by-a-trigger-solved-in-v17">P8. Payout receiver vs turn holder -- first checked by a query, now enforced by a trigger (solved in v1.7)</a></li>
+<li><a href="#p8-payout-receiver-vs-turn-holder-first-checked-by-a-query-now-enforced-by-a-trigger-solved-in-v180">P8. Payout receiver vs turn holder -- first checked by a query, now enforced by a trigger (solved in v1.8.0)</a></li>
 <li><a href="#p9-guarantee-exposure-can-overstate-unsolved">P9. Guarantee exposure can overstate (unsolved)</a></li>
 <li><a href="#p10-money-as-real-is-not-exact-unsolved">P10. Money as REAL is not exact (unsolved)</a></li>
 <li><a href="#p11-a-members-statement-mixed-seven-circles-solved">P11. A member's statement mixed seven circles (solved)</a></li>
@@ -172,7 +172,7 @@ WHEN b.amount_paid &gt; 0 AND :as_of &gt; b.due_date THEN 'partial_overdue'
 <p><code>IS</code> never returns NULL: a valid date equals itself, an invalid one is compared with NULL and fails. All 13 date checks were changed, the database was rebuilt, and the bad insert is now rejected by a constraint test on a disposable copy.</p>
 <p><strong>What we learned.</strong> A CHECK that can evaluate to NULL does not check anything. Constraints must be tested with bad data as well as good data -- the seed alone would never have exposed this.</p>
 <hr />
-<h3 id="p8-payout-receiver-vs-turn-holder-first-checked-by-a-query-now-enforced-by-a-trigger-solved-in-v17">P8. Payout receiver vs turn holder -- first checked by a query, now enforced by a trigger (solved in v1.7)</h3>
+<h3 id="p8-payout-receiver-vs-turn-holder-first-checked-by-a-query-now-enforced-by-a-trigger-solved-in-v180">P8. Payout receiver vs turn holder -- first checked by a query, now enforced by a trigger (solved in v1.8.0)</h3>
 <p><strong>What went wrong.</strong> A payout could name a receiver who is not the holder of that round's turn, and no constraint would complain.</p>
 <p><strong>Why.</strong> The turn order is <em>history</em>: the database stores only the live order (<code>turn.current_share_id</code>), not the order as of each payout date. In the first versions we thought this ruled out a constraint and left the rule to query 11.</p>
 <p><strong>What we did.</strong> Added <code>trg_payout_valid</code> (+ <code>trg_payout_valid_upd</code>): a payout is rejected unless the receiver is the person who holds the round's turn, the amount equals the pot and the date is not before the due date. Query 11 re-checks the receiver over the whole book (0 violations). Someone else (a spouse, for example) can no longer be recorded as the receiver.</p>
