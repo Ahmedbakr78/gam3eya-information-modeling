@@ -144,7 +144,7 @@ All diagrams are Mermaid; GitHub renders them, and the website renders them loca
     participant V as v_contribution_balance
 
     M-&gt;&gt;O: Pays 1,000 EGP late (13 May, due 1 May)
-    O-&gt;&gt;PAY: INSERT payment (receipt RC1-R02-S03)
+    O-&gt;&gt;PAY: INSERT payment (receipt RC1-R02-S03-015)
     PAY-&gt;&gt;TRG: AFTER INSERT fires
     TRG-&gt;&gt;TRG: days late = 12, rate = 10 EGP/day
     TRG-&gt;&gt;PEN: INSERT penalty 120 (cap 300)
@@ -259,7 +259,7 @@ All diagrams are Mermaid; GitHub renders them, and the website renders them loca
     F --&gt; DOC[&quot;database.html · architecture.html&quot;]
     DOC --&gt; MER[&quot;mermaid.min.js&lt;br/&gt;(vendored diagrams)&quot;]
 </code></pre>
-<p>There is no server, no account and no network call: the site is a folder of files. The database file is the source; the app's JSON is a snapshot of it; the app's edits live only in your browser until you export them.</p></article></div>
+<p>There is no server, no account and no network call: the site is a folder of files. The database file is the source; the app's SQL bundle is a snapshot of it; the app's edits live only in your browser until you export them.</p></article></div>
   </main>
 
   <footer class="site-footer">

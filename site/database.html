@@ -248,6 +248,7 @@ Read a line as: <strong>left entity (left marker) -- right entity (right marker)
         TEXT start_date
         TEXT status
         INTEGER organizer_id FK
+        TEXT notes
     }
     MEMBERSHIP {
         INTEGER membership_id PK
@@ -312,6 +313,7 @@ Read a line as: <strong>left entity (left marker) -- right entity (right marker)
         TEXT started_on
         TEXT ended_on
         TEXT status
+        TEXT note
     }
     PAYMENT {
         INTEGER payment_id PK
@@ -323,6 +325,7 @@ Read a line as: <strong>left entity (left marker) -- right entity (right marker)
         INTEGER guarantee_id FK
         INTEGER penalty_id FK
         TEXT receipt_no UK
+        TEXT note
     }
     PENALTY {
         INTEGER penalty_id PK
@@ -340,6 +343,7 @@ Read a line as: <strong>left entity (left marker) -- right entity (right marker)
         TEXT paid_on
         TEXT method
         INTEGER received_by_person_id FK
+        TEXT note
     }
     AUDIT_EVENT {
         INTEGER event_id PK
@@ -405,7 +409,7 @@ Read a line as: <strong>left entity (left marker) -- right entity (right marker)
 </tr>
 <tr>
 <td><code>SHARE ||--o{ TURN</code></td>
-<td>A turn points to exactly one (current) share; a share can be on more than one turn only if shares are split, which our data does not do.</td>
+<td>Every turn points to exactly one agreed share and exactly one live share; a share may sit on zero, one or more turns over the history (in our data each share sits on exactly one turn). See R6.</td>
 </tr>
 <tr>
 <td><code>ROUND ||--o| PAYOUT</code></td>
@@ -509,7 +513,7 @@ All 14 relations are in third normal form; the proof and the documented controll
 <td>13</td>
 <td><strong>payout</strong></td>
 <td><code>payout_id</code> PK</td>
-<td><code>round_id</code> FK → round, UK, <code>amount</code>, <code>paid_on</code>, <code>method</code>, <code>received_by_person_id</code> FK → person, <code>note</code></td>
+<td><code>round_id</code> FK → round, UNIQUE, <code>amount</code>, <code>paid_on</code>, <code>method</code>, <code>received_by_person_id</code> FK → person, <code>note</code></td>
 </tr>
 <tr>
 <td>14</td>
@@ -621,9 +625,9 @@ All 14 relations are in third normal form; the proof and the documented controll
 <li><strong>Surrogate keys</strong> (<code>*_id</code>) are stable even when a name changes or a receipt is renumbered, and they keep the foreign keys short. Every surrogate key is backed by a natural candidate key where one exists (phone/national ID for a person, circle name, share number within a circle, receipt number for a payment).</li>
 <li><strong><code>round.turn_id</code> is both UNIQUE and a foreign key</strong>: one round pays one turn, one turn is paid by one round. This is the 1:1 relationship of the schedule.</li>
 <li><strong><code>contribution</code> has two "owners"</strong>: the share (which unit owes) and the membership (who owes). They are different facts -- after a transfer the share is held by Dina but rounds 1-4 are still owed by Hana -- so both are kept, with a trigger that they belong to the same circle.</li>
-<li><strong><code>payment.guarantee_id</code> is nullable</strong>: a normal payment is not covered by any guarantee; a guarantor payment must be covered by a guarantee for the owing membership (enforced by trigger <code>trg_guarantee_payment_valid</code>).</li>
+<li><strong><code>payment.guarantee_id</code> is nullable</strong>: a normal payment is not covered by any guarantee; a guarantor payment must be covered by a guarantee for the owing membership (enforced by trigger <code>trg_guarantee_payment_valid</code>). The check is deliberately one-directional: a <code>cash</code> (or other) payment may also carry a <code>guarantee_id</code>, because a guarantor may pay in cash.</li>
 <li><strong><code>payment.penalty_id</code> is nullable</strong>: when set, the payment settles that posted penalty, and a trigger requires it to belong to the same contribution. Without it a penalty could never be paid off.</li>
-<li><strong><code>payout.round_id</code> is UNIQUE</strong>: a round can be paid out once. <code>received_by_person_id</code> is not derived because the physical receiver can differ from the turn holder; query 11 checks the two agree in our data.</li>
+<li><strong><code>payout.round_id</code> is UNIQUE</strong>: a round can be paid out once. <code>received_by_person_id</code> is stored as the fact on the receipt; <code>trg_payout_valid</code> requires it to be the turn holder at the time the payout is written, and query 11 re-checks the two agree.</li>
 </ul>
 <h3 id="4-referential-actions">4. Referential actions</h3>
 <table>
@@ -1017,7 +1021,7 @@ PAYOUT(circle_name, month_no, due_date, recipient_name, payout_date, payout_amou
 <h4 id="b3-3nf">B.3 -- 3NF</h4>
 <ul>
 <li><code>turn_no → member_name</code> is the <em>agreed</em> holder only until a swap. The live holder is not a base fact: it is the agreed share plus the applied swaps. Storing both <code>agreed_member</code> and <code>current_member</code> would be a transitive/derived dependency. We do store <code>original_share_id</code>, <code>current_share_id</code> (a materialized state) <strong>and</strong> the immutable <code>turn_swap</code> log -- a deliberate pair: the log explains the state, and <code>trg_swap_apply</code> moves the state whenever a swap is logged, so the two cannot drift. Query 3 reconstructs the order from either.</li>
-<li><code>recipient_name</code> depends on the turn, which depends on the swaps at payout time -- another derived value. The payout stores the <em>actual</em> receiver and is checked against the turn (query 11).</li>
+<li><code>recipient_name</code> depends on the turn, which depends on the swaps at payout time -- another derived value. The payout stores the <em>actual</em> receiver, checked against the turn by <code>trg_payout_valid</code> (and again by query 11).</li>
 <li><code>pot_amount = shares × monthly_amount</code> is derivable but is stored per round because the pot is a commitment (the organizer may pay a fixed amount even when collection is short). This is a deliberate, documented redundancy, not an accident.</li>
 <li><code>member_phone</code> moves to <code>person</code>, <code>agreed_by_phone</code> too.</li>
 <li><code>month_no → due_date</code> stays in <code>round</code>; <code>payout</code> is 1:1 with the round, so it gets <code>round_id</code> and no copied date.</li>
@@ -1151,7 +1155,7 @@ payout(payout_id, round_id, amount, paid_on, method, received_by_person_id, note
 <tr>
 <td><code>turn.current_share_id</code> next to the <code>turn_swap</code> log</td>
 <td>live order without replaying 142 swaps</td>
-<td><code>trg_swap_apply</code> exchanges the shares when a swap is logged; <code>trg_turn_share_unique</code> forbids two turns on one share</td>
+<td><code>trg_swap_apply</code> exchanges the shares when a swap is logged; <code>trg_turn_share_unique</code> (+ <code>_upd</code>) forbids two turns on one share</td>
 </tr>
 <tr>
 <td><code>round.pot_amount</code> next to <code>shares × monthly_contribution</code></td>
@@ -1165,7 +1169,7 @@ payout(payout_id, round_id, amount, paid_on, method, received_by_person_id, note
 </tr>
 </tbody>
 </table>
-<p>So the honest summary is: <strong>12 relations are fully in 3NF; <code>share</code> and <code>turn</code> each keep one circle column on purpose</strong>, and every copy above is protected by a trigger instead of a promise. This is why the project says "3NF with documented, trigger-enforced denormalisation" rather than claiming every table is perfectly normalized.</p>
+<p>All 14 relations are in 3NF; 12 are also in BCNF. <code>share</code> and <code>turn</code> are 3NF but not BCNF, because a non-key determines the prime attribute <code>circle_id</code> (part of the candidate keys <code>(circle_id, share_no)</code> and <code>(circle_id, turn_no)</code>); that dependency is checked by triggers.</p>
 <p><strong>Nullable and snapshot attributes, checked.</strong> A data-driven scan of the final database (every pair of non-prime attributes, asking whether one determines the other) found no determinant that contradicts the table above. It did surface three cases worth naming before someone else does:</p>
 <ul>
 <li><code>payment.penalty_id</code> -- <em>when it is not null</em>, <code>trg_penalty_payment_same_contribution</code> requires the penalty to belong to the payment's own contribution. But <code>penalty_id</code> is null for ordinary payments, so it is not a classical FD <code>penalty_id -&gt; contribution_id</code> over the whole relation.</li>

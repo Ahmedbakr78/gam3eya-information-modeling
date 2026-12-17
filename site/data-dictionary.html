@@ -87,7 +87,7 @@
 <li><a href="#13-payout">13. payout</a></li>
 <li><a href="#14-audit_event">14. audit_event</a></li>
 <li><a href="#the-five-views">The five views</a></li>
-<li><a href="#the-27-triggers-grouped">The 27 triggers, grouped</a></li>
+<li><a href="#the-29-triggers-grouped">The 29 triggers, grouped</a></li>
 <li><a href="#cross-relation-invariants">Cross-relation invariants</a></li>
 <li><a href="#naming-conventions">Naming conventions</a></li>
 <li><a href="#deliberate-non-tables">Deliberate non-tables</a></li>
@@ -568,7 +568,7 @@ This is the reference the other documents point to: the story in <a href="model.
 </tr>
 </tbody>
 </table>
-<p><code>UNIQUE (circle_id, turn_no)</code>. <code>trg_turn_circle_match</code> (+<code>_upd</code>) checks both shares are in the circle; <code>trg_turn_share_unique</code> stops two turns pointing at one share; <code>trg_swap_apply</code> does the exchange.</p>
+<p><code>UNIQUE (circle_id, turn_no)</code>. <code>trg_turn_circle_match</code> (+<code>_upd</code>) checks both shares are in the circle; <code>trg_turn_share_unique</code> (+<code>_upd</code>) stops two turns pointing at one share; <code>trg_swap_not_paid</code> refuses a swap of a paid-out turn; <code>trg_swap_apply</code> does the exchange.</p>
 <h3 id="7-turn_swap">7. turn_swap</h3>
 <p>The immutable swap log. A swap is never edited or deleted; a swap back is a new row.</p>
 <table>
@@ -837,7 +837,7 @@ This is the reference the other documents point to: the story in <a href="model.
 <td><code>guarantee_id</code></td>
 <td>INTEGER</td>
 <td>FK -&gt; <code>guarantee</code>, SET NULL</td>
-<td>Required when <code>method = 'guarantor'</code>.</td>
+<td>Required when <code>method = 'guarantor'</code>; other methods may also carry one (a guarantor who pays in cash).</td>
 </tr>
 <tr>
 <td><code>penalty_id</code></td>
@@ -1076,7 +1076,7 @@ This is the reference the other documents point to: the story in <a href="model.
 </tr>
 </tbody>
 </table>
-<h3 id="the-27-triggers-grouped">The 27 triggers, grouped</h3>
+<h3 id="the-29-triggers-grouped">The 29 triggers, grouped</h3>
 <p>Every validation exists twice when the row can be edited: one <code>BEFORE INSERT</code> and one <code>BEFORE UPDATE</code> (<code>_upd</code>). That is the M2 fix.</p>
 <table>
 <thead>
@@ -1124,7 +1124,12 @@ This is the reference the other documents point to: the story in <a href="model.
 </tr>
 <tr>
 <td>Two turns cannot point at one share</td>
-<td><code>trg_turn_share_unique</code></td>
+<td><code>trg_turn_share_unique</code>, <code>_upd</code></td>
+<td>2</td>
+</tr>
+<tr>
+<td>A paid-out turn cannot be swapped</td>
+<td><code>trg_swap_not_paid</code></td>
 <td>1</td>
 </tr>
 <tr>
@@ -1170,7 +1175,7 @@ This is the reference the other documents point to: the story in <a href="model.
 <tr>
 <td></td>
 <td><strong>total</strong></td>
-<td><strong>27</strong></td>
+<td><strong>29</strong></td>
 </tr>
 </tbody>
 </table>
@@ -1251,7 +1256,7 @@ This is the reference the other documents point to: the story in <a href="model.
 <p>The columns above were read from the built database:</p>
 <pre><code class="language-bash">sqlite3 gam3eya.db &quot;PRAGMA table_info(payment);&quot;     # columns, types, defaults, keys
 sqlite3 gam3eya.db &quot;.schema payment&quot;                  # the full DDL with checks and FKs
-grep -c '^CREATE TRIGGER' sql/01_schema.sql           # 27
+grep -c '^CREATE TRIGGER' sql/01_schema.sql           # 29
 </code></pre>
 <p><code>sql/outputs/schema.sql</code> is the schema of the last build, and <code>sql/outputs/row_counts.txt</code> is where the row counts come from.</p></article></div>
   </main>

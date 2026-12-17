@@ -318,41 +318,59 @@ A person may organize zero, one or more circles.</p>
 A circle must have one or more memberships (a circle with no members cannot run), and each membership belongs to exactly one circle.
 A person may have zero, one or more memberships (in different circles), and each membership belongs to exactly one person.</p>
 <p><strong>R3. Membership -- Share (held by).</strong>
-A membership may hold zero, one or more shares (zero after transferring the last one), while every share is held by exactly one membership at any moment.</p>
+A membership may hold zero, one or more shares (zero after transferring the last one).
+Every share is held by exactly one membership at any moment.</p>
 <p><strong>R4. Share -- Share transfer -- Membership.</strong>
-A share may have zero, one or more transfers, and each transfer moves exactly one share; a membership may be the sender or receiver in zero, one or more transfers, and each transfer has exactly one sender and exactly one receiver.</p>
+A share may have zero, one or more transfers, and a membership may be the sender or the receiver in zero, one or more transfers.
+Each transfer moves exactly one share and has exactly one sending membership and exactly one receiving membership.</p>
 <p><strong>R5. Circle -- Turn.</strong>
-A circle must have one or more turns (12 in our sample), and every turn belongs to exactly one circle.</p>
+A circle must have one or more turns (12 in our sample).
+Every turn belongs to exactly one circle.</p>
 <p><strong>R6. Turn -- Share (agreed and live).</strong>
-Every turn must point to exactly one agreed share and exactly one live share, and a share may sit on zero, one or more turns over the history (in our data each share sits on exactly one turn). The two pointers may differ after a swap.</p>
+Every turn must point to exactly one agreed share and exactly one live share (the two may differ after a swap).
+A share may sit on zero, one or more turns over the history (in our data each share sits on exactly one turn).</p>
 <p><strong>R7. Turn -- Turn swap -- Turn.</strong>
-A turn may be involved in zero, one or more swaps, and every swap involves exactly two turns; the two turns of a swap must be different and must belong to the same circle.</p>
+A turn may be involved in zero, one or more swaps.
+Every swap involves exactly two turns, which must be different, must belong to the same circle and must not have been paid out yet.</p>
 <p><strong>R8. Circle -- Round.</strong>
-A circle must have one or more rounds (12 in our sample), and every round belongs to exactly one circle.</p>
+A circle must have one or more rounds (12 in our sample).
+Every round belongs to exactly one circle.</p>
 <p><strong>R9. Round -- Turn.</strong>
-Every round must be scheduled for exactly one turn, and every turn has at most one round in the cycle (exactly one once the schedule is complete); <code>round.turn_id</code> is UNIQUE.</p>
+Every round must be scheduled for exactly one turn.
+Every turn has at most one round in the cycle (exactly one once the schedule is complete); <code>round.turn_id</code> is UNIQUE.</p>
 <p><strong>R10. Round -- Contribution.</strong>
-A round must collect one or more contributions (one per share), and every contribution belongs to exactly one round.</p>
+A round must collect one or more contributions (one per share).
+Every contribution belongs to exactly one round.</p>
 <p><strong>R11. Share -- Contribution.</strong>
-A share must owe one or more contributions over the life of the circle, and every contribution is owed by exactly one share; a share owes at most one contribution per round (<code>UNIQUE (round_id, share_id)</code>).</p>
+A share must owe one or more contributions over the life of the circle, at most one per round (<code>UNIQUE (round_id, share_id)</code>).
+Every contribution is owed by exactly one share.</p>
 <p><strong>R12. Membership -- Contribution (responsible for).</strong>
-A membership may be responsible for zero, one or more contributions, and every contribution is the responsibility of exactly one membership -- the one registered when the round opened.</p>
+A membership may be responsible for zero, one or more contributions.
+Every contribution is the responsibility of exactly one membership -- the one registered when the round opened.</p>
 <p><strong>R13. Membership -- Guarantee -- Person.</strong>
-A membership may be backed by zero, one or more guarantees over time, and every guarantee backs exactly one membership; a person may guarantee zero, one or more memberships, and every guarantee has exactly one guarantor.</p>
+A membership may be backed by zero, one or more guarantees over time, and a person may give zero, one or more guarantees.
+Every guarantee backs exactly one membership and has exactly one guarantor.</p>
 <p><strong>R14. Contribution -- Payment.</strong>
-A contribution may be settled by zero, one or more payments, and every payment settles exactly one contribution.</p>
+A contribution may be settled by zero, one or more payments.
+Every payment settles exactly one contribution.</p>
 <p><strong>R15. Person -- Payment (payer).</strong>
-A person may pay zero, one or more payments (as member or as guarantor), and every payment has exactly one payer.</p>
+A person may pay zero, one or more payments (as member or as guarantor).
+Every payment has exactly one payer.</p>
 <p><strong>R16. Guarantee -- Payment (covered under).</strong>
-A guarantee may cover zero, one or more payments, and a payment may optionally be covered by at most one guarantee; if it is, that guarantee must back the owing membership.</p>
+A guarantee may cover zero, one or more payments.
+A payment may be covered by at most one guarantee (required when the method is <code>guarantor</code>, optional for other methods, e.g. a guarantor paying in cash); if it is, that guarantee must back the owing membership.</p>
 <p><strong>R17. Contribution -- Penalty.</strong>
-A contribution may be charged zero, one or more penalties, and every penalty is charged on exactly one contribution.</p>
+A contribution may be charged zero, one or more penalties.
+Every penalty is charged on exactly one contribution.</p>
 <p><strong>R18. Round -- Payout.</strong>
-A round may have zero or one payout (a future round has none yet), and every payout belongs to exactly one round.</p>
+A round may have zero or one payout (a future round has none yet).
+Every payout belongs to exactly one round.</p>
 <p><strong>R19. Person -- Payout (received by).</strong>
-A person may receive zero, one or more payouts, and every payout is received by exactly one person.</p>
+A person may receive zero, one or more payouts.
+Every payout is received by exactly one person.</p>
 <p><strong>R20. Person -- Audit event (actor).</strong>
-A person may perform zero, one or more audited actions, and every audit event is performed by exactly one person.</p>
+A person may perform zero, one or more audited actions.
+Every audit event is performed by exactly one person.</p>
 <h3 id="7-design-decisions-and-the-alternatives-we-rejected">7. Design decisions and the alternatives we rejected</h3>
 <table>
 <thead>
@@ -416,7 +434,7 @@ A person may perform zero, one or more audited actions, and every audit event is
 <td>D9</td>
 <td><strong><code>payout.received_by_person_id</code> recorded explicitly.</strong></td>
 <td>Derive the receiver from the round's turn.</td>
-<td>The money may be physically collected by someone else (a spouse, a guarantor). The stored receiver is checked against the turn holder by query 11.</td>
+<td>The receipt names who took the money. <code>trg_payout_valid</code> rejects a receiver who is not the turn holder, and query 11 re-checks it over the whole book.</td>
 </tr>
 <tr>
 <td>D10</td>
@@ -508,7 +526,7 @@ A person may perform zero, one or more audited actions, and every audit event is
 <tr>
 <td>Penalty owed after contribution fully paid</td>
 <td>Penalty is separate from principal</td>
-<td>Query 2 (Khaled: 30 EGP)</td>
+<td>Query 2 (Khaled: 640 EGP in penalties)</td>
 </tr>
 </tbody>
 </table>
