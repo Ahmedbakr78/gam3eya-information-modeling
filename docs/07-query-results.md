@@ -1,16 +1,16 @@
 # Query Results -- what the database proves
 
-> Full SQL: [`sql/04_queries.sql`](../sql/04_queries.sql) · Complete saved output, labelled by query (20,943 lines): [`sql/outputs/queries_output.txt`](../sql/outputs/queries_output.txt)
+> Full SQL: [`sql/04_queries.sql`](../sql/04_queries.sql) · Complete saved output, labelled by query (20,900 lines): [`sql/outputs/queries_output.txt`](../sql/outputs/queries_output.txt)
 > Reporting date: **2026-12-09** (the `:as_of` parameter). Sample book: **102,459 rows, 422 circles, 2,010 people, 3,800 shares**.
 
 ## 1. The twelve queries at a glance
 
 | # | Query | Required? | What it answers | Headline from the book |
 |---|-------|-----------|-----------------|------------------------|
-| Q1 | Pot received but not fully paid | **yes** | Which members took money and still owe? | **3,195 member-circle pairs**, **2,700,350 EGP** still owed by pot receivers; Zeinab Amr Naguib and Nourhan Rizk top it at 7,390 and 7,200 |
+| Q1 | Pot received but not fully paid | **yes** | Which members took money and still owe? | **3,195 member-circle pairs**, **2,696,715 EGP** still owed by pot receivers; Zeinab Amr Naguib and Nourhan Rizk top it at 7,390 and 7,200 |
 | Q2 | Total owed per member per circle | **yes** | The full balance sheet. | 3,878 memberships; **2,767,005 EGP** outstanding in total; Karim still owes 2,370 in circle 1 |
 | Q3 | Turn order after all swaps | **yes** | Who goes when now, vs the agreed order? | 142 swaps in the book; in circle 1 Tarek goes 2nd and Mona 9th |
-| Q4 | Late payments per member | **yes** | Who pays late and who is overdue? | **3,391 member-circle rows** (1,864 people) with late/overdue items: 5,753 late payments + 2,171 currently overdue; Khaled is still 4 late + 2 overdue |
+| Q4 | Late payments per member | **yes** | Who pays late and who is overdue? | **3,389 member-circle rows** (1,865 people) with late/overdue items: 5,753 late payments + 2,171 currently overdue; Khaled is still 4 late + 2 overdue |
 | Q5 | Is the pot funded? | extra | Did collection cover the pot each month? | In circle 1, rounds 4, 6, 7 and 8 were short: the organizer covered **5,100 EGP** |
 | Q6 | Guarantor exposure | extra | Who guarantees whom and what is it worth? | 144 guarantees; guarantors already paid 32,600 EGP; Sanaa's called guarantee still exposes 880 |
 | Q7 | Dropout / replacement trail | extra | What did the leaver keep and the replacement take? | 105 transfers; in circle 1 Hana kept 4 rounds of arrears and Dina took 5 future rounds |
@@ -22,7 +22,7 @@
 
 ## 2. What we learn from the answers
 
-1. **Receiving the pot is not the same as being square.** 3,195 member-circle pairs took a pot and still owe 2,700,350 EGP in total. Tarek (circle 1) is the example the documents follow: pot in round 2, still 3,090 short after round 9.
+1. **Receiving the pot is not the same as being square.** 3,195 member-circle pairs took a pot and still owe 2,696,715 EGP in total. Tarek (circle 1) is the example the documents follow: pot in round 2, still 3,090 short after round 9.
 2. **Organizers silently finance their circles.** In the four already-paid rounds of circle 1 the collection was below the 12,000 pot, and the organizer paid the difference: 5,100 EGP. Round 9 is currently 8,000 short. A fair book must make this visible.
 3. **The same person can be late in two different ways.** Khaled has 4 rounds paid late and 2 still overdue. A single "late" count hides the difference between *was late* and *is late*.
 4. **Guarantees work but leave exposure.** Guarantors have paid 32,600 EGP across the book; Sanaa's guarantee for Hana was called and Hana still owes 880.
@@ -31,7 +31,7 @@
 
 ## 3. Excerpts from the saved output
 
-Penalties count towards what a member owes: 1,546 of the 3,195 Q1 rows owe only penalties (their contributions are fully paid), and only one seeded payment settles a penalty.
+Penalties count towards what a member owes: 1,545 of the 3,195 Q1 rows owe only penalties (their contributions are fully paid), and only one seeded payment settles a penalty.
 
 **Q1 -- pot received but still owing (top rows of 3,195):**
 

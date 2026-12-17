@@ -16,7 +16,7 @@
   <a href="sql/04_queries.sql"><img alt="12 proof queries" src="https://img.shields.io/badge/proof_queries-12-b7791f"></a>
   <a href="site/app.html"><img alt="11 app views" src="https://img.shields.io/badge/app_views-11-0e7c6b"></a>
   <a href="site/app.html"><img alt="68 app features" src="https://img.shields.io/badge/features-68-0e7c6b"></a>
-  <a href="tools/test_constraints.sh"><img alt="57 constraint checks" src="https://img.shields.io/badge/constraint_checks-57-b7791f"></a>
+  <a href="tools/test_constraints.sh"><img alt="59 constraint checks" src="https://img.shields.io/badge/constraint_checks-59-b7791f"></a>
   <a href="sql/outputs/row_counts.txt"><img alt="102,459 seeded rows" src="https://img.shields.io/badge/seeded_rows-102459-6b7280"></a>
   <a href="site/app.html"><img alt="Runs offline" src="https://img.shields.io/badge/runs-offline-0e7c6b"></a>
   <a href="LICENSE"><img alt="AGPL-3.0 License" src="https://img.shields.io/badge/license-AGPL--3.0-0e7c6b"></a>
@@ -272,13 +272,13 @@ Every number below is reproducible from this repository -- counts from `sql/outp
 | Integrity triggers | 29 |
 | Proof queries | 12 (4 required + 8 extra) |
 | Integrity checks | 10, all returning 0 |
-| Constraint attacks rejected | 57 of 57 |
+| Constraint checks passing | 59 of 59 |
 | App views | 11 |
 | Built website pages | 12 |
 | Database file | 8.0 MB |
 | Browser SQL bundle (`app-sql.js`) | 6.6 MB |
 | SQLite WebAssembly engine | 1.0 MB |
-| Saved query log | 20,902 lines / 2.8 MB |
+| Saved query log | 20,900 lines / 2.8 MB |
 | Rebuild command | `./tools/run_all.sh` (a few seconds; not a benchmark) |
 
 What matters is the shape: 100,000 rows are small enough for SQLite in a tab and large enough that the full scans in the views are real.
@@ -620,10 +620,10 @@ flowchart LR
 
 | # | Question | Required | Headline answer |
 |---|----------|----------|-----------------|
-| 1 | Members who received the pot but have not fully paid | **yes** | 3,195 member-circle pairs, 2,700,350 EGP still owed by pot receivers |
+| 1 | Members who received the pot but have not fully paid | **yes** | 3,195 member-circle pairs, 2,696,715 EGP still owed by pot receivers |
 | 2 | Total owed by each member in each circle | **yes** | 3,878 memberships, including zero balances and penalty-only debts |
 | 3 | Turn order after all swaps | **yes** | 142 swaps in the book; in circle 1 Tarek goes 2nd and Mona 9th |
-| 4 | Late payments per member | **yes** | 3,391 member-circle rows late/overdue; Khaled still 4 late + 2 overdue |
+| 4 | Late payments per member | **yes** | 3,389 member-circle rows late/overdue; Khaled still 4 late + 2 overdue |
 | 5 | Is each round's pot funded? | extra | Rounds 4, 6, 7, 8 short by 5,100 EGP in total |
 | 6 | Guarantor exposure | extra | 144 guarantees, 32,600 EGP already covered |
 | 7 | Dropout / replacement trail | extra | 105 transfers; Hana kept 4 rounds, Dina took 5 |
@@ -905,7 +905,7 @@ Or with `make`:
 | `make app-data` | Refresh the app's exported rows from the database |
 | `make serve` | Serve the website at `http://localhost:8000` |
 | `make check` | Verify links and anchors in the built site and docs |
-| `make test` | Try 57 bad writes against a disposable copy; all must be rejected |
+| `make test` | Run 59 checks against a disposable copy; every bad write must be rejected |
 | `make all` | `make db` + `make site` |
 | `make clean` | Remove the local database artifacts |
 
@@ -966,7 +966,7 @@ python3 tools/build_site.py       # rebuild the website from the docs
 │   ├── export_app_sql.py
 │   ├── build_site.py
 │   ├── check_links.py
-│   ├── test_constraints.sh      # 57 bad writes that must be rejected
+│   ├── test_constraints.sh      # 59 checks: bad writes rejected, valid ones accepted
 │   ├── test_trigger_coverage.sh # mutation test: every trigger is exercised
 │   └── run_all.sh
 └── site/
@@ -1006,7 +1006,7 @@ Every relation, every column, its type, constraints, triggers and owner service 
 
 - **5 views** derive the numbers instead of storing them: `v_contribution_balance`, `v_member_circle_balance`, `v_turn_order`, `v_pot_round`, `v_guarantee_exposure`.
 - **29 triggers** enforce what CHECKs cannot: date validity, cross-circle consistency, payout = pot and receiver, guarantee period covering payments, penalty posting and waivers, swap side effects, audit trail.
-- **57 constraint attacks** in [`tools/test_constraints.sh`](tools/test_constraints.sh) try to break those rules and must all fail; `swap_stage` is an internal trigger buffer, not a 15th relation.
+- **59 constraint checks** in [`tools/test_constraints.sh`](tools/test_constraints.sh) try to break those rules (every bad write must fail) and check the seed's chronology; `swap_stage` is an internal trigger buffer, not a 15th relation.
 - **10 integrity checks** in Query 11 return 0 violations on the seeded book.
 
 ## Documentation index
@@ -1046,7 +1046,7 @@ $ SELECT COUNT(*) FROM integrity checks; -- all ten checks return 0
 
 - **Referential integrity** -- `PRAGMA foreign_key_check` is empty after the full seed.
 - **Business integrity** -- ten cross-checks in query 11 (payout receiver vs turn holder, share/round circle, overpayment, duplicate share numbers, cross-circle membership, duplicate payout, two turns on one share, penalty from another contribution, transfer to a dropped member, self-guarantee): all zero.
-- **Constraint tests** -- `./tools/test_constraints.sh` tries 57 bad writes on a disposable copy (negative amounts, impossible dates, duplicate keys, cross-circle rows, stale transfer holder, uncovered guarantee payment); all are rejected, and the valid transfer and waiver are accepted.
+- **Constraint tests** -- `./tools/test_constraints.sh` runs 59 checks on a disposable copy (negative amounts, impossible dates, duplicate keys, cross-circle rows, stale transfer holder, uncovered guarantee payment); all are rejected, and the valid transfer and waiver are accepted.
 - **Trigger coverage** -- `./tools/test_trigger_coverage.sh` drops each of the 29 triggers in turn; every drop makes the suite fail, so no trigger is untested.
 - **Browser checks** -- every page and app view loads with no console errors; Mermaid diagrams render on the pages that contain them (system design, architecture, database, data dictionary, story); tables scroll inside their own box on narrow screens; the app tabs, payment form, automatic penalty, turn swap, waiver and settings were exercised in a real browser.
 - **Reproducibility** -- `tools/run_all.sh` rebuilds the database from nothing and regenerates every saved output.
@@ -1130,7 +1130,7 @@ The whole component set is small: header, chips, buttons, panels, KPI cards, dat
 | Database file (schema + 102,459 seed rows + 5 views) | 8.0 MB |
 | Browser SQL bundle (`app-sql.js`) | 6.6 MB |
 | SQLite engine (WebAssembly, inlined) | 1.0 MB |
-| Saved query log | 20,902 lines / 2.8 MB |
+| Saved query log | 20,900 lines / 2.8 MB |
 | Proof queries | 12 (4 required + 8 extra) |
 
 Where the performance comes from:
@@ -1186,7 +1186,7 @@ Versioning follows [Semantic Versioning](https://semver.org/), and the history f
 
 | Version | Date | Summary |
 |---------|------|---------|
-| **v1.8.1** | 2026-12-17 | Readiness release: paid-out turns cannot be swapped and two turns cannot share one share (29 triggers), 57 constraint checks with mutation coverage, relationships as two sentences, documentation fixes |
+| **v1.8.1** | 2026-12-17 | Readiness release: paid-out turns cannot be swapped and two turns cannot share one share (29 triggers), 59 constraint checks with mutation coverage, relationships as two sentences, documentation fixes |
 | **v1.8.0** | 2026-12-15 | Power edition: 11 views and 68 features -- read-only SQL console with eight samples and CSV export, undo the last change, call and release guarantees, clean white light mode and refined dark mode, seven accents, three presets, large text, square corners, privacy mode, compact sidebar, silent reload, diagnostics, feature search, redesigned mobile pill tabs and wrapped toolbars. Plus the bonus system design (6 services, 4 patterns, 8 pages), the full data dictionary, the Circle 1 story, 13 logged problems, fixed Mermaid rendering and corrected query Q8. |
 | **v1.7.0** | 2026-12-13 | Ten-view edition: activity log, in-app feature inventory, proof SQL viewer, integrity checks, more controls and filters, a mobile tab strip and silent rendering. The date CHECKs are hardened, the query log is labelled and the documentation numbers are audited against the data. |
 | **v1.6.0** | 2026-12-10 | Hundred-thousand-row edition: the sample book grows to 100,327 rows across 422 circles, names stay realistic, and the live dashboard gains cash-flow, arrears-ageing, collection-quality and database-snapshot diagrams. |

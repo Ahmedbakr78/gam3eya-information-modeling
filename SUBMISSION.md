@@ -53,10 +53,10 @@ A gam'eya is a rotating savings circle: twelve people pay 1,000 EGP a month and 
 
 | # | Question | Headline answer on the sample data |
 |---|---|---|
-| Q1 | Members who received the pot but have not fully paid | 3,195 member-circle pairs, 2,700,350 EGP still owed |
+| Q1 | Members who received the pot but have not fully paid | 3,195 member-circle pairs, 2,696,715 EGP still owed |
 | Q2 | Total owed by each member in each circle | 3,878 memberships, including zero and penalty-only balances |
 | Q3 | Turn order after all swaps | 142 swaps; in circle 1, Tarek goes 2nd and Mona 9th |
-| Q4 | Late payments per member | 3,391 member-circle rows late or overdue |
+| Q4 | Late payments per member | 3,389 member-circle rows late or overdue |
 
 ## How to reproduce
 
@@ -73,7 +73,7 @@ Then open `site/index.html`, or `site/app.html` for the ledger.
 
 ## Verification summary
 
-- `./tools/test_constraints.sh`: **57 passed, 0 failed** -- bad writes are rejected, valid ones accepted.
+- `./tools/test_constraints.sh`: **59 passed, 0 failed** -- bad writes are rejected, valid ones accepted.
 - Query 11 integrity checks: **10 of 10 return 0**.
 - `PRAGMA foreign_key_check`: **empty**.
 - The seed generator is deterministic: re-running it reproduces `02_seed.sql` byte for byte.
