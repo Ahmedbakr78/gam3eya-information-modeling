@@ -142,6 +142,55 @@ Two architectural and two object-oriented patterns, each solving a problem in th
 
 ```mermaid
 classDiagram
+    class MemberWeb
+    class MemberMobile
+    class OrganizerAdmin
+    class ApiGateway {
+      +handle(request)
+      -authenticate(jwt)
+      -rateLimit(key)
+      -route(path)
+    }
+    class CircleRoute
+    class PaymentsRoute
+    MemberWeb --> ApiGateway
+    MemberMobile --> ApiGateway
+    OrganizerAdmin --> ApiGateway
+    ApiGateway --> CircleRoute
+    ApiGateway --> PaymentsRoute
+```
+
+```mermaid
+classDiagram
+    class PaymentService {
+      +record(cmd)
+    }
+    class OutboxRelay {
+      +publishPending()
+    }
+    class Broker
+    class AuditListener {
+      +onPaymentRecorded(e)
+    }
+    class GuaranteeListener {
+      +onPaymentRecorded(e)
+    }
+    class NotificationListener {
+      +onPaymentRecorded(e)
+    }
+    PaymentService --> OutboxRelay
+    OutboxRelay --> Broker
+    Broker --> AuditListener
+    Broker --> GuaranteeListener
+    Broker --> NotificationListener
+```
+
+</div>
+
+<div class="pair" markdown="1">
+
+```mermaid
+classDiagram
     class Round {
       +open()
       +collect()
