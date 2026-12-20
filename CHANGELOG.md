@@ -3,6 +3,15 @@
 All notable changes to this project are documented here.
 Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versioning on [SemVer](https://semver.org/).
 
+## [Unreleased]
+
+### Fixed
+
+- Query 10 Part B counted overdue contributions whose penalty was already posted when the round closed, so the same 300 EGP showed as posted and again as accruing. It now skips contributions that already carry a penalty (38 rows instead of 2,171); the saved log is 18,767 lines / 2.6 MB. P6 records the follow-up.
+- Seed data: `person.joined_on` is no longer later than the person's first activity in the book (1,500 memberships started before it), and circle 1's rounds 4 and 7 now close on the day the guarantor settled their last late contribution, not before it. No query result or row count changes.
+- The home-page mock showed old balances for Khaled (2,340) and Youssef (2,300); they are 2,520 and 2,600.
+- The bonus submission PDF now has a class diagram for every pattern (API Gateway and Publish–Subscribe were missing); still 6 of 8 pages.
+
 ## [1.8.1] - 2026-12-17
 
 Readiness release: two more integrity triggers (29 in total), 59 constraint checks with mutation coverage, and documentation brought in line with the schema.
