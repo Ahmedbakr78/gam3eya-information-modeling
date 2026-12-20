@@ -302,7 +302,7 @@ sequenceDiagram
     G->>G: verify JWT (JWKS cache), role, rate limit
     G->>P: RecordPayment(command)
     P->>D: read contribution + membership copy
-    P->>P: authorize payer, compute penalty = policy.lateFee(daysLate)
+    P->>P: authorize payer, compute penalty = policy.penalty(daysLate, amountDue, circle)
     P->>PSP: charge(wallet, 1000 EGP, Idempotency-Key)
     PSP-->>P: approved (provider reference)
     P->>D: BEGIN

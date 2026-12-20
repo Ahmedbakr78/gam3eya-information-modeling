@@ -13,6 +13,7 @@ Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versio
 - The bonus submission PDF now has a class diagram for every pattern (API Gateway and Publish–Subscribe were missing); still 6 of 8 pages.
 - Ledger app: the Proofs check "payment exceeds amount due" now counts unwaived penalties (the fresh sample showed a false "needs attention"), and the Dashboard payout count is for the selected circle (8 for circle 1, not 3,776 across all circles).
 - Query 11 and the app's payout-receiver check accept a receiver who transferred the share after the pot was paid.
+- The payment sequence diagrams call `PenaltyPolicy.penalty(...)`, the name in the Strategy class diagram (they said `lateFee`).
 - The bonus submission PDF keeps the "Architecture diagram" and "The critical flow" headings on the same page as their diagrams.
 
 ## [1.8.1] - 2026-12-17

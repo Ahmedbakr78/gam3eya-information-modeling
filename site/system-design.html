@@ -505,7 +505,7 @@ GROUP BY m.circle_id, p.person_id;
     G-&gt;&gt;G: verify JWT (JWKS cache), role, rate limit
     G-&gt;&gt;P: RecordPayment(command)
     P-&gt;&gt;D: read contribution + membership copy
-    P-&gt;&gt;P: authorize payer, compute penalty = policy.lateFee(daysLate)
+    P-&gt;&gt;P: authorize payer, compute penalty = policy.penalty(daysLate, amountDue, circle)
     P-&gt;&gt;PSP: charge(wallet, 1000 EGP, Idempotency-Key)
     PSP--&gt;&gt;P: approved (provider reference)
     P-&gt;&gt;D: BEGIN
