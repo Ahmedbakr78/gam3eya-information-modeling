@@ -270,6 +270,11 @@ JOIN turn  t ON t.turn_id = r.turn_id
 JOIN share s ON s.share_id = t.current_share_id
 JOIN membership m ON m.membership_id = s.current_membership_id
 WHERE m.person_id <> po.received_by_person_id
+  -- a share may change hands after its pot was paid: the earlier holder is right
+  AND NOT EXISTS (SELECT 1 FROM share_transfer st
+                  JOIN membership old ON old.membership_id = st.from_membership_id
+                  WHERE st.share_id = s.share_id AND st.transferred_on >= po.paid_on
+                    AND old.person_id = po.received_by_person_id)
 UNION ALL
 SELECT 'contribution share and round in different circles', COUNT(*)
 FROM contribution co JOIN round r ON r.round_id = co.round_id
