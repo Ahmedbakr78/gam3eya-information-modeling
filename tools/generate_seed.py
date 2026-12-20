@@ -84,6 +84,7 @@ persons = [
     (14, "Mahmoud Aly", "01000000014", "28602021400144", "mahmoud@example.com", "2025-01-20"),
     (15, "Layla Kamal", "01000000015", "28503031500155", "layla@example.com", "2025-02-14"),
 ]
+_person_block_1 = len(lines)  # rewritten at the end (see _first_seen)
 insert("person",
        ["person_id", "full_name", "phone", "national_id", "email", "joined_on"],
        persons)
@@ -804,6 +805,7 @@ for ci_idx, (cname, monthly, n_shares, start, late_rate) in enumerate(PLANS, sta
         _next_payout += 1
 
 # --- emit chapter 2 -----------------------------------------------------------
+_person_block_2 = len(lines)  # rewritten at the end (see _first_seen)
 insert("person",
        ["person_id", "full_name", "phone", "national_id", "email", "joined_on"],
        ext_persons)
@@ -859,12 +861,58 @@ insert("audit_event",
        ["event_id", "happened_at", "actor_person_id", "action", "entity", "entity_id", "details"],
        ext_audits)
 
+# A round stops collecting only after its last payment: a guarantor who
+# settles a late contribution keeps the round open until that day.
+_round_of = {c[0]: c[1] for c in contributions}
+_last_paid = {}
+for _p in payments:
+    _r = _round_of[_p[1]]
+    _last_paid[_r] = max(_last_paid.get(_r, _p[3]), _p[3])
+closed_rounds = [(r, max(d, _last_paid.get(r, d))) for r, d in closed_rounds]
+
 A("-- Close the finished rounds last: trg_round_close_penalties then posts one")
 A("-- penalty for every member who still owed when the round closed.")
 for _rid, _closed in closed_rounds + ext_closed_rounds:
     A("UPDATE round SET status = 'closed', closed_on = '%s' WHERE round_id = %d;"
       % (_closed, _rid))
 A("")
+
+# A person enters the book no later than the first thing they do in it
+# (join or organize a circle, guarantee, pay, collect a pot, agree a swap or
+# a transfer), so person.joined_on never comes after their own activity.
+_first_seen = {}
+
+
+def _seen(person, day):
+    if day < _first_seen.get(person, "9999-12-31"):
+        _first_seen[person] = day
+
+
+for _m in memberships + ext_memberships:
+    _seen(_m[2], _m[3])
+for _c in circles + ext_circles:
+    _seen(_c[6], _c[4])
+for _g in guarantees + ext_guarantees:
+    _seen(_g[1], _g[3])
+for _p in payments + ext_payments + payouts + ext_payouts:
+    _seen(_p[5], _p[3])
+for _s in swaps + ext_swaps:
+    _seen(_s[5], _s[3])
+for _t in ext_transfers:
+    _seen(_t[6], _t[4])
+for _a in audit + ext_audits:
+    _seen(_a[2], _a[1][:10])
+
+
+def _rejoin(start, rows):
+    fixed = [r[:5] + (min(r[5], _first_seen.get(r[0], r[5])),) for r in rows]
+    for i, row in enumerate(fixed):
+        sep = ";" if i == len(fixed) - 1 else ","
+        lines[start + 1 + i] = "    (" + ", ".join(q(v) for v in row) + ")" + sep
+
+
+_rejoin(_person_block_1, persons)
+_rejoin(_person_block_2, ext_persons)
 
 A("-- Done: the teaching story plus the generated wider book.")
 A("-- Counts are in sql/outputs/row_counts.txt after the build.")
