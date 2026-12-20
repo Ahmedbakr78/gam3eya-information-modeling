@@ -121,7 +121,7 @@ One round pays exactly one turn and one turn is paid exactly once, so it is a 1:
 <p><strong>C5. What is the organizer's role in the schema?</strong>
 <code>circle.organizer_id</code> is a foreign key to <code>person</code>. Being an organizer is a role, not a separate entity -- the same person can organize one circle and be a member of another.</p>
 <p><strong>C6. How do you write cardinality in words?</strong>
-Two sentences per relationship: "A circle must have one or more rounds; a round belongs to exactly one circle." All 20 are in <a href="model.html">solution document §6</a>.</p>
+Two sentences per relationship: "A circle must have one or more rounds; a round belongs to exactly one circle." All 24 (R1–R24) are in <a href="model.html">solution document §6</a>.</p>
 <h3 id="d-normalization">D. Normalization</h3>
 <p><strong>D1. What was your unnormalized form?</strong>
 The notebook page: a circle record with a repeating member block, and inside it a repeating month block, plus turn-order lists and swap lists. → <a href="database.html">normalization §A</a></p>

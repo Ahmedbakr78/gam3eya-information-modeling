@@ -60,7 +60,7 @@ One round pays exactly one turn and one turn is paid exactly once, so it is a 1:
 `circle.organizer_id` is a foreign key to `person`. Being an organizer is a role, not a separate entity -- the same person can organize one circle and be a member of another.
 
 **C6. How do you write cardinality in words?**
-Two sentences per relationship: "A circle must have one or more rounds; a round belongs to exactly one circle." All 20 are in [solution document §6](01-solution-document.md).
+Two sentences per relationship: "A circle must have one or more rounds; a round belongs to exactly one circle." All 24 (R1–R24) are in [solution document §6](01-solution-document.md).
 
 ## D. Normalization
 

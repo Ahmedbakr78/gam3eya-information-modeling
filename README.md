@@ -250,7 +250,7 @@ Every number below is reproducible from this repository -- counts from `sql/outp
 | Measure | Value |
 |---------|------:|
 | Relations (tables) | 14 |
-| Relationships described in words | 20 |
+| Relationships described in words | 24 |
 | Seed rows | 102,459 |
 | People | 2,010 |
 | Circles | 422 |
