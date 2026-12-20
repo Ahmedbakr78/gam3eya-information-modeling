@@ -43,6 +43,8 @@ tr { break-inside: avoid; }
 @page wide { size: A4 landscape; margin: 10mm; }
 .mermaid.wide { page: wide; }
 .mermaid.wide svg { width: 100% !important; max-height: 186mm; }
+.lead { page: wide; }
+.lead .mermaid.wide svg { max-height: 168mm; }
 .pair { display: flex; gap: 10px; align-items: center; break-inside: avoid; }
 .pair .mermaid { flex: 1; min-width: 0; }
 .pair .mermaid svg { max-height: 82mm; }
@@ -55,6 +57,10 @@ def main():
                   r'<pre class="mermaid">\1</pre>', html, flags=re.S)
     # The two wide diagrams get a landscape page each so their labels stay readable.
     html = re.sub(r'<pre class="mermaid">(?=flowchart|sequenceDiagram)', '<pre class="mermaid wide">', html)
+    # A heading and its lead-in move to the landscape page with their diagram,
+    # so neither is left alone at the foot of the page before.
+    html = re.sub(r'(<h2>[^\n]*</h2>\s*<p>(?:(?!</p>).)*</p>\s*<pre class="mermaid wide">(?:(?!</pre>).)*</pre>)',
+                  r'<div class="lead">\1</div>', html, flags=re.S)
     html = re.sub(r'href="(\d\d-[^"]+)"', rf'href="{REPO}\1"', html)
     doc = f"""<!doctype html><html lang="en"><meta charset="utf-8">
 <title>Gam'eya: System Design Document</title><style>{CSS}</style>
