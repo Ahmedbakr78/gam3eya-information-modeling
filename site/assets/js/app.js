@@ -618,7 +618,8 @@
     var currentPaid = currentContribs.filter(function (x) { return (D.balances.get(x.contribution_id) || { paid: 0 }).paid > 0; }).length;
     var currentCollected = sum(currentContribs, function (x) { return (D.balances.get(x.contribution_id) || { paid: 0 }).paid; });
     var outstanding = sum(mems, function (m) { var b = D.memberBalance.get(m.membership_id); return b ? b.outstanding : 0; });
-    var potPaid = sum(state.payout.filter(function (p) { var r = D.idx.round.get(p.round_id); return r && r.circle_id === c.circle_id; }), function (p) { return p.amount; });
+    var circlePayouts = state.payout.filter(function (p) { var r = D.idx.round.get(p.round_id); return r && r.circle_id === c.circle_id; });
+    var potPaid = sum(circlePayouts, function (p) { return p.amount; });
     var closed = rounds.filter(function (r) { return r.status === 'closed'; });
     // M5: penalty money is not contribution money -- cap each contribution at
     // what it owed so a penalty can never make a round look funded.
@@ -654,7 +655,7 @@
       kpi('Pot per round', money(c.monthly_contribution * shares.length), 'fixed commitment', '', 'coins') +
       kpi('Collected this round', money(currentCollected), current ? 'round ' + current.round_no + ' · ' + currentPaid + '/' + currentContribs.length + ' paid' : '--', currentCollected < (current ? current.pot_amount : 0) ? 'is-danger' : '', 'wallet') +
       kpi('Outstanding', money(outstanding), 'contributions + penalties', '', 'alert') +
-      kpi('Pot paid out', money(potPaid), state.payout.length + ' payouts in total', '', 'archive') +
+      kpi('Pot paid out', money(potPaid), circlePayouts.length + ' payouts in this circle', '', 'archive') +
       kpi('Organizer shortfall', money(shortfall), 'covered on closed rounds', shortfall > 0 ? 'is-danger' : '', 'coins') +
       kpi('On-time rate', onTimeRate + '%', onTimeCount + ' of ' + circlePayments.length + ' payments', '', 'clock') +
       kpi('Guarantor cover', money(guaranteeCover), 'paid by guarantors', '', 'shield') +
@@ -1209,9 +1210,11 @@
       " UNION ALL SELECT 'contribution share and round in different circles', COUNT(*)" +
       " FROM contribution co JOIN round r ON r.round_id = co.round_id JOIN share s ON s.share_id = co.share_id" +
       " WHERE r.circle_id <> s.circle_id" +
-      " UNION ALL SELECT 'payment exceeds contribution amount', COUNT(*)" +
+      " UNION ALL SELECT 'payment exceeds amount due plus unwaived penalties', COUNT(*)" +
       " FROM (SELECT contribution_id, SUM(amount) AS paid FROM payment GROUP BY contribution_id) p" +
-      " JOIN contribution co ON co.contribution_id = p.contribution_id WHERE p.paid > co.amount_due" +
+      " JOIN contribution co ON co.contribution_id = p.contribution_id" +
+      " WHERE p.paid > co.amount_due + COALESCE((SELECT SUM(amount) FROM penalty pe" +
+      " WHERE pe.contribution_id = co.contribution_id AND pe.waived = 0), 0)" +
       " UNION ALL SELECT 'duplicate share numbers in a circle', COUNT(*)" +
       " FROM (SELECT circle_id, share_no FROM share GROUP BY circle_id, share_no HAVING COUNT(*) > 1)" +
       " UNION ALL SELECT 'a member holds a share but no membership in that circle', COUNT(*)" +
