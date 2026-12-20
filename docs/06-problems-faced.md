@@ -105,7 +105,7 @@ Khaled now has 4 late-but-paid and 2 overdue.
 
 **Why.** The query filtered on `balance > 0`. A penalty-only balance is positive, so it looked like an unpaid contribution, and days overdue were multiplied by the daily rate again.
 
-**How we fixed it.** Restrict accrual to unpaid principal: `WHERE b.amount_paid < b.amount_due`. Penalty-only rows disappear; genuine unpaid rounds remain.
+**How we fixed it.** Restrict accrual to unpaid principal: `WHERE b.amount_paid < b.amount_due`. Penalty-only rows disappear; genuine unpaid rounds remain. A later review found the same query still counting rounds whose penalty had already been posted when the round closed (Khaled's round 6 showed a posted 300 and another 300 "accruing"). A contribution carries at most one penalty, so Part B now also requires that the contribution has no penalty yet.
 
 **What we learned.** Every calculated charge needs an explicit *base*. "Unpaid" for the principal and "unpaid" for the penalty are two different predicates that happen to share a number.
 

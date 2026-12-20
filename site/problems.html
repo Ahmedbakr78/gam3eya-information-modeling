@@ -151,7 +151,7 @@ WHEN b.amount_paid &gt; 0 AND :as_of &gt; b.due_date THEN 'partial_overdue'
 <h3 id="p6-penalty-accrual-charged-penalties-on-penalties">P6. Penalty accrual charged penalties on penalties</h3>
 <p><strong>What went wrong.</strong> Part B of query 10 showed Dina accruing a 300 EGP penalty for round 8 even though her round-8 contribution was fully paid -- she only had an unpaid 60 EGP penalty.</p>
 <p><strong>Why.</strong> The query filtered on <code>balance &gt; 0</code>. A penalty-only balance is positive, so it looked like an unpaid contribution, and days overdue were multiplied by the daily rate again.</p>
-<p><strong>How we fixed it.</strong> Restrict accrual to unpaid principal: <code>WHERE b.amount_paid &lt; b.amount_due</code>. Penalty-only rows disappear; genuine unpaid rounds remain.</p>
+<p><strong>How we fixed it.</strong> Restrict accrual to unpaid principal: <code>WHERE b.amount_paid &lt; b.amount_due</code>. Penalty-only rows disappear; genuine unpaid rounds remain. A later review found the same query still counting rounds whose penalty had already been posted when the round closed (Khaled's round 6 showed a posted 300 and another 300 "accruing"). A contribution carries at most one penalty, so Part B now also requires that the contribution has no penalty yet.</p>
 <p><strong>What we learned.</strong> Every calculated charge needs an explicit <em>base</em>. "Unpaid" for the principal and "unpaid" for the penalty are two different predicates that happen to share a number.</p>
 <hr />
 <h3 id="p7-the-schema-could-not-stop-acquired_on-from-lying">P7. The schema could not stop <code>acquired_on</code> from lying</h3>

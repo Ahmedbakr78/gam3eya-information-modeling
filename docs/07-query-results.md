@@ -1,6 +1,6 @@
 # Query Results -- what the database proves
 
-> Full SQL: [`sql/04_queries.sql`](../sql/04_queries.sql) · Complete saved output, labelled by query (20,900 lines): [`sql/outputs/queries_output.txt`](../sql/outputs/queries_output.txt)
+> Full SQL: [`sql/04_queries.sql`](../sql/04_queries.sql) · Complete saved output, labelled by query (18,767 lines): [`sql/outputs/queries_output.txt`](../sql/outputs/queries_output.txt)
 > Reporting date: **2026-12-09** (the `:as_of` parameter). Sample book: **102,459 rows, 422 circles, 2,010 people, 3,800 shares**.
 
 ## 1. The twelve queries at a glance

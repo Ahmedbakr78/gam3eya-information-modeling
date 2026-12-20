@@ -278,7 +278,7 @@ Every number below is reproducible from this repository -- counts from `sql/outp
 | Database file | 8.0 MB |
 | Browser SQL bundle (`app-sql.js`) | 6.6 MB |
 | SQLite WebAssembly engine | 1.0 MB |
-| Saved query log | 20,900 lines / 2.8 MB |
+| Saved query log | 18,767 lines / 2.6 MB |
 | Rebuild command | `./tools/run_all.sh` (a few seconds; not a benchmark) |
 
 What matters is the shape: 100,000 rows are small enough for SQLite in a tab and large enough that the full scans in the views are real.
@@ -1134,7 +1134,7 @@ The whole component set is small: header, chips, buttons, panels, KPI cards, dat
 | Database file (schema + 102,459 seed rows + 5 views) | 8.0 MB |
 | Browser SQL bundle (`app-sql.js`) | 6.6 MB |
 | SQLite engine (WebAssembly, inlined) | 1.0 MB |
-| Saved query log | 20,900 lines / 2.8 MB |
+| Saved query log | 18,767 lines / 2.6 MB |
 | Proof queries | 12 (4 required + 8 extra) |
 
 Where the performance comes from:

@@ -221,8 +221,10 @@ HAVING COUNT(*) > 1;
 -- ===========================================================================
 -- Q10 -- Penalty ledger: posted, waived and still accruing.
 -- Part A: every posted penalty.  Part B: penalties not yet posted for
--- contributions that are overdue and still unpaid (days overdue x the
--- circle's own rate, capped at 300 -- circles use 5, 10 or 15).
+-- contributions that are overdue, still unpaid and have no penalty yet
+-- (days overdue x the circle's own rate, capped at 300 -- circles use 5,
+-- 10 or 15). A contribution carries at most one penalty, so a contribution
+-- that already has one is not counted again.
 -- ===========================================================================
 SELECT pe.penalty_id,
        p.full_name                                   AS member,
@@ -255,6 +257,7 @@ FROM v_contribution_balance b
 JOIN circle ci ON ci.circle_id = b.circle_id
 WHERE b.amount_paid < b.amount_due
   AND :as_of > b.due_date
+  AND NOT EXISTS (SELECT 1 FROM penalty pe WHERE pe.contribution_id = b.contribution_id)
 ORDER BY accruing_penalty DESC, member;
 
 -- ===========================================================================
